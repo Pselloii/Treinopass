@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#F8FAFC">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TreinoPass">
+  <title>TreinoPass</title>
+
+  <!-- Manifest PWA embutido via Data URI (compatível com instalação em HTTPS / GitHub Pages) -->
+  <link rel="manifest" href="data:application/manifest+json,{&quot;name&quot;:&quot;TreinoPass&quot;,&quot;short_name&quot;:&quot;TreinoPass&quot;,&quot;description&quot;:&quot;Controle minimalista de treinos e cargas por academia&quot;,&quot;start_url&quot;:&quot;.&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;#F8FAFC&quot;,&quot;theme_color&quot;:&quot;#0F172A&quot;,&quot;icons&quot;:[{&quot;src&quot;:&quot;data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 512 512%27%3E%3Crect width=%27512%27 height=%27512%27 rx=%27120%27 fill=%27%230F172A%27/%3E%3Ctext x=%27256%27 y=%27315%27 font-family=%27system-ui,sans-serif%27 font-weight=%27800%27 font-size=%27200%27 fill=%27%23FFFFFF%27 text-anchor=%27middle%27%3ETP%3C/text%3E%3C/svg%3E&quot;,&quot;sizes&quot;:&quot;512x512&quot;,&quot;type&quot;:&quot;image/svg+xml&quot;,&quot;purpose&quot;:&quot;any maskable&quot;}]}">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      overscroll-behavior-y: contain;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, system-ui, -apple-system, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, ui-monospace, SFMono-Regular, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.inset-y-0{top:0px;bottom:0px}.bottom-0{bottom:0px}.right-2\.5{right:0.625rem}.top-0{top:0px}.top-20{top:5rem}.right-2{right:0.5rem}.top-1\/2{top:50%}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mt-0\.5{margin-top:0.125rem}.mt-2{margin-top:0.5rem}.mt-2\.5{margin-top:0.625rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.mr-1{margin-right:0.25rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-1\.5{height:0.375rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-9{height:2.25rem}.max-h-\[85vh\]{max-height:85vh}.max-h-\[88vh\]{max-height:88vh}.max-h-\[90vh\]{max-height:90vh}.w-1\.5{width:0.375rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-7{width:1.75rem}.w-9{width:2.25rem}.w-full{width:100%}.w-28{width:7rem}.min-w-0{min-width:0px}.max-w-\[54\%\]{max-width:54%}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.list-decimal{list-style-type:decimal}.list-disc{list-style-type:disc}.appearance-none{-webkit-appearance:none;appearance:none}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded-t-3xl{border-top-left-radius:1.5rem;border-top-right-radius:1.5rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-200\/90{border-color:rgb(226 232 240 / 0.9)}.border-slate-200\/70{border-color:rgb(226 232 240 / 0.7)}.bg-\[\#F8FAFC\]\/95{background-color:rgb(248 250 252 / 0.95)}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/40{background-color:rgb(15 23 42 / 0.4)}.bg-transparent{background-color:transparent}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.bg-slate-100\/80{background-color:rgb(241 245 249 / 0.8)}.bg-slate-50\/70{background-color:rgb(248 250 252 / 0.7)}.p-0{padding:0px}.p-2{padding:0.5rem}.p-3\.5{padding:0.875rem}.p-5{padding:1.25rem}.p-1\.5{padding:0.375rem}.p-4{padding:1rem}.px-0\.5{padding-left:0.125rem;padding-right:0.125rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.pb-2\.5{padding-bottom:0.625rem}.pb-28{padding-bottom:7rem}.pb-3{padding-bottom:0.75rem}.pb-4{padding-bottom:1rem}.pl-3{padding-left:0.75rem}.pl-4{padding-left:1rem}.pr-0\.5{padding-right:0.125rem}.pr-8{padding-right:2rem}.pt-0\.5{padding-top:0.125rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.pt-5{padding-top:1.25rem}.pl-2\.5{padding-left:0.625rem}.pr-6{padding-right:1.5rem}.text-center{text-align:center}.font-mono{font-family:JetBrains Mono, ui-monospace, SFMono-Regular, monospace}.font-sans{font-family:Inter, system-ui, -apple-system, sans-serif}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[10px\]{font-size:10px}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_1px_2px_rgba\(15\2c 23\2c 42\2c 0\.03\)\]{--tw-shadow:0 1px 2px rgba(15,23,42,0.03);--tw-shadow-colored:0 1px 2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-\[2px\]{--tw-backdrop-blur:blur(2px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.selection\:bg-slate-900 *::selection{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.selection\:text-white *::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.selection\:bg-slate-900::selection{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.selection\:text-white::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.placeholder\:text-slate-300::placeholder{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.focus-within\:border-slate-400:focus-within{--tw-border-opacity:1;border-color:rgb(148 163 184 / var(--tw-border-opacity, 1))}.focus-within\:bg-white:focus-within{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.hover\:border-slate-300:hover{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200\/80:hover{background-color:rgb(226 232 240 / 0.8)}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:text-slate-700:hover{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.hover\:text-slate-800:hover{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.focus\:border-slate-400:focus{--tw-border-opacity:1;border-color:rgb(148 163 184 / var(--tw-border-opacity, 1))}.focus\:bg-white:focus{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-slate-900\/10:focus{--tw-ring-color:rgb(15 23 42 / 0.1)}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:inline{display:inline}.sm\:w-32{width:8rem}.sm\:max-w-none{max-width:none}.sm\:items-center{align-items:center}.sm\:rounded-3xl{border-radius:1.5rem}.sm\:p-4{padding:1rem}.sm\:text-\[15px\]{font-size:15px}}</style></head>
+<body class="font-sans antialiased selection:bg-slate-900 selection:text-white pb-28">
+
+  <!-- =========================================================
+       CABEÇALHO FIXO ULTRA-CLEAN
+       ========================================================= -->
+  <header class="sticky top-0 z-30 bg-[#F8FAFC]/95 backdrop-blur-md border-b border-slate-200/90">
+    <div class="max-w-xl mx-auto px-4 pt-3 pb-2.5 space-y-2.5">
+      <!-- Linha 1: Título + Indicador de Salvamento + App/Backup -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-base font-extrabold tracking-tight text-slate-900">TreinoPass</span>
+          <span id="saveIndicator" class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400">
+            <span id="saveDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span id="saveLabel">Salvo</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="btnInstallPwa" type="button" class="hidden px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-800 transition">
+            Instalar App
+          </button>
+          <button id="btnOpenAppModal" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:border-slate-300 text-[11px] font-semibold transition">
+            App / Backup
+          </button>
+        </div>
+      </div>
+
+      <!-- Linha 2: Seletor de Academia + Botão '+' + Abas de Treinos -->
+      <div class="flex items-center gap-2">
+        <div class="relative flex-1 min-w-0">
+          <select id="gymSelect" aria-label="Selecionar Academia" class="w-full appearance-none bg-white border border-slate-200 hover:border-slate-300 rounded-xl pl-3 pr-8 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition truncate cursor-pointer"><option value="gym_1" selected="">Academia 1</option><option value="gym_2">Academia 2</option><option value="gym_3">Academia 3</option><option value="gym_4">Academia 4</option></select>
+          <div class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-slate-400">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
+          </div>
+        </div>
+
+        <button id="btnManageGyms" type="button" title="Adicionar ou editar academias" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-700 hover:text-slate-900 flex items-center justify-center shrink-0 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+        </button>
+
+        <nav id="workoutPills" aria-label="Selecionar Treino" class="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5 max-w-[54%] sm:max-w-none">
+              <button type="button" data-workout-id="push" class="workout-pill px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1 shrink-0 bg-slate-900 text-white shadow-2xs">
+                <span>Push</span>
+                
+              </button>
+            
+              <button type="button" data-workout-id="pull" class="workout-pill px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1 shrink-0 bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:text-slate-900">
+                <span>Pull</span>
+                
+              </button>
+            
+              <button type="button" data-workout-id="legs" class="workout-pill px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1 shrink-0 bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:text-slate-900">
+                <span>Legs</span>
+                
+              </button>
+            
+              <button type="button" data-workout-id="upper" class="workout-pill px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1 shrink-0 bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:text-slate-900">
+                <span>Upper</span>
+                
+              </button>
+            
+              <button type="button" data-workout-id="lower" class="workout-pill px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1 shrink-0 bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:text-slate-900">
+                <span>Lower</span>
+                
+              </button>
+            </nav>
+      </div>
+
+      <!-- Linha 3: Progresso do Ciclo + Editar Treinos / Regras -->
+      <div class="flex items-center justify-between text-[11px] text-slate-500 pt-0.5">
+        <div class="flex items-center gap-2 truncate">
+          <span id="cycleProgressText" class="font-semibold text-slate-700">Ciclo 1: 0/5 concluídos</span>
+          <span id="lastSessionHint" class="hidden sm:inline text-slate-400 truncate"></span>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <button id="btnEditWorkouts" type="button" class="font-semibold text-slate-600 hover:text-slate-900 transition">
+            Editar Treinos
+          </button>
+          <button id="btnOpenRules" type="button" class="font-semibold text-slate-600 hover:text-slate-900 transition">
+            Regras
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       CONTEÚDO PRINCIPAL
+       ========================================================= -->
+  <main class="max-w-xl mx-auto px-4 pt-5 space-y-4">
+    <div class="flex items-baseline justify-between gap-2 px-0.5">
+      <div>
+        <h1 id="workoutTitle" class="text-xl font-extrabold tracking-tight text-slate-900">Push</h1>
+        <p id="workoutSubtitle" class="text-xs text-slate-500 mt-0.5">Peito, ombro e tríceps • Segunda</p>
+      </div>
+      <span id="cycleCompletedBadge" class="hidden text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+        Concluído neste ciclo
+      </span>
+    </div>
+
+    <!-- Lista de Exercícios -->
+    <section id="exercisesList" class="space-y-3.5">
+          <article class="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h2 class="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug">
+                  <span class="text-slate-400 font-semibold mr-1">1.</span>Supino reto (máquina ou barra)
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">2 séries de aquecimento • 3 séries válidas • 6-10 reps • Descanso: 2-3 min</p>
+                
+              </div>
+
+              <button type="button" data-rest-sec="150" title="Definir descanso de 2-3 min no cronômetro" class="btn-quick-rest shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              </button>
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-slate-100 space-y-2">
+              
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-28 sm:w-32 h-9 px-2.5 rounded-xl border text-slate-500 bg-slate-50 border-slate-200/70 text-xs font-semibold flex items-center justify-center text-center whitespace-nowrap shrink-0">
+                Aquecimento 1
+              </span>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" step="any" inputmode="decimal" placeholder="kg" value="" data-ex="push_1" data-type="warmup" data-idx="0" data-field="weight" aria-label="Aquecimento 1 peso em kg" class="set-input w-full h-9 pl-2.5 pr-6 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">kg</span>
+              </div>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" inputmode="numeric" placeholder="reps" value="" data-ex="push_1" data-type="warmup" data-idx="0" data-field="reps" aria-label="Aquecimento 1 repetições" class="set-input w-full h-9 pl-2.5 pr-8 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">reps</span>
+              </div>
+            </div>
+            
+          </div>
+        
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-28 sm:w-32 h-9 px-2.5 rounded-xl border text-slate-500 bg-slate-50 border-slate-200/70 text-xs font-semibold flex items-center justify-center text-center whitespace-nowrap shrink-0">
+                Aquecimento 2
+              </span>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" step="any" inputmode="decimal" placeholder="kg" value="" data-ex="push_1" data-type="warmup" data-idx="1" data-field="weight" aria-label="Aquecimento 2 peso em kg" class="set-input w-full h-9 pl-2.5 pr-6 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">kg</span>
+              </div>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" inputmode="numeric" placeholder="reps" value="" data-ex="push_1" data-type="warmup" data-idx="1" data-field="reps" aria-label="Aquecimento 2 repetições" class="set-input w-full h-9 pl-2.5 pr-8 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">reps</span>
+              </div>
+            </div>
+            
+          </div>
+        
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-28 sm:w-32 h-9 px-2.5 rounded-xl border text-slate-800 bg-slate-100/80 border-slate-200 text-xs font-semibold flex items-center justify-center text-center whitespace-nowrap shrink-0">
+                Série 1
+              </span>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" step="any" inputmode="decimal" placeholder="kg" value="" data-ex="push_1" data-type="work" data-idx="0" data-field="weight" aria-label="Série 1 peso em kg" class="set-input w-full h-9 pl-2.5 pr-6 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">kg</span>
+              </div>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" inputmode="numeric" placeholder="reps" value="" data-ex="push_1" data-type="work" data-idx="0" data-field="reps" aria-label="Série 1 repetições" class="set-input w-full h-9 pl-2.5 pr-8 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">reps</span>
+              </div>
+            </div>
+            
+          </div>
+        
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-28 sm:w-32 h-9 px-2.5 rounded-xl border text-slate-800 bg-slate-100/80 border-slate-200 text-xs font-semibold flex items-center justify-center text-center whitespace-nowrap shrink-0">
+                Série 2
+              </span>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" step="any" inputmode="decimal" placeholder="kg" value="" data-ex="push_1" data-type="work" data-idx="1" data-field="weight" aria-label="Série 2 peso em kg" class="set-input w-full h-9 pl-2.5 pr-6 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">kg</span>
+              </div>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" inputmode="numeric" placeholder="reps" value="" data-ex="push_1" data-type="work" data-idx="1" data-field="reps" aria-label="Série 2 repetições" class="set-input w-full h-9 pl-2.5 pr-8 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">reps</span>
+              </div>
+            </div>
+            
+          </div>
+        
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-28 sm:w-32 h-9 px-2.5 rounded-xl border text-slate-800 bg-slate-100/80 border-slate-200 text-xs font-semibold flex items-center justify-center text-center whitespace-nowrap shrink-0">
+                Série 3
+              </span>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" step="any" inputmode="decimal" placeholder="kg" value="" data-ex="push_1" data-type="work" data-idx="2" data-field="weight" aria-label="Série 3 peso em kg" class="set-input w-full h-9 pl-2.5 pr-6 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">kg</span>
+              </div>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" inputmode="numeric" placeholder="reps" value="" data-ex="push_1" data-type="work" data-idx="2" data-field="reps" aria-label="Série 3 repetições" class="set-input w-full h-9 pl-2.5 pr-8 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">reps</span>
+              </div>
+            </div>
+            
+          </div>
+        
+            </div>
+          </article>
+        
+          <article class="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h2 class="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug">
+                  <span class="text-slate-400 font-semibold mr-1">2.</span>Supino inclinado com halteres
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Sem aquecimento • 3 séries válidas • 6-10 reps • Descanso: 2-3 min</p>
+                
+              </div>
+
+              <button type="button" data-rest-sec="150" title="Definir descanso de 2-3 min no cronômetro" class="btn-quick-rest shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              </button>
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-slate-100 space-y-2">
+              
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-28 sm:w-32 h-9 px-2.5 rounded-xl border text-slate-800 bg-slate-100/80 border-slate-200 text-xs font-semibold flex items-center justify-center text-center whitespace-nowrap shrink-0">
+                Série 1
+              </span>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" step="any" inputmode="decimal" placeholder="kg" value="" data-ex="push_2" data-type="work" data-idx="0" data-field="weight" aria-label="Série 1 peso em kg" class="set-input w-full h-9 pl-2.5 pr-6 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">kg</span>
+              </div>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" inputmode="numeric" placeholder="reps" value="" data-ex="push_2" data-type="work" data-idx="0" data-field="reps" aria-label="Série 1 repetições" class="set-input w-full h-9 pl-2.5 pr-8 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">reps</span>
+              </div>
+            </div>
+            
+          </div>
+        
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-28 sm:w-32 h-9 px-2.5 rounded-xl border text-slate-800 bg-slate-100/80 border-slate-200 text-xs font-semibold flex items-center justify-center text-center whitespace-nowrap shrink-0">
+                Série 2
+              </span>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" step="any" inputmode="decimal" placeholder="kg" value="" data-ex="push_2" data-type="work" data-idx="1" data-field="weight" aria-label="Série 2 peso em kg" class="set-input w-full h-9 pl-2.5 pr-6 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">kg</span>
+              </div>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" inputmode="numeric" placeholder="reps" value="" data-ex="push_2" data-type="work" data-idx="1" data-field="reps" aria-label="Série 2 repetições" class="set-input w-full h-9 pl-2.5 pr-8 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">reps</span>
+              </div>
+            </div>
+            
+          </div>
+        
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-28 sm:w-32 h-9 px-2.5 rounded-xl border text-slate-800 bg-slate-100/80 border-slate-200 text-xs font-semibold flex items-center justify-center text-center whitespace-nowrap shrink-0">
+                Série 3
+              </span>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" step="any" inputmode="decimal" placeholder="kg" value="" data-ex="push_2" data-type="work" data-idx="2" data-field="weight" aria-label="Série 3 peso em kg" class="set-input w-full h-9 pl-2.5 pr-6 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">kg</span>
+              </div>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" inputmode="numeric" placeholder="reps" value="" data-ex="push_2" data-type="work" data-idx="2" data-field="reps" aria-label="Série 3 repetições" class="set-input w-full h-9 pl-2.5 pr-8 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">reps</span>
+              </div>
+            </div>
+            
+          </div>
+        
+            </div>
+          </article>
+        
+          <article class="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h2 class="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug">
+                  <span class="text-slate-400 font-semibold mr-1">3.</span>Crucifixo no cabo ou peck deck
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Sem aquecimento • 2 séries válidas • 10-15 reps • Descanso: 1-2 min</p>
+                
+              </div>
+
+              <button type="button" data-rest-sec="90" title="Definir descanso de 1-2 min no cronômetro" class="btn-quick-rest shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              </button>
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-slate-100 space-y-2">
+              
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-28 sm:w-32 h-9 px-2.5 rounded-xl border text-slate-800 bg-slate-100/80 border-slate-200 text-xs font-semibold flex items-center justify-center text-center whitespace-nowrap shrink-0">
+                Série 1
+              </span>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" step="any" inputmode="decimal" placeholder="kg" value="" data-ex="push_3" data-type="work" data-idx="0" data-field="weight" aria-label="Série 1 peso em kg" class="set-input w-full h-9 pl-2.5 pr-6 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">kg</span>
+              </div>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" inputmode="numeric" placeholder="reps" value="" data-ex="push_3" data-type="work" data-idx="0" data-field="reps" aria-label="Série 1 repetições" class="set-input w-full h-9 pl-2.5 pr-8 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">reps</span>
+              </div>
+            </div>
+            
+          </div>
+        
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-28 sm:w-32 h-9 px-2.5 rounded-xl border text-slate-800 bg-slate-100/80 border-slate-200 text-xs font-semibold flex items-center justify-center text-center whitespace-nowrap shrink-0">
+                Série 2
+              </span>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" step="any" inputmode="decimal" placeholder="kg" value="" data-ex="push_3" data-type="work" data-idx="1" data-field="weight" aria-label="Série 2 peso em kg" class="set-input w-full h-9 pl-2.5 pr-6 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">kg</span>
+              </div>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" inputmode="numeric" placeholder="reps" value="" data-ex="push_3" data-type="work" data-idx="1" data-field="reps" aria-label="Série 2 repetições" class="set-input w-full h-9 pl-2.5 pr-8 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">reps</span>
+              </div>
+            </div>
+            
+          </div>
+        
+            </div>
+          </article>
+        
+          <article class="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h2 class="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug">
+                  <span class="text-slate-400 font-semibold mr-1">4.</span>Desenvolvimento (halteres ou máquina)
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">2 séries de aquecimento • 3 séries válidas • 6-10 reps • Descanso: 2-3 min</p>
+                
+              </div>
+
+              <button type="button" data-rest-sec="150" title="Definir descanso de 2-3 min no cronômetro" class="btn-quick-rest shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              </button>
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-slate-100 space-y-2">
+              
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-28 sm:w-32 h-9 px-2.5 rounded-xl border text-slate-500 bg-slate-50 border-slate-200/70 text-xs font-semibold flex items-center justify-center text-center whitespace-nowrap shrink-0">
+                Aquecimento 1
+              </span>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" step="any" inputmode="decimal" placeholder="kg" value="" data-ex="push_4" data-type="warmup" data-idx="0" data-field="weight" aria-label="Aquecimento 1 peso em kg" class="set-input w-full h-9 pl-2.5 pr-6 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">kg</span>
+              </div>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" inputmode="numeric" placeholder="reps" value="" data-ex="push_4" data-type="warmup" data-idx="0" data-field="reps" aria-label="Aquecimento 1 repetições" class="set-input w-full h-9 pl-2.5 pr-8 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">reps</span>
+              </div>
+            </div>
+            
+          </div>
+        
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-28 sm:w-32 h-9 px-2.5 rounded-xl border text-slate-500 bg-slate-50 border-slate-200/70 text-xs font-semibold flex items-center justify-center text-center whitespace-nowrap shrink-0">
+                Aquecimento 2
+              </span>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" step="any" inputmode="decimal" placeholder="kg" value="" data-ex="push_4" data-type="warmup" data-idx="1" data-field="weight" aria-label="Aquecimento 2 peso em kg" class="set-input w-full h-9 pl-2.5 pr-6 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">kg</span>
+              </div>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" inputmode="numeric" placeholder="reps" value="" data-ex="push_4" data-type="warmup" data-idx="1" data-field="reps" aria-label="Aquecimento 2 repetições" class="set-input w-full h-9 pl-2.5 pr-8 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">reps</span>
+              </div>
+            </div>
+            
+          </div>
+        
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-28 sm:w-32 h-9 px-2.5 rounded-xl border text-slate-800 bg-slate-100/80 border-slate-200 text-xs font-semibold flex items-center justify-center text-center whitespace-nowrap shrink-0">
+                Série 1
+              </span>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" step="any" inputmode="decimal" placeholder="kg" value="" data-ex="push_4" data-type="work" data-idx="0" data-field="weight" aria-label="Série 1 peso em kg" class="set-input w-full h-9 pl-2.5 pr-6 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">kg</span>
+              </div>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" inputmode="numeric" placeholder="reps" value="" data-ex="push_4" data-type="work" data-idx="0" data-field="reps" aria-label="Série 1 repetições" class="set-input w-full h-9 pl-2.5 pr-8 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">reps</span>
+              </div>
+            </div>
+            
+          </div>
+        
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-28 sm:w-32 h-9 px-2.5 rounded-xl border text-slate-800 bg-slate-100/80 border-slate-200 text-xs font-semibold flex items-center justify-center text-center whitespace-nowrap shrink-0">
+                Série 2
+              </span>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" step="any" inputmode="decimal" placeholder="kg" value="" data-ex="push_4" data-type="work" data-idx="1" data-field="weight" aria-label="Série 2 peso em kg" class="set-input w-full h-9 pl-2.5 pr-6 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">kg</span>
+              </div>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" inputmode="numeric" placeholder="reps" value="" data-ex="push_4" data-type="work" data-idx="1" data-field="reps" aria-label="Série 2 repetições" class="set-input w-full h-9 pl-2.5 pr-8 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">reps</span>
+              </div>
+            </div>
+            
+          </div>
+        
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-28 sm:w-32 h-9 px-2.5 rounded-xl border text-slate-800 bg-slate-100/80 border-slate-200 text-xs font-semibold flex items-center justify-center text-center whitespace-nowrap shrink-0">
+                Série 3
+              </span>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" step="any" inputmode="decimal" placeholder="kg" value="" data-ex="push_4" data-type="work" data-idx="2" data-field="weight" aria-label="Série 3 peso em kg" class="set-input w-full h-9 pl-2.5 pr-6 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">kg</span>
+              </div>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" inputmode="numeric" placeholder="reps" value="" data-ex="push_4" data-type="work" data-idx="2" data-field="reps" aria-label="Série 3 repetições" class="set-input w-full h-9 pl-2.5 pr-8 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">reps</span>
+              </div>
+            </div>
+            
+          </div>
+        
+            </div>
+          </article>
+        
+          <article class="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h2 class="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug">
+                  <span class="text-slate-400 font-semibold mr-1">5.</span>Elevação lateral no cabo
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Sem aquecimento • 3 séries válidas • 12-20 reps • Descanso: 1-2 min</p>
+                
+              </div>
+
+              <button type="button" data-rest-sec="90" title="Definir descanso de 1-2 min no cronômetro" class="btn-quick-rest shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              </button>
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-slate-100 space-y-2">
+              
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-28 sm:w-32 h-9 px-2.5 rounded-xl border text-slate-800 bg-slate-100/80 border-slate-200 text-xs font-semibold flex items-center justify-center text-center whitespace-nowrap shrink-0">
+                Série 1
+              </span>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" step="any" inputmode="decimal" placeholder="kg" value="" data-ex="push_5" data-type="work" data-idx="0" data-field="weight" aria-label="Série 1 peso em kg" class="set-input w-full h-9 pl-2.5 pr-6 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">kg</span>
+              </div>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" inputmode="numeric" placeholder="reps" value="" data-ex="push_5" data-type="work" data-idx="0" data-field="reps" aria-label="Série 1 repetições" class="set-input w-full h-9 pl-2.5 pr-8 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">reps</span>
+              </div>
+            </div>
+            
+          </div>
+        
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-28 sm:w-32 h-9 px-2.5 rounded-xl border text-slate-800 bg-slate-100/80 border-slate-200 text-xs font-semibold flex items-center justify-center text-center whitespace-nowrap shrink-0">
+                Série 2
+              </span>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" step="any" inputmode="decimal" placeholder="kg" value="" data-ex="push_5" data-type="work" data-idx="1" data-field="weight" aria-label="Série 2 peso em kg" class="set-input w-full h-9 pl-2.5 pr-6 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">kg</span>
+              </div>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" inputmode="numeric" placeholder="reps" value="" data-ex="push_5" data-type="work" data-idx="1" data-field="reps" aria-label="Série 2 repetições" class="set-input w-full h-9 pl-2.5 pr-8 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">reps</span>
+              </div>
+            </div>
+            
+          </div>
+        
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-28 sm:w-32 h-9 px-2.5 rounded-xl border text-slate-800 bg-slate-100/80 border-slate-200 text-xs font-semibold flex items-center justify-center text-center whitespace-nowrap shrink-0">
+                Série 3
+              </span>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" step="any" inputmode="decimal" placeholder="kg" value="" data-ex="push_5" data-type="work" data-idx="2" data-field="weight" aria-label="Série 3 peso em kg" class="set-input w-full h-9 pl-2.5 pr-6 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">kg</span>
+              </div>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" inputmode="numeric" placeholder="reps" value="" data-ex="push_5" data-type="work" data-idx="2" data-field="reps" aria-label="Série 3 repetições" class="set-input w-full h-9 pl-2.5 pr-8 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">reps</span>
+              </div>
+            </div>
+            
+          </div>
+        
+            </div>
+          </article>
+        
+          <article class="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h2 class="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug">
+                  <span class="text-slate-400 font-semibold mr-1">6.</span>Tríceps francês (overhead) na polia
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Sem aquecimento • 3 séries válidas • 10-15 reps • Descanso: 1-2 min</p>
+                
+              </div>
+
+              <button type="button" data-rest-sec="90" title="Definir descanso de 1-2 min no cronômetro" class="btn-quick-rest shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              </button>
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-slate-100 space-y-2">
+              
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-28 sm:w-32 h-9 px-2.5 rounded-xl border text-slate-800 bg-slate-100/80 border-slate-200 text-xs font-semibold flex items-center justify-center text-center whitespace-nowrap shrink-0">
+                Série 1
+              </span>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" step="any" inputmode="decimal" placeholder="kg" value="" data-ex="push_6" data-type="work" data-idx="0" data-field="weight" aria-label="Série 1 peso em kg" class="set-input w-full h-9 pl-2.5 pr-6 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">kg</span>
+              </div>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" inputmode="numeric" placeholder="reps" value="" data-ex="push_6" data-type="work" data-idx="0" data-field="reps" aria-label="Série 1 repetições" class="set-input w-full h-9 pl-2.5 pr-8 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">reps</span>
+              </div>
+            </div>
+            
+          </div>
+        
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-28 sm:w-32 h-9 px-2.5 rounded-xl border text-slate-800 bg-slate-100/80 border-slate-200 text-xs font-semibold flex items-center justify-center text-center whitespace-nowrap shrink-0">
+                Série 2
+              </span>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" step="any" inputmode="decimal" placeholder="kg" value="" data-ex="push_6" data-type="work" data-idx="1" data-field="weight" aria-label="Série 2 peso em kg" class="set-input w-full h-9 pl-2.5 pr-6 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">kg</span>
+              </div>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" inputmode="numeric" placeholder="reps" value="" data-ex="push_6" data-type="work" data-idx="1" data-field="reps" aria-label="Série 2 repetições" class="set-input w-full h-9 pl-2.5 pr-8 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">reps</span>
+              </div>
+            </div>
+            
+          </div>
+        
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-28 sm:w-32 h-9 px-2.5 rounded-xl border text-slate-800 bg-slate-100/80 border-slate-200 text-xs font-semibold flex items-center justify-center text-center whitespace-nowrap shrink-0">
+                Série 3
+              </span>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" step="any" inputmode="decimal" placeholder="kg" value="" data-ex="push_6" data-type="work" data-idx="2" data-field="weight" aria-label="Série 3 peso em kg" class="set-input w-full h-9 pl-2.5 pr-6 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">kg</span>
+              </div>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" inputmode="numeric" placeholder="reps" value="" data-ex="push_6" data-type="work" data-idx="2" data-field="reps" aria-label="Série 3 repetições" class="set-input w-full h-9 pl-2.5 pr-8 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">reps</span>
+              </div>
+            </div>
+            
+          </div>
+        
+            </div>
+          </article>
+        
+          <article class="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h2 class="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug">
+                  <span class="text-slate-400 font-semibold mr-1">7.</span>Tríceps corda
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Sem aquecimento • 2 séries válidas • 10-15 reps • Descanso: 1-2 min</p>
+                
+              </div>
+
+              <button type="button" data-rest-sec="90" title="Definir descanso de 1-2 min no cronômetro" class="btn-quick-rest shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              </button>
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-slate-100 space-y-2">
+              
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-28 sm:w-32 h-9 px-2.5 rounded-xl border text-slate-800 bg-slate-100/80 border-slate-200 text-xs font-semibold flex items-center justify-center text-center whitespace-nowrap shrink-0">
+                Série 1
+              </span>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" step="any" inputmode="decimal" placeholder="kg" value="" data-ex="push_7" data-type="work" data-idx="0" data-field="weight" aria-label="Série 1 peso em kg" class="set-input w-full h-9 pl-2.5 pr-6 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">kg</span>
+              </div>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" inputmode="numeric" placeholder="reps" value="" data-ex="push_7" data-type="work" data-idx="0" data-field="reps" aria-label="Série 1 repetições" class="set-input w-full h-9 pl-2.5 pr-8 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">reps</span>
+              </div>
+            </div>
+            
+          </div>
+        
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-28 sm:w-32 h-9 px-2.5 rounded-xl border text-slate-800 bg-slate-100/80 border-slate-200 text-xs font-semibold flex items-center justify-center text-center whitespace-nowrap shrink-0">
+                Série 2
+              </span>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" step="any" inputmode="decimal" placeholder="kg" value="" data-ex="push_7" data-type="work" data-idx="1" data-field="weight" aria-label="Série 2 peso em kg" class="set-input w-full h-9 pl-2.5 pr-6 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">kg</span>
+              </div>
+
+              <div class="relative flex-1 min-w-0">
+                <input type="number" inputmode="numeric" placeholder="reps" value="" data-ex="push_7" data-type="work" data-idx="1" data-field="reps" aria-label="Série 2 repetições" class="set-input w-full h-9 pl-2.5 pr-8 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition">
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">reps</span>
+              </div>
+            </div>
+            
+          </div>
+        
+            </div>
+          </article>
+        </section>
+
+    <!-- Botão Concluir Treino -->
+    <div class="pt-3 pb-4">
+      <button id="btnCompleteWorkout" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-sm font-bold shadow-xs transition flex items-center justify-center gap-2">
+        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+        <span id="btnCompleteLabel">Concluir Push</span>
+      </button>
+      <p id="nextWorkoutHint" class="text-center text-[11px] text-slate-400 mt-2">Ao concluir, o próximo treino sugerido será Pull.</p>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       CRONÔMETRO DE DESCANSO FIXO NA BASE
+       ========================================================= -->
+  <footer class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200">
+    <div class="max-w-xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5">
+        <button id="btnTimerMinus" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-xs font-mono font-semibold text-slate-700 active:scale-95 transition">
+          -15s
+        </button>
+
+        <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1 focus-within:border-slate-400 focus-within:bg-white transition" title="Toque para editar minutos e segundos">
+          <input id="timerMinInput" type="number" inputmode="numeric" min="0" max="59" value="02" aria-label="Minutos" class="w-7 text-center bg-transparent font-mono text-base font-bold text-slate-900 focus:outline-none">
+          <span class="font-mono text-base font-bold text-slate-400 select-none">:</span>
+          <input id="timerSecInput" type="number" inputmode="numeric" min="0" max="59" value="00" aria-label="Segundos" class="w-7 text-center bg-transparent font-mono text-base font-bold text-slate-900 focus:outline-none">
+        </div>
+
+        <button id="btnTimerPlus" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-xs font-mono font-semibold text-slate-700 active:scale-95 transition">
+          +15s
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="btnTimerToggle" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-bold transition flex items-center gap-1.5">
+          <svg id="iconPlay" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
+          <svg id="iconPause" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"></path></svg>
+          <span id="timerToggleLabel">Iniciar</span>
+        </button>
+
+        <button id="btnTimerReset" type="button" title="Zerar cronômetro" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-600 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       MODAL 1: GERENCIAR ACADEMIAS
+       ========================================================= -->
+  <div id="modalGyms" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-0 sm:p-4">
+    <div class="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-white border border-slate-200 p-5 shadow-xl max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Academias</h2>
+          <p class="text-xs text-slate-500">Cada academia salva suas próprias cargas separadamente.</p>
+        </div>
+        <button type="button" data-close-modal="modalGyms" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <form id="formAddGym" class="flex items-center gap-2 mt-4">
+        <input id="inputNewGym" type="text" maxlength="40" placeholder="Nome da nova academia..." required="" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 focus:outline-none focus:bg-white focus:border-slate-400">
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shrink-0">
+          Adicionar
+        </button>
+      </form>
+
+      <div id="gymsListModal" class="mt-4 space-y-2 overflow-y-auto flex-1 pr-0.5"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: EDITAR TREINOS E EXERCÍCIOS
+       ========================================================= -->
+  <div id="modalEditor" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-0 sm:p-4">
+    <div class="w-full max-w-xl rounded-t-3xl sm:rounded-3xl bg-white border border-slate-200 p-5 shadow-xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 shrink-0">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Editar Treinos</h2>
+          <p class="text-xs text-slate-500">Organize a sequência do ciclo e os exercícios de cada dia.</p>
+        </div>
+        <button type="button" data-close-modal="modalEditor" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div class="mt-4 overflow-y-auto space-y-5 pr-0.5 flex-1">
+        <div class="space-y-2.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Sequência do Ciclo</span>
+
+          <form id="formAddWorkout" class="flex items-center gap-2">
+            <input id="inputNewWorkoutName" type="text" maxlength="24" placeholder="Novo treino (ex: Treino A)" required="" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:bg-white focus:border-slate-400">
+            <input id="inputNewWorkoutSub" type="text" maxlength="50" placeholder="Foco (opcional)" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:bg-white focus:border-slate-400">
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold shrink-0">+ Criar</button>
+          </form>
+
+          <div id="editorWorkoutsList" class="space-y-1.5"></div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 space-y-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Detalhes &amp; Exercícios</span>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nome do Treino</label>
+              <input id="editWorkoutName" type="text" maxlength="24" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold focus:outline-none focus:bg-white focus:border-slate-400">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Subtítulo / Dia</label>
+              <input id="editWorkoutSub" type="text" maxlength="60" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:bg-white focus:border-slate-400">
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <span class="text-xs font-bold text-slate-700">Exercícios</span>
+            <button id="btnAddExercise" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+              + Adicionar Exercício
+            </button>
+          </div>
+
+          <div id="editorExercisesList" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <div class="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between shrink-0">
+        <button id="btnResetDefaults" type="button" class="text-xs font-semibold text-slate-400 hover:text-slate-700 transition">
+          Restaurar ficha padrão
+        </button>
+        <button type="button" data-close-modal="modalEditor" class="px-5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">
+          Pronto
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: APP NO CELULAR & BACKUP
+       ========================================================= -->
+  <div id="modalAppBackup" class="fixed inset-0 z-50 items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-0 sm:p-4 flex">
+    <div class="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-white border border-slate-200 p-5 shadow-xl space-y-4 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Instalar no Celular &amp; Backup</h2>
+          <p class="text-xs text-slate-500">Para salvar seus dados de forma permanente no aparelho.</p>
+        </div>
+        <button type="button" data-close-modal="modalAppBackup" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs text-slate-600 leading-relaxed">
+        <p class="font-bold text-slate-900">Como instalar gratuitamente via GitHub Pages:</p>
+        <ol class="list-decimal pl-4 space-y-1 text-slate-700">
+          <li>Baixe o arquivo deste app clicando em <strong>Baixar App (.html)</strong> abaixo.</li>
+          <li>Suba esse arquivo <code>index.html</code> no seu repositório gratuito do <strong>GitHub</strong> e ative o <strong>GitHub Pages</strong> em <em>Settings &gt; Pages</em>.</li>
+          <li>Abra o link gerado no <strong>Chrome (Android)</strong> ou <strong>Safari (iPhone)</strong> e toque em <em>"Adicionar à tela inicial / Instalar aplicativo"</em>.</li>
+        </ol>
+      </div>
+
+      <button id="btnDownloadHtmlApp" type="button" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+        Baixar App (.html)
+      </button>
+
+      <div class="pt-2 border-t border-slate-100">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Backup &amp; Recuperação</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnExportJson" type="button" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-800 text-xs font-bold transition">
+            Exportar Dados
+          </button>
+          <label class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-800 text-xs font-bold text-center cursor-pointer transition">
+            Importar Dados
+            <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden">
+          </label>
+        </div>
+        <button id="btnHardResetStorage" type="button" class="mt-2.5 w-full py-2 px-3 rounded-xl border border-slate-200 text-slate-500 hover:text-slate-800 text-[11px] font-semibold transition">
+          Restaurar Padrão do App
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: REGRAS DA FICHA & HISTÓRICO RECENTE
+       ========================================================= -->
+  <div id="modalRules" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-0 sm:p-4">
+    <div class="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-white border border-slate-200 p-5 shadow-xl max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h2 class="text-base font-extrabold text-slate-900">Regras &amp; Histórico</h2>
+        <button type="button" data-close-modal="modalRules" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div class="mt-4 overflow-y-auto space-y-4 text-xs text-slate-600 leading-relaxed pr-0.5">
+        <div>
+          <h3 class="font-bold text-slate-900 mb-1.5">Últimos treinos concluídos</h3>
+          <div id="historyListModal" class="space-y-1.5"></div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100">
+          <h3 class="font-bold text-slate-900 mb-1.5">Diretrizes da ficha</h3>
+          <ul class="space-y-1.5 list-disc pl-4">
+            <li><strong>Falha técnica:</strong> na última série válida dos exercícios compostos/isoladores marcados; nas demais séries, pare com 1–3 repetições na reserva.</li>
+            <li><strong>Aquecimento:</strong> 1ª série com ~50% da carga (8–10 reps) e 2ª com ~75% (3–5 reps), sem falha.</li>
+            <li><strong>Progressão:</strong> ao atingir o topo da faixa de repetições em todas as séries válidas, aumente a carga em 2–5% e volte à base da faixa.</li>
+            <li><strong>Cadeira romana:</strong> não vai à falha; pare com ~2 repetições na reserva mantendo a coluna neutra.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Minimalista -->
+  <div id="toastBox" class="fixed top-20 inset-x-0 z-50 flex justify-center pointer-events-none px-4">
+    <div id="toastText" class="hidden px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg transition-all"></div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT COMPLETO, BLINDADO E SELF-CONTAINED
+       ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------
+         0. UTILITÁRIOS SEGUROS (ESCAPING, IDS E TOAST)
+         --------------------------------------------------------- */
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function generateId(prefix) {
+        return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toastText');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('hidden');
+        }, 2600);
+      }
+
+      /* ---------------------------------------------------------
+         1. SERVICE WORKER INLINE PARA USO OFFLINE PWA
+         --------------------------------------------------------- */
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+        try {
+          const swCode = `
+            const CACHE = 'treinopass-clean-v2';
+            self.addEventListener('install', () => self.skipWaiting());
+            self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
+            self.addEventListener('fetch', (e) => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(
+                caches.open(CACHE).then((c) =>
+                  fetch(e.request).then((r) => { c.put(e.request, r.clone()); return r; }).catch(() => c.match(e.request))
+                )
+              );
+            });
+          `;
+          const blob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+        } catch (e) {}
+      }
+
+      let deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        const btn = document.getElementById('btnInstallPwa');
+        if (btn) btn.classList.remove('hidden');
+      });
+
+      const btnInstall = document.getElementById('btnInstallPwa');
+      if (btnInstall) {
+        btnInstall.addEventListener('click', async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          btnInstall.classList.add('hidden');
+        });
+      }
+
+      /* ---------------------------------------------------------
+         2. FICHAS PADRÃO (PUSH, PULL, LEGS, UPPER, LOWER)
+         --------------------------------------------------------- */
+      function createDefaultWorkouts() {
+        return [
+          {
+            id: 'push',
+            name: 'Push',
+            subtitle: 'Peito, ombro e tríceps • Segunda',
+            exercises: [
+              { id: 'push_1', name: 'Supino reto (máquina ou barra)', muscle: 'Peito (+Tríceps)', warmup: 2, work: 3, reps: '6-10', rest: '2-3 min', restSec: 150, failure: true },
+              { id: 'push_2', name: 'Supino inclinado com halteres', muscle: 'Peito (+Tríceps)', warmup: 0, work: 3, reps: '6-10', rest: '2-3 min', restSec: 150, failure: true },
+              { id: 'push_3', name: 'Crucifixo no cabo ou peck deck', muscle: 'Peito', warmup: 0, work: 2, reps: '10-15', rest: '1-2 min', restSec: 90, failure: true },
+              { id: 'push_4', name: 'Desenvolvimento (halteres ou máquina)', muscle: 'Ombro (+Tríceps)', warmup: 2, work: 3, reps: '6-10', rest: '2-3 min', restSec: 150, failure: true },
+              { id: 'push_5', name: 'Elevação lateral no cabo', muscle: 'Ombro', warmup: 0, work: 3, reps: '12-20', rest: '1-2 min', restSec: 90, failure: true },
+              { id: 'push_6', name: 'Tríceps francês (overhead) na polia', muscle: 'Tríceps', warmup: 0, work: 3, reps: '10-15', rest: '1-2 min', restSec: 90, failure: true },
+              { id: 'push_7', name: 'Tríceps corda', muscle: 'Tríceps', warmup: 0, work: 2, reps: '10-15', rest: '1-2 min', restSec: 90, failure: true }
+            ]
+          },
+          {
+            id: 'pull',
+            name: 'Pull',
+            subtitle: 'Costas, lombar, bíceps e antebraço • Terça',
+            exercises: [
+              { id: 'pull_1', name: 'Puxada alta', muscle: 'Costas (+Bíceps)', warmup: 2, work: 3, reps: '6-10', rest: '2-3 min', restSec: 150, failure: true },
+              { id: 'pull_2', name: 'Remada (curvada, cavalinho ou máquina)', muscle: 'Costas (+Bíceps)', warmup: 0, work: 3, reps: '6-10', rest: '2-3 min', restSec: 150, failure: true },
+              { id: 'pull_3', name: 'Puxada unilateral na polia alta', muscle: 'Costas', warmup: 0, work: 2, reps: '10-15', rest: '1-2 min', restSec: 90, failure: true },
+              { id: 'pull_4', name: 'Cadeira romana (hiperextensão)', muscle: 'Lombar', warmup: 0, work: 3, reps: '10-15', rest: '1-2 min', restSec: 90, failure: false },
+              { id: 'pull_5', name: 'Face pull ou crucifixo inverso', muscle: 'Ombro', warmup: 0, work: 3, reps: '12-20', rest: '1-2 min', restSec: 90, failure: true },
+              { id: 'pull_6', name: 'Rosca inclinada com halteres', muscle: 'Bíceps', warmup: 0, work: 3, reps: '8-12', rest: '1-2 min', restSec: 90, failure: true },
+              { id: 'pull_7', name: 'Rosca martelo', muscle: 'Bíceps', warmup: 0, work: 2, reps: '10-15', rest: '1-2 min', restSec: 90, failure: true },
+              { id: 'pull_8', name: 'Rosca inversa ou de punho', muscle: 'Antebraço', warmup: 0, work: 2, reps: '12-20', rest: '1-2 min', restSec: 90, failure: true }
+            ]
+          },
+          {
+            id: 'legs',
+            name: 'Legs',
+            subtitle: 'Ênfase em quadríceps • Quarta',
+            exercises: [
+              { id: 'legs_1', name: 'Agachamento (livre, hack ou Smith)', muscle: 'Quadríceps (+Glúteo)', warmup: 2, work: 4, reps: '6-10', rest: '2-3 min', restSec: 150, failure: true },
+              { id: 'legs_2', name: 'Leg press', muscle: 'Quadríceps (+Glúteo)', warmup: 0, work: 3, reps: '8-12', rest: '2-3 min', restSec: 150, failure: true },
+              { id: 'legs_3', name: 'Cadeira extensora', muscle: 'Quadríceps', warmup: 0, work: 3, reps: '10-15', rest: '1-2 min', restSec: 90, failure: true },
+              { id: 'legs_4', name: 'Mesa ou cadeira flexora', muscle: 'Posteriores', warmup: 2, work: 3, reps: '8-12', rest: '1-2 min', restSec: 90, failure: true },
+              { id: 'legs_5', name: 'Panturrilha em pé ou sentada', muscle: 'Panturrilha', warmup: 2, work: 3, reps: '10-15', rest: '1-2 min', restSec: 90, failure: true }
+            ]
+          },
+          {
+            id: 'upper',
+            name: 'Upper',
+            subtitle: 'Corpo superior • Sexta',
+            exercises: [
+              { id: 'upper_1', name: 'Puxada neutra', muscle: 'Costas (+Bíceps)', warmup: 2, work: 3, reps: '8-12', rest: '2-3 min', restSec: 150, failure: true },
+              { id: 'upper_2', name: 'Remada sentada', muscle: 'Costas (+Bíceps)', warmup: 0, work: 3, reps: '8-12', rest: '2-3 min', restSec: 150, failure: true },
+              { id: 'upper_3', name: 'Supino inclinado', muscle: 'Peito (+Tríceps)', warmup: 2, work: 3, reps: '8-12', rest: '2-3 min', restSec: 150, failure: true },
+              { id: 'upper_4', name: 'Elevação lateral', muscle: 'Ombro', warmup: 0, work: 3, reps: '12-20', rest: '1-2 min', restSec: 90, failure: true },
+              { id: 'upper_5', name: 'Rosca direta', muscle: 'Bíceps', warmup: 0, work: 2, reps: '10-15', rest: '1-2 min', restSec: 90, failure: true },
+              { id: 'upper_6', name: 'Tríceps na polia', muscle: 'Tríceps', warmup: 0, work: 2, reps: '10-15', rest: '1-2 min', restSec: 90, failure: true }
+            ]
+          },
+          {
+            id: 'lower',
+            name: 'Lower',
+            subtitle: 'Ênfase em posteriores e glúteos • Sábado',
+            exercises: [
+              { id: 'lower_1', name: 'Stiff ou RDL', muscle: 'Posteriores (+Glúteo)', warmup: 2, work: 3, reps: '6-10', rest: '2-3 min', restSec: 150, failure: true },
+              { id: 'lower_2', name: 'Cadeira flexora sentada', muscle: 'Posteriores', warmup: 0, work: 3, reps: '8-12', rest: '1-2 min', restSec: 90, failure: true },
+              { id: 'lower_3', name: 'Afundo ou agachamento búlgaro', muscle: 'Quadríceps (+Glúteo)', warmup: 2, work: 3, reps: '8-12', rest: '2-3 min', restSec: 150, failure: true },
+              { id: 'lower_4', name: 'Cadeira extensora', muscle: 'Quadríceps', warmup: 0, work: 2, reps: '10-15', rest: '1-2 min', restSec: 90, failure: true },
+              { id: 'lower_5', name: 'Panturrilha', muscle: 'Panturrilha', warmup: 2, work: 3, reps: '10-15', rest: '1-2 min', restSec: 90, failure: true }
+            ]
+          }
+        ];
+      }
+
+      /* ---------------------------------------------------------
+         3. ESTADO PERSISTENTE E BLINDAGEM DE DADOS
+         --------------------------------------------------------- */
+      const STORAGE_KEY = 'treinopass_clean_state_v1';
+
+      function createInitialState() {
+        const workouts = createDefaultWorkouts();
+        return {
+          gyms: [
+            { id: 'gym_1', name: 'Academia 1' },
+            { id: 'gym_2', name: 'Academia 2' },
+            { id: 'gym_3', name: 'Academia 3' },
+            { id: 'gym_4', name: 'Academia 4' }
+          ],
+          selectedGymId: 'gym_1',
+          workouts,
+          selectedWorkoutId: workouts[0].id,
+          cycleNumber: 1,
+          cycleCompletedIds: [],
+          lastCompletedWorkoutId: null,
+          completedSessions: [],
+          logs: {}
+        };
+      }
+
+      function getNextSuggestedWorkoutId(s) {
+        if (!s || !Array.isArray(s.workouts) || s.workouts.length === 0) return null;
+        if (!s.lastCompletedWorkoutId) return s.workouts[0].id;
+        const lastIdx = s.workouts.findIndex((w) => w.id === s.lastCompletedWorkoutId);
+        if (lastIdx === -1) return s.workouts[0].id;
+        return s.workouts[(lastIdx + 1) % s.workouts.length].id;
+      }
+
+      function sanitizeWorkouts(rawWorkouts) {
+        if (!Array.isArray(rawWorkouts) || rawWorkouts.length === 0) {
+          return createDefaultWorkouts();
+        }
+        return rawWorkouts
+          .filter((w) => w && typeof w === 'object')
+          .map((w, idx) => ({
+            id: w.id || generateId(`workout_${idx}`),
+            name: String(w.name || `Treino ${idx + 1}`),
+            subtitle: String(w.subtitle || ''),
+            exercises: Array.isArray(w.exercises)
+              ? w.exercises
+                  .filter((ex) => ex && typeof ex === 'object')
+                  .map((ex, eIdx) => ({
+                    id: ex.id || generateId(`ex_${eIdx}`),
+                    name: String(ex.name || 'Exercício'),
+                    muscle: String(ex.muscle || ''),
+                    warmup: Math.max(0, Number(ex.warmup) || 0),
+                    work: Math.max(1, Number(ex.work) || 1),
+                    reps: String(ex.reps || '8-12'),
+                    rest: String(ex.rest || '1-2 min'),
+                    restSec: Math.max(10, Number(ex.restSec) || 90),
+                    failure: Boolean(ex.failure)
+                  }))
+              : []
+          }));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createInitialState();
+
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return createInitialState();
+
+          const workouts = sanitizeWorkouts(parsed.workouts);
+          const gyms = Array.isArray(parsed.gyms) && parsed.gyms.length > 0
+            ? parsed.gyms
+                .filter((g) => g && typeof g === 'object' && g.name)
+                .map((g, idx) => ({ id: g.id || generateId(`gym_${idx}`), name: String(g.name) }))
+            : createInitialState().gyms;
+
+          const safeGyms = gyms.length > 0 ? gyms : createInitialState().gyms;
+
+          const restored = {
+            gyms: safeGyms,
+            selectedGymId: safeGyms.some((g) => g.id === parsed.selectedGymId) ? parsed.selectedGymId : safeGyms[0].id,
+            workouts,
+            selectedWorkoutId: workouts[0].id,
+            cycleNumber: Math.max(1, Number(parsed.cycleNumber) || 1),
+            cycleCompletedIds: Array.isArray(parsed.cycleCompletedIds) ? parsed.cycleCompletedIds : [],
+            lastCompletedWorkoutId: parsed.lastCompletedWorkoutId || null,
+            completedSessions: Array.isArray(parsed.completedSessions) ? parsed.completedSessions : [],
+            logs: parsed.logs && typeof parsed.logs === 'object' && !Array.isArray(parsed.logs) ? parsed.logs : {}
+          };
+
+          const suggested = getNextSuggestedWorkoutId(restored);
+          if (suggested) restored.selectedWorkoutId = suggested;
+
+          return restored;
+        } catch (err) {
+          return createInitialState();
+        }
+      }
+
+      let state = loadState();
+      let editorWorkoutId = state.selectedWorkoutId;
+
+      let saveTimeout = null;
+      function saveState(pulse = true) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (pulse) {
+            const label = document.getElementById('saveLabel');
+            const dot = document.getElementById('saveDot');
+            if (label && dot) {
+              label.textContent = 'Salvando...';
+              dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+              clearTimeout(saveTimeout);
+              saveTimeout = setTimeout(() => {
+                label.textContent = 'Salvo';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+              }, 500);
+            }
+          }
+        } catch (err) {
+          showToast('Não foi possível salvar no navegador.');
+        }
+      }
+
+      function getExerciseLog(gymId, workoutId, exercise) {
+        if (!state.logs || typeof state.logs !== 'object') state.logs = {};
+        if (!state.logs[gymId] || typeof state.logs[gymId] !== 'object') state.logs[gymId] = {};
+        if (!state.logs[gymId][workoutId] || typeof state.logs[gymId][workoutId] !== 'object') {
+          state.logs[gymId][workoutId] = {};
+        }
+
+        const warmupCount = Math.max(0, Number(exercise.warmup) || 0);
+        const workCount = Math.max(1, Number(exercise.work) || 1);
+
+        if (!state.logs[gymId][workoutId][exercise.id]) {
+          state.logs[gymId][workoutId][exercise.id] = {
+            warmup: Array.from({ length: warmupCount }, () => ({ weight: '', reps: '' })),
+            work: Array.from({ length: workCount }, () => ({ weight: '', reps: '' })),
+            lastSnapshot: null
+          };
+        }
+
+        const entry = state.logs[gymId][workoutId][exercise.id];
+        if (!Array.isArray(entry.warmup)) entry.warmup = [];
+        if (!Array.isArray(entry.work)) entry.work = [];
+
+        while (entry.warmup.length < warmupCount) {
+          entry.warmup.push({ weight: '', reps: '' });
+        }
+        while (entry.work.length < workCount) {
+          entry.work.push({ weight: '', reps: '' });
+        }
+        return entry;
+      }
+
+      function flushActiveInput() {
+        const active = document.activeElement;
+        if (active && active.classList && active.classList.contains('set-input')) {
+          const exId = active.getAttribute('data-ex');
+          const type = active.getAttribute('data-type');
+          const idx = Number(active.getAttribute('data-idx'));
+          const field = active.getAttribute('data-field');
+          const workout = getActiveWorkout();
+          const ex = workout && workout.exercises.find((item) => item.id === exId);
+          if (workout && ex) {
+            const log = getExerciseLog(state.selectedGymId, workout.id, ex);
+            if (log[type] && log[type][idx]) {
+              log[type][idx][field] = active.value;
+            }
+          }
+        }
+        saveState(false);
+      }
+
+      function getActiveWorkout() {
+        if (!Array.isArray(state.workouts) || state.workouts.length === 0) {
+          state.workouts = createDefaultWorkouts();
+        }
+        return state.workouts.find((w) => w.id === state.selectedWorkoutId) || state.workouts[0];
+      }
+
+      /* ---------------------------------------------------------
+         4. COMPARATIVO INTELIGENTE ENTRE ACADEMIAS
+         --------------------------------------------------------- */
+      function parseWeight(val) {
+        if (val === '' || val === null || val === undefined) return 0;
+        const n = parseFloat(String(val).replace(',', '.'));
+        return Number.isFinite(n) && n > 0 ? n : 0;
+      }
+
+      function getMaxWorkWeightForGym(gymId, workoutId, exercise) {
+        const gymLogs = state.logs && state.logs[gymId];
+        if (!gymLogs || !gymLogs[workoutId] || !gymLogs[workoutId][exercise.id]) return 0;
+
+        const entry = gymLogs[workoutId][exercise.id];
+        let maxW = 0;
+
+        if (Array.isArray(entry.work)) {
+          entry.work.forEach((s) => {
+            const w = parseWeight(s && s.weight);
+            if (w > maxW) maxW = w;
+          });
+        }
+        if (maxW === 0 && entry.lastSnapshot && Array.isArray(entry.lastSnapshot.work)) {
+          entry.lastSnapshot.work.forEach((s) => {
+            const w = parseWeight(s && s.weight);
+            if (w > maxW) maxW = w;
+          });
+        }
+        return maxW;
+      }
+
+      function getHeavierGymsInfo(workoutId, exercise) {
+        const currentMax = getMaxWorkWeightForGym(state.selectedGymId, workoutId, exercise);
+        const heavierList = [];
+
+        state.gyms.forEach((gym) => {
+          if (gym.id === state.selectedGymId) return;
+          const otherMax = getMaxWorkWeightForGym(gym.id, workoutId, exercise);
+          if (otherMax > 0 && otherMax > currentMax) {
+            heavierList.push({ gymName: gym.name, weight: otherMax });
+          }
+        });
+
+        heavierList.sort((a, b) => b.weight - a.weight);
+        return heavierList;
+      }
+
+      /* ---------------------------------------------------------
+         5. RENDERIZAÇÃO CLEAN E SEGURA
+         --------------------------------------------------------- */
+      function renderHeader() {
+        const gymSelect = document.getElementById('gymSelect');
+        if (!Array.isArray(state.gyms) || state.gyms.length === 0) {
+          state.gyms = createInitialState().gyms;
+        }
+        if (!state.gyms.some((g) => g.id === state.selectedGymId)) {
+          state.selectedGymId = state.gyms[0].id;
+        }
+
+        gymSelect.innerHTML = state.gyms
+          .map((g) => `<option value="${escapeHtml(g.id)}" ${g.id === state.selectedGymId ? 'selected' : ''}>${escapeHtml(g.name)}</option>`)
+          .join('');
+
+        const pillsNav = document.getElementById('workoutPills');
+        pillsNav.innerHTML = state.workouts
+          .map((w) => {
+            const isActive = w.id === state.selectedWorkoutId;
+            const isDoneInCycle = state.cycleCompletedIds.includes(w.id);
+            const cls = isActive
+              ? 'bg-slate-900 text-white shadow-2xs'
+              : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:text-slate-900';
+
+            return `
+              <button type="button" data-workout-id="${escapeHtml(w.id)}" class="workout-pill px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1 shrink-0 ${cls}">
+                <span>${escapeHtml(w.name)}</span>
+                ${isDoneInCycle && !isActive ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>' : ''}
+              </button>
+            `;
+          })
+          .join('');
+
+        const totalInCycle = state.workouts.length;
+        const doneCount = state.cycleCompletedIds.filter((id) => state.workouts.some((w) => w.id === id)).length;
+        document.getElementById('cycleProgressText').textContent = `Ciclo ${state.cycleNumber}: ${doneCount}/${totalInCycle} concluídos`;
+
+        const lastSessionEl = document.getElementById('lastSessionHint');
+        if (state.completedSessions.length > 0) {
+          const last = state.completedSessions[0];
+          lastSessionEl.textContent = `• Último: ${last.workoutName} (${last.date})`;
+        } else {
+          lastSessionEl.textContent = '';
+        }
+      }
+
+      function renderWorkout() {
+        try {
+          const workout = getActiveWorkout();
+          if (!workout) return;
+
+          renderHeader();
+
+          document.getElementById('workoutTitle').textContent = workout.name;
+          document.getElementById('workoutSubtitle').textContent = workout.subtitle || '';
+
+          const doneBadge = document.getElementById('cycleCompletedBadge');
+          if (state.cycleCompletedIds.includes(workout.id)) {
+            doneBadge.classList.remove('hidden');
+          } else {
+            doneBadge.classList.add('hidden');
+          }
+
+          const wIdx = state.workouts.findIndex((w) => w.id === workout.id);
+          const nextW = state.workouts[(wIdx + 1) % state.workouts.length];
+          document.getElementById('btnCompleteLabel').textContent = `Concluir ${workout.name}`;
+          document.getElementById('nextWorkoutHint').textContent = nextW
+            ? `Ao concluir, o próximo treino sugerido será ${nextW.name}.`
+            : 'Salva os pesos desta sessão como referência.';
+
+          const container = document.getElementById('exercisesList');
+          if (!Array.isArray(workout.exercises) || workout.exercises.length === 0) {
+            container.innerHTML = `
+              <div class="rounded-2xl bg-white border border-slate-200 p-8 text-center">
+                <p class="text-sm font-bold text-slate-800">Nenhum exercício neste treino</p>
+                <p class="text-xs text-slate-400 mt-1">Toque em "Editar Treinos" no topo para adicionar.</p>
+              </div>
+            `;
+            return;
+          }
+
+          container.innerHTML = workout.exercises
+            .map((ex, idx) => buildExerciseCard(workout.id, ex, idx))
+            .join('');
+        } catch (err) {
+          console.error('Erro ao renderizar treino:', err);
+          state = createInitialState();
+          saveState(false);
+          renderHeader();
+        }
+      }
+
+      function buildExerciseCard(workoutId, ex, exIndex) {
+        const log = getExerciseLog(state.selectedGymId, workoutId, ex);
+        const snap = log.lastSnapshot;
+        const warmupCount = Math.max(0, Number(ex.warmup) || 0);
+        const workCount = Math.max(1, Number(ex.work) || 1);
+
+        // Linha descritiva por extenso logo abaixo do nome
+        const warmupText = warmupCount > 0
+          ? `${warmupCount} ${warmupCount === 1 ? 'série de aquecimento' : 'séries de aquecimento'}`
+          : 'Sem aquecimento';
+        const workText = `${workCount} ${workCount === 1 ? 'série válida' : 'séries válidas'}`;
+        const metaLine = `${warmupText} • ${workText} • ${escapeHtml(ex.reps || '8-12')} reps • Descanso: ${escapeHtml(ex.rest || '1-2 min')}`;
+
+        // Comparativo entre academias (exibido APENAS se outra academia tiver carga maior)
+        const heavierGyms = getHeavierGymsInfo(workoutId, ex);
+        let heavierHtml = '';
+        if (heavierGyms.length > 0) {
+          const top = heavierGyms[0];
+          const extra = heavierGyms.length > 1 ? ` (+${heavierGyms.length - 1})` : '';
+          const fullTooltip = heavierGyms.map((h) => `${h.gymName}: ${h.weight} kg`).join(' • ');
+          heavierHtml = `
+            <div title="${escapeHtml(fullTooltip)}" class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200/80 text-[11px] font-semibold text-amber-800">
+              <span>↑ Maior em: ${escapeHtml(top.gymName)} (${top.weight} kg)${extra}</span>
+            </div>
+          `;
+        }
+
+        // Linhas por extenso: Aquecimento 1, Aquecimento 2... e Série 1, Série 2, Série 3...
+        const rowsHtml = [];
+        for (let i = 0; i < warmupCount; i++) {
+          const cur = log.warmup[i] || { weight: '', reps: '' };
+          const prev = snap && Array.isArray(snap.warmup) && snap.warmup[i] ? snap.warmup[i] : null;
+          rowsHtml.push(buildSetLine(ex.id, 'warmup', i, `Aquecimento ${i + 1}`, cur, prev, true));
+        }
+        for (let i = 0; i < workCount; i++) {
+          const cur = log.work[i] || { weight: '', reps: '' };
+          const prev = snap && Array.isArray(snap.work) && snap.work[i] ? snap.work[i] : null;
+          rowsHtml.push(buildSetLine(ex.id, 'work', i, `Série ${i + 1}`, cur, prev, false));
+        }
+
+        return `
+          <article class="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h2 class="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug">
+                  <span class="text-slate-400 font-semibold mr-1">${exIndex + 1}.</span>${escapeHtml(ex.name)}
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">${metaLine}</p>
+                ${heavierHtml}
+              </div>
+
+              <button type="button" data-rest-sec="${Number(ex.restSec) || 90}" title="Definir descanso de ${escapeHtml(ex.rest || '1-2 min')} no cronômetro" class="btn-quick-rest shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </button>
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-slate-100 space-y-2">
+              ${rowsHtml.join('')}
+            </div>
+          </article>
+        `;
+      }
+
+      function buildSetLine(exId, type, idx, tag, currentSet, prevSet, isWarmup) {
+        const tagStyle = isWarmup
+          ? 'text-slate-500 bg-slate-50 border-slate-200/70'
+          : 'text-slate-800 bg-slate-100/80 border-slate-200';
+
+        const weightPlaceholder = prevSet && prevSet.weight !== '' ? String(prevSet.weight) : 'kg';
+        const repsPlaceholder = prevSet && prevSet.reps !== '' ? String(prevSet.reps) : 'reps';
+        const hasPrevHint = prevSet && (prevSet.weight !== '' || prevSet.reps !== '');
+
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-28 sm:w-32 h-9 px-2.5 rounded-xl border ${tagStyle} text-xs font-semibold flex items-center justify-center text-center whitespace-nowrap shrink-0">
+                ${escapeHtml(tag)}
+              </span>
+
+              <div class="relative flex-1 min-w-0">
+                <input
+                  type="number"
+                  step="any"
+                  inputmode="decimal"
+                  placeholder="${escapeHtml(weightPlaceholder)}"
+                  value="${escapeHtml(String(currentSet.weight ?? ''))}"
+                  data-ex="${escapeHtml(exId)}"
+                  data-type="${escapeHtml(type)}"
+                  data-idx="${idx}"
+                  data-field="weight"
+                  aria-label="${escapeHtml(tag)} peso em kg"
+                  class="set-input w-full h-9 pl-2.5 pr-6 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition"
+                />
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">kg</span>
+              </div>
+
+              <div class="relative flex-1 min-w-0">
+                <input
+                  type="number"
+                  inputmode="numeric"
+                  placeholder="${escapeHtml(repsPlaceholder)}"
+                  value="${escapeHtml(String(currentSet.reps ?? ''))}"
+                  data-ex="${escapeHtml(exId)}"
+                  data-type="${escapeHtml(type)}"
+                  data-idx="${idx}"
+                  data-field="reps"
+                  aria-label="${escapeHtml(tag)} repetições"
+                  class="set-input w-full h-9 pl-2.5 pr-8 rounded-xl bg-slate-50/70 border border-slate-200 font-mono text-sm font-semibold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:bg-white focus:border-slate-400 transition"
+                />
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">reps</span>
+              </div>
+            </div>
+            ${hasPrevHint ? `<p class="text-[10px] text-slate-400 pl-1">Último: ${escapeHtml(prevSet.weight || '0')} kg × ${escapeHtml(prevSet.reps || '0')} reps</p>` : ''}
+          </div>
+        `;
+      }
+
+      /* ---------------------------------------------------------
+         6. EVENTOS DE INTERAÇÃO (AUTO-SAVE, CICLO, ACADEMIAS)
+         --------------------------------------------------------- */
+      // Troca de Academia
+      document.getElementById('gymSelect').addEventListener('change', (e) => {
+        flushActiveInput();
+        state.selectedGymId = e.target.value;
+        saveState(true);
+        renderWorkout();
+      });
+
+      // Troca de Treino via abas no topo
+      document.getElementById('workoutPills').addEventListener('click', (e) => {
+        const btn = e.target.closest('.workout-pill');
+        if (!btn) return;
+        flushActiveInput();
+        state.selectedWorkoutId = btn.getAttribute('data-workout-id');
+        saveState(false);
+        renderWorkout();
+      });
+
+      // Salvamento automático instantâneo ao digitar pesos e repetições
+      document.getElementById('exercisesList').addEventListener('input', (e) => {
+        const input = e.target;
+        if (!input.classList.contains('set-input')) return;
+
+        const exId = input.getAttribute('data-ex');
+        const type = input.getAttribute('data-type');
+        const idx = Number(input.getAttribute('data-idx'));
+        const field = input.getAttribute('data-field');
+
+        const workout = getActiveWorkout();
+        const ex = workout && workout.exercises.find((item) => item.id === exId);
+        if (!workout || !ex) return;
+
+        const log = getExerciseLog(state.selectedGymId, workout.id, ex);
+        if (log[type] && log[type][idx]) {
+          log[type][idx][field] = input.value;
+          saveState(true);
+        }
+      });
+
+      // Atualiza o comparativo entre academias quando termina de digitar o peso
+      document.getElementById('exercisesList').addEventListener('change', (e) => {
+        const input = e.target;
+        if (!input.classList.contains('set-input')) return;
+        if (input.getAttribute('data-field') === 'weight') {
+          renderWorkout();
+        }
+      });
+
+      // Botão rápido de relógio no card do exercício
+      document.getElementById('exercisesList').addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn-quick-rest');
+        if (!btn) return;
+        const sec = Number(btn.getAttribute('data-rest-sec')) || 90;
+        setTimerSeconds(sec, true);
+        showToast(`Cronômetro ajustado para ${formatTime(sec)}`);
+      });
+
+      // Concluir Treino + Controle de Ciclo Completo + Próximo Treino
+      document.getElementById('btnCompleteWorkout').addEventListener('click', () => {
+        flushActiveInput();
+        const workout = getActiveWorkout();
+        if (!workout) return;
+
+        const gym = state.gyms.find((g) => g.id === state.selectedGymId);
+
+        // Salva snapshot como referência do último treino nesta academia
+        workout.exercises.forEach((ex) => {
+          const log = getExerciseLog(state.selectedGymId, workout.id, ex);
+          log.lastSnapshot = {
+            warmup: log.warmup.map((s) => ({ ...s })),
+            work: log.work.map((s) => ({ ...s }))
+          };
+        });
+
+        // Registra no histórico com data
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+        state.completedSessions.unshift({
+          date: dateStr,
+          workoutId: workout.id,
+          workoutName: workout.name,
+          gymName: gym ? gym.name : ''
+        });
+        if (state.completedSessions.length > 50) {
+          state.completedSessions.length = 50;
+        }
+
+        // Marca treino concluído no ciclo atual
+        if (!state.cycleCompletedIds.includes(workout.id)) {
+          state.cycleCompletedIds.push(workout.id);
+        }
+
+        const allDone = state.workouts.every((w) => state.cycleCompletedIds.includes(w.id));
+        if (allDone) {
+          state.cycleNumber += 1;
+          state.cycleCompletedIds = [];
+          showToast(`Ciclo completo! Iniciando Ciclo ${state.cycleNumber}.`);
+        } else {
+          showToast(`${workout.name} concluído e salvo!`);
+        }
+
+        state.lastCompletedWorkoutId = workout.id;
+        const nextId = getNextSuggestedWorkoutId(state);
+        if (nextId) state.selectedWorkoutId = nextId;
+
+        saveState(true);
+        renderWorkout();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      /* ---------------------------------------------------------
+         7. MODAIS (ACADEMIAS, EDITOR DE TREINOS, BACKUP, REGRAS)
+         --------------------------------------------------------- */
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+      });
+
+      ['modalGyms', 'modalEditor', 'modalAppBackup', 'modalRules'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('click', (e) => {
+            if (e.target === el) closeModal(id);
+          });
+        }
+      });
+
+      // Modal Academias
+      function renderGymsModal() {
+        const list = document.getElementById('gymsListModal');
+        list.innerHTML = state.gyms
+          .map((g) => `
+            <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/80">
+              <input type="text" maxlength="40" value="${escapeHtml(g.name)}" data-gym-id="${escapeHtml(g.id)}" class="input-rename-gym flex-1 bg-transparent px-2 py-1 text-xs font-bold text-slate-800 focus:outline-none focus:bg-white rounded-lg" />
+              ${state.gyms.length > 1
+                ? `<button type="button" data-delete-gym="${escapeHtml(g.id)}" class="btn-delete-gym px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-red-600 hover:bg-red-50 transition">Excluir</button>`
+                : '<span class="text-[10px] text-slate-400 px-2">Padrão</span>'}
+            </div>
+          `)
+          .join('');
+      }
+
+      document.getElementById('btnManageGyms').addEventListener('click', () => {
+        renderGymsModal();
+        openModal('modalGyms');
+      });
+
+      document.getElementById('formAddGym').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('inputNewGym');
+        const name = input.value.trim();
+        if (!name) return;
+        const newGym = { id: generateId('gym'), name };
+        state.gyms.push(newGym);
+        state.selectedGymId = newGym.id;
+        input.value = '';
+        saveState(true);
+        renderGymsModal();
+        renderWorkout();
+        showToast(`"${name}" adicionada!`);
+      });
+
+      document.getElementById('gymsListModal').addEventListener('input', (e) => {
+        const input = e.target;
+        if (!input.classList.contains('input-rename-gym')) return;
+        const gym = state.gyms.find((g) => g.id === input.getAttribute('data-gym-id'));
+        if (gym && input.value.trim()) {
+          gym.name = input.value.trim();
+          saveState(true);
+          renderHeader();
+        }
+      });
+
+      document.getElementById('gymsListModal').addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn-delete-gym');
+        if (!btn || state.gyms.length <= 1) return;
+        const gymId = btn.getAttribute('data-delete-gym');
+        state.gyms = state.gyms.filter((g) => g.id !== gymId);
+        if (state.selectedGymId === gymId) {
+          state.selectedGymId = state.gyms[0].id;
+        }
+        saveState(true);
+        renderGymsModal();
+        renderWorkout();
+      });
+
+      // Modal Editor de Treinos
+      function renderEditorModal() {
+        if (!state.workouts.some((w) => w.id === editorWorkoutId)) {
+          editorWorkoutId = state.workouts[0].id;
+        }
+
+        const wList = document.getElementById('editorWorkoutsList');
+        wList.innerHTML = state.workouts
+          .map((w, idx) => {
+            const active = w.id === editorWorkoutId;
+            return `
+              <div class="flex items-center justify-between gap-2 p-2 rounded-xl border ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-800 border-slate-200'}">
+                <button type="button" data-select-edit-w="${escapeHtml(w.id)}" class="btn-select-edit-w flex-1 text-left text-xs font-bold truncate">
+                  ${idx + 1}. ${escapeHtml(w.name)}
+                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-move-w="${escapeHtml(w.id)}" data-dir="-1" class="btn-move-w px-1.5 py-0.5 rounded text-[11px] opacity-75 hover:opacity-100">▲</button>
+                  <button type="button" data-move-w="${escapeHtml(w.id)}" data-dir="1" class="btn-move-w px-1.5 py-0.5 rounded text-[11px] opacity-75 hover:opacity-100">▼</button>
+                  ${state.workouts.length > 1
+                    ? `<button type="button" data-del-w="${escapeHtml(w.id)}" class="btn-del-w px-1.5 py-0.5 rounded text-[11px] text-red-400 hover:text-red-300">✕</button>`
+                    : ''}
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        const targetW = state.workouts.find((w) => w.id === editorWorkoutId) || state.workouts[0];
+        document.getElementById('editWorkoutName').value = targetW.name;
+        document.getElementById('editWorkoutSub').value = targetW.subtitle || '';
+
+        const exList = document.getElementById('editorExercisesList');
+        exList.innerHTML = targetW.exercises
+          .map((ex, idx) => `
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-400">${idx + 1}.</span>
+                <input type="text" value="${escapeHtml(ex.name)}" data-ex-id="${escapeHtml(ex.id)}" data-ex-field="name" placeholder="Nome do exercício" class="input-edit-ex flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-900" />
+                <button type="button" data-del-ex="${escapeHtml(ex.id)}" class="btn-del-ex px-2 py-1 text-xs font-bold text-slate-400 hover:text-red-600">✕</button>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5 text-[11px]">
+                <div>
+                  <span class="block text-slate-400 mb-0.5">Aquec.</span>
+                  <input type="number" min="0" max="6" value="${ex.warmup}" data-ex-id="${escapeHtml(ex.id)}" data-ex-field="warmup" class="input-edit-ex w-full px-2 py-1 rounded-lg bg-white border border-slate-200 font-mono font-semibold" />
+                </div>
+                <div>
+                  <span class="block text-slate-400 mb-0.5">Válidas</span>
+                  <input type="number" min="1" max="10" value="${ex.work}" data-ex-id="${escapeHtml(ex.id)}" data-ex-field="work" class="input-edit-ex w-full px-2 py-1 rounded-lg bg-white border border-slate-200 font-mono font-semibold" />
+                </div>
+                <div>
+                  <span class="block text-slate-400 mb-0.5">Reps</span>
+                  <input type="text" value="${escapeHtml(ex.reps)}" data-ex-id="${escapeHtml(ex.id)}" data-ex-field="reps" class="input-edit-ex w-full px-2 py-1 rounded-lg bg-white border border-slate-200 font-mono font-semibold" />
+                </div>
+                <div>
+                  <span class="block text-slate-400 mb-0.5">Descanso</span>
+                  <input type="text" value="${escapeHtml(ex.rest)}" data-ex-id="${escapeHtml(ex.id)}" data-ex-field="rest" class="input-edit-ex w-full px-2 py-1 rounded-lg bg-white border border-slate-200 font-mono font-semibold" />
+                </div>
+              </div>
+            </div>
+          `)
+          .join('');
+      }
+
+      document.getElementById('btnEditWorkouts').addEventListener('click', () => {
+        editorWorkoutId = state.selectedWorkoutId;
+        renderEditorModal();
+        openModal('modalEditor');
+      });
+
+      document.getElementById('formAddWorkout').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameEl = document.getElementById('inputNewWorkoutName');
+        const subEl = document.getElementById('inputNewWorkoutSub');
+        const name = nameEl.value.trim();
+        if (!name) return;
+
+        const newW = {
+          id: generateId('workout'),
+          name,
+          subtitle: subEl.value.trim(),
+          exercises: [
+            { id: generateId('ex'), name: 'Novo exercício', muscle: '', warmup: 1, work: 3, reps: '8-12', rest: '1-2 min', restSec: 90, failure: true }
+          ]
+        };
+        state.workouts.push(newW);
+        editorWorkoutId = newW.id;
+        state.selectedWorkoutId = newW.id;
+        nameEl.value = '';
+        subEl.value = '';
+        saveState(true);
+        renderEditorModal();
+        renderWorkout();
+      });
+
+      document.getElementById('editorWorkoutsList').addEventListener('click', (e) => {
+        const selBtn = e.target.closest('.btn-select-edit-w');
+        if (selBtn) {
+          editorWorkoutId = selBtn.getAttribute('data-select-edit-w');
+          renderEditorModal();
+          return;
+        }
+
+        const moveBtn = e.target.closest('.btn-move-w');
+        if (moveBtn) {
+          const id = moveBtn.getAttribute('data-move-w');
+          const dir = Number(moveBtn.getAttribute('data-dir'));
+          const idx = state.workouts.findIndex((w) => w.id === id);
+          const newIdx = idx + dir;
+          if (idx >= 0 && newIdx >= 0 && newIdx < state.workouts.length) {
+            const [item] = state.workouts.splice(idx, 1);
+            state.workouts.splice(newIdx, 0, item);
+            saveState(true);
+            renderEditorModal();
+            renderWorkout();
+          }
+          return;
+        }
+
+        const delBtn = e.target.closest('.btn-del-w');
+        if (delBtn && state.workouts.length > 1) {
+          const id = delBtn.getAttribute('data-del-w');
+          state.workouts = state.workouts.filter((w) => w.id !== id);
+          if (state.selectedWorkoutId === id) state.selectedWorkoutId = state.workouts[0].id;
+          if (editorWorkoutId === id) editorWorkoutId = state.workouts[0].id;
+          saveState(true);
+          renderEditorModal();
+          renderWorkout();
+        }
+      });
+
+      document.getElementById('editWorkoutName').addEventListener('input', (e) => {
+        const targetW = state.workouts.find((w) => w.id === editorWorkoutId);
+        if (targetW && e.target.value.trim()) {
+          targetW.name = e.target.value.trim();
+          saveState(true);
+          renderEditorModal();
+          renderWorkout();
+        }
+      });
+
+      document.getElementById('editWorkoutSub').addEventListener('input', (e) => {
+        const targetW = state.workouts.find((w) => w.id === editorWorkoutId);
+        if (targetW) {
+          targetW.subtitle = e.target.value;
+          saveState(true);
+          renderWorkout();
+        }
+      });
+
+      document.getElementById('btnAddExercise').addEventListener('click', () => {
+        const targetW = state.workouts.find((w) => w.id === editorWorkoutId);
+        if (!targetW) return;
+        targetW.exercises.push({
+          id: generateId('ex'),
+          name: 'Novo exercício',
+          muscle: '',
+          warmup: 0,
+          work: 3,
+          reps: '8-12',
+          rest: '1-2 min',
+          restSec: 90,
+          failure: true
+        });
+        saveState(true);
+        renderEditorModal();
+        renderWorkout();
+      });
+
+      document.getElementById('editorExercisesList').addEventListener('input', (e) => {
+        const input = e.target;
+        if (!input.classList.contains('input-edit-ex')) return;
+        const targetW = state.workouts.find((w) => w.id === editorWorkoutId);
+        const ex = targetW && targetW.exercises.find((item) => item.id === input.getAttribute('data-ex-id'));
+        if (!ex) return;
+
+        const field = input.getAttribute('data-ex-field');
+        if (field === 'warmup') ex.warmup = Math.max(0, Math.min(6, Number(input.value) || 0));
+        else if (field === 'work') ex.work = Math.max(1, Math.min(10, Number(input.value) || 1));
+        else ex[field] = input.value;
+
+        saveState(true);
+        renderWorkout();
+      });
+
+      document.getElementById('editorExercisesList').addEventListener('click', (e) => {
+        const delBtn = e.target.closest('.btn-del-ex');
+        if (!delBtn) return;
+        const targetW = state.workouts.find((w) => w.id === editorWorkoutId);
+        if (!targetW) return;
+        targetW.exercises = targetW.exercises.filter((ex) => ex.id !== delBtn.getAttribute('data-del-ex'));
+        saveState(true);
+        renderEditorModal();
+        renderWorkout();
+      });
+
+      document.getElementById('btnResetDefaults').addEventListener('click', () => {
+        state.workouts = createDefaultWorkouts();
+        state.selectedWorkoutId = state.workouts[0].id;
+        editorWorkoutId = state.selectedWorkoutId;
+        saveState(true);
+        renderEditorModal();
+        renderWorkout();
+        showToast('Fichas padrão restauradas!');
+      });
+
+      // Modal App / Backup
+      document.getElementById('btnOpenAppModal').addEventListener('click', () => openModal('modalAppBackup'));
+
+      document.getElementById('btnDownloadHtmlApp').addEventListener('click', () => {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Arquivo index.html baixado!');
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        flushActiveInput();
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `treinopass_backup_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Backup exportado!');
+      });
+
+      document.getElementById('inputImportJson').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(String(reader.result));
+            if (imported && Array.isArray(imported.workouts) && Array.isArray(imported.gyms)) {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
+              state = loadState();
+              renderWorkout();
+              closeModal('modalAppBackup');
+              showToast('Backup restaurado com sucesso!');
+            } else {
+              showToast('Arquivo de backup inválido.');
+            }
+          } catch (err) {
+            showToast('Erro ao ler arquivo JSON.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btnHardResetStorage').addEventListener('click', () => {
+        state = createInitialState();
+        saveState(true);
+        renderWorkout();
+        closeModal('modalAppBackup');
+        showToast('App restaurado ao padrão inicial.');
+      });
+
+      // Modal Regras & Histórico
+      document.getElementById('btnOpenRules').addEventListener('click', () => {
+        const histEl = document.getElementById('historyListModal');
+        if (state.completedSessions.length === 0) {
+          histEl.innerHTML = '<p class="text-slate-400">Nenhum treino concluído ainda.</p>';
+        } else {
+          histEl.innerHTML = state.completedSessions
+            .slice(0, 12)
+            .map((s) => `
+              <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                <span class="font-bold text-slate-800">${escapeHtml(s.workoutName)}</span>
+                <span class="text-slate-400">${escapeHtml(s.gymName)} • ${escapeHtml(s.date)}</span>
+              </div>
+            `)
+            .join('');
+        }
+        openModal('modalRules');
+      });
+
+      /* ---------------------------------------------------------
+         8. CRONÔMETRO DE DESCANSO EDITÁVEL + ALERTA SONORO
+         --------------------------------------------------------- */
+      let timerBaseSeconds = 120;
+      let timerRemaining = 120;
+      let timerInterval = null;
+
+      function formatTime(totalSec) {
+        const m = Math.floor(totalSec / 60);
+        const s = totalSec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function syncTimerInputs() {
+        const minInput = document.getElementById('timerMinInput');
+        const secInput = document.getElementById('timerSecInput');
+        if (document.activeElement !== minInput) {
+          minInput.value = String(Math.floor(timerRemaining / 60)).padStart(2, '0');
+        }
+        if (document.activeElement !== secInput) {
+          secInput.value = String(timerRemaining % 60).padStart(2, '0');
+        }
+      }
+
+      function updateTimerUi() {
+        syncTimerInputs();
+        const isRunning = timerInterval !== null;
+        document.getElementById('iconPlay').classList.toggle('hidden', isRunning);
+        document.getElementById('iconPause').classList.toggle('hidden', !isRunning);
+        document.getElementById('timerToggleLabel').textContent = isRunning ? 'Pausar' : 'Iniciar';
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        updateTimerUi();
+      }
+
+      function setTimerSeconds(sec, autoStart = false) {
+        stopTimer();
+        timerBaseSeconds = Math.max(0, Math.min(3599, sec));
+        timerRemaining = timerBaseSeconds;
+        updateTimerUi();
+        if (autoStart && timerRemaining > 0) startTimer();
+      }
+
+      function playAlarmBeep() {
+        try {
+          if (navigator.vibrate) navigator.vibrate([250, 120, 250]);
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          [0, 0.22].forEach((offset) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = 880;
+            gain.gain.setValueAtTime(0.18, ctx.currentTime + offset);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + offset);
+            osc.stop(ctx.currentTime + offset + 0.18);
+          });
+        } catch (e) {}
+      }
+
+      function startTimer() {
+        if (timerRemaining <= 0) {
+          timerRemaining = timerBaseSeconds > 0 ? timerBaseSeconds : 90;
+        }
+        stopTimer();
+        timerInterval = setInterval(() => {
+          if (timerRemaining > 0) {
+            timerRemaining -= 1;
+            updateTimerUi();
+            if (timerRemaining === 0) {
+              stopTimer();
+              playAlarmBeep();
+              showToast('Descanso finalizado!');
+              timerRemaining = timerBaseSeconds;
+              updateTimerUi();
+            }
+          }
+        }, 1000);
+        updateTimerUi();
+      }
+
+      function readCustomTimeFromInputs() {
+        stopTimer();
+        const m = Math.max(0, Math.min(59, parseInt(document.getElementById('timerMinInput').value, 10) || 0));
+        const s = Math.max(0, Math.min(59, parseInt(document.getElementById('timerSecInput').value, 10) || 0));
+        timerBaseSeconds = m * 60 + s;
+        timerRemaining = timerBaseSeconds;
+        syncTimerInputs();
+      }
+
+      document.getElementById('timerMinInput').addEventListener('change', readCustomTimeFromInputs);
+      document.getElementById('timerSecInput').addEventListener('change', readCustomTimeFromInputs);
+
+      document.getElementById('btnTimerMinus').addEventListener('click', () => {
+        const next = Math.max(0, timerRemaining - 15);
+        timerRemaining = next;
+        if (!timerInterval) timerBaseSeconds = next;
+        updateTimerUi();
+      });
+
+      document.getElementById('btnTimerPlus').addEventListener('click', () => {
+        const next = Math.min(3599, timerRemaining + 15);
+        timerRemaining = next;
+        if (!timerInterval) timerBaseSeconds = next;
+        updateTimerUi();
+      });
+
+      document.getElementById('btnTimerToggle').addEventListener('click', () => {
+        if (timerInterval) stopTimer();
+        else startTimer();
+      });
+
+      document.getElementById('btnTimerReset').addEventListener('click', () => {
+        stopTimer();
+        timerRemaining = timerBaseSeconds;
+        updateTimerUi();
+      });
+
+      /* ---------------------------------------------------------
+         9. INICIALIZAÇÃO INICIAL SEGURA
+         --------------------------------------------------------- */
+      renderWorkout();
+      updateTimerUi();
+    })();
+  </script>
+
+</body></html>

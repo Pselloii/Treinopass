@@ -34,16 +34,15 @@
       background: var(--bg);
       color: var(--ink);
       line-height: 1.45;
-      padding-bottom: 108px;
+      padding-bottom: 112px;
     }
 
     .container {
       max-width: 780px;
       margin: 0 auto;
-      padding: 14px 14px 28px;
+      padding: 14px 14px 32px;
     }
 
-    /* Banner de atualização */
     .update-banner {
       display: none;
       align-items: center;
@@ -74,7 +73,6 @@
       white-space: nowrap;
     }
 
-    /* Cabeçalho */
     .topbar {
       display: flex;
       align-items: center;
@@ -163,7 +161,6 @@
       border-color: #fecaca;
     }
 
-    /* Barra de academias e abas de treino */
     .gym-bar {
       display: flex;
       gap: 8px;
@@ -228,7 +225,6 @@
       background: #86efac;
     }
 
-    /* Faixa de ciclo e ações secundárias */
     .cycle-bar {
       display: flex;
       align-items: center;
@@ -277,7 +273,6 @@
       cursor: pointer;
     }
 
-    /* Cabeçalho do treino atual */
     .workout-header {
       margin-bottom: 12px;
     }
@@ -293,7 +288,27 @@
       color: var(--muted);
     }
 
-    /* Card de exercício */
+    .workout-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .kpi-pill {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .kpi-pill strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
     .exercise-card {
       background: var(--card);
       border: 1px solid var(--line);
@@ -362,7 +377,6 @@
       margin-bottom: 10px;
     }
 
-    /* Bloco de observação do exercício */
     .obs-box {
       margin-bottom: 12px;
       background: #f8fafc;
@@ -398,7 +412,6 @@
       outline-offset: -1px;
     }
 
-    /* Séries */
     .set-row {
       display: grid;
       grid-template-columns: 112px 1fr 1fr;
@@ -419,6 +432,12 @@
       font-weight: 700;
       color: var(--ink);
       text-align: center;
+    }
+
+    .set-tag.warmup-tag {
+      background: #fff7ed;
+      color: #9a3412;
+      border: 1px solid #fed7aa;
     }
 
     .input-wrap {
@@ -452,7 +471,105 @@
       pointer-events: none;
     }
 
-    /* Botão concluir treino */
+    /* Resumo total do treino abaixo dos exercícios */
+    .workout-summary-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-top: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .summary-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .summary-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .summary-totals-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .summary-box {
+      background: var(--soft);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .summary-box .num {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .summary-box .lbl {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .muscle-breakdown-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .muscle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-bottom: 6px;
+      font-size: 13px;
+      background: #ffffff;
+    }
+
+    .muscle-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .muscle-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .pill-valid {
+      background: #ecfdf5;
+      color: #166534;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .pill-warm {
+      background: #fff7ed;
+      color: #9a3412;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
     .finish-box {
       margin-top: 16px;
       text-align: center;
@@ -476,7 +593,6 @@
       color: var(--muted);
     }
 
-    /* Cronômetro fixo inferior */
     .timer-dock {
       position: fixed;
       left: 0;
@@ -548,7 +664,6 @@
       cursor: pointer;
     }
 
-    /* Modais */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -566,7 +681,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 560px;
+      max-width: 580px;
       max-height: 88vh;
       overflow-y: auto;
       background: var(--card);
@@ -780,9 +895,13 @@
     <div class="workout-header">
       <h1 id="workoutTitle" class="workout-title"></h1>
       <div id="workoutMuscles" class="workout-muscles"></div>
+      <div id="workoutKpiStrip" class="workout-kpi-strip"></div>
     </div>
 
     <div id="exercisesList"></div>
+
+    <!-- Resumo total do treino abaixo dos exercícios -->
+    <section id="workoutSummaryCard" class="workout-summary-card"></section>
 
     <div class="finish-box">
       <button type="button" class="finish-btn" id="finishWorkoutBtn">✓ Concluir Treino</button>
@@ -819,7 +938,7 @@
       <div class="section-label">Sequência do ciclo</div>
       <div class="field-grid" style="grid-template-columns: 1fr 1fr auto;">
         <div class="field-col" style="margin:0;">
-          <input type="text" id="newWorkoutName" class="text-input" placeholder="Novo treino (ex: Treino A)" />
+          <input type="text" id="newWorkoutName" class="text-input" placeholder="Novo treino (ex: Push)" />
         </div>
         <div class="field-col" style="margin:0;">
           <input type="text" id="newWorkoutMuscles" class="text-input" placeholder="Músculos do dia" />
@@ -992,11 +1111,11 @@
 
       <div class="field-col">
         <label for="importRawTextArea">Texto extraído / ficha (edite livremente antes de confirmar)</label>
-        <textarea id="importRawTextArea" rows="7" class="text-input" style="height:auto;padding:10px;font-size:12px;" placeholder="Ex:&#10;Segunda: Push&#10;Peito, ombro e tríceps&#10;1 | Supino reto | Peito | 2 | 3 | 5 | 6-10 | 2-3 min"></textarea>
+        <textarea id="importRawTextArea" rows="7" class="text-input" style="height:auto;padding:10px;font-size:12px;" placeholder="Cole ou carregue o texto da sua ficha aqui..."></textarea>
       </div>
 
       <div class="section-label">Prévia estruturada (treinos separados, exercícios, séries e reps)</div>
-      <div id="importParsedPreview" style="max-height:210px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fafafa;font-size:12px;"></div>
+      <div id="importParsedPreview" style="max-height:240px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fafafa;font-size:12px;"></div>
 
       <div id="importRulesDetectedBox" style="display:none;margin-top:10px;padding:8px;border:1px solid #bbf7d0;border-radius:12px;background:#f0fdf4;font-size:12px;">
         <div style="font-weight:700;color:#166534;margin-bottom:4px;">Regras detectadas (editáveis antes de confirmar):</div>
@@ -1028,7 +1147,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.4.1';
+    const APP_VERSION = '2.5.0';
     const STORAGE_KEY = 'treinopass_state_v2';
     const VERSION_KEY = 'treinopass_last_version';
 
@@ -1037,51 +1156,63 @@
         id: 'push',
         name: 'Push',
         muscles: 'Peito, ombro e tríceps • Segunda',
+        summaryBreakdown: [
+          { muscle: 'Peito', direct: 9, indirect: 3 },
+          { muscle: 'Ombro', direct: 6, indirect: 6 },
+          { muscle: 'Tríceps', direct: 6, indirect: 9 }
+        ],
         exercises: [
-          { id: 'supino-reto', name: 'Supino reto', warmup: 2, working: 4, reps: '6-10', restSec: 120 },
-          { id: 'desenvolvimento', name: 'Desenvolvimento', warmup: 1, working: 3, reps: '8-12', restSec: 120 },
-          { id: 'elevacao-lateral', name: 'Elevação lateral', warmup: 0, working: 4, reps: '12-15', restSec: 75 },
-          { id: 'triceps-pulley', name: 'Tríceps pulley', warmup: 0, working: 3, reps: '10-15', restSec: 75 }
+          { id: 'supino-reto', name: 'Supino reto (máquina ou barra)', muscle: 'Peito', warmup: 2, working: 3, reps: '6-10', restSec: 150 },
+          { id: 'supino-inclinado-halteres', name: 'Supino inclinado com halteres', muscle: 'Peito', warmup: 1, working: 3, reps: '8-12', restSec: 120 },
+          { id: 'crucifixo-cabo-peck', name: 'Crucifixo no cabo ou peck deck', muscle: 'Peito', warmup: 0, working: 3, reps: '10-15', restSec: 90 },
+          { id: 'desenvolvimento-halteres-maquina', name: 'Desenvolvimento (halteres ou máquina)', muscle: 'Ombro', warmup: 1, working: 3, reps: '8-12', restSec: 120 },
+          { id: 'elevacao-lateral-cabo', name: 'Elevação lateral no cabo', muscle: 'Ombro', warmup: 0, working: 3, reps: '12-20', restSec: 75 },
+          { id: 'triceps-frances-polia', name: 'Tríceps francês (overhead) na polia', muscle: 'Tríceps', warmup: 0, working: 3, reps: '8-12', restSec: 90 },
+          { id: 'triceps-corda', name: 'Tríceps corda', muscle: 'Tríceps', warmup: 0, working: 3, reps: '10-15', restSec: 75 }
         ]
       },
       {
         id: 'pull',
         name: 'Pull',
         muscles: 'Costas, posterior de ombro e bíceps • Terça',
+        summaryBreakdown: [],
         exercises: [
-          { id: 'puxada-alta', name: 'Puxada alta', warmup: 2, working: 4, reps: '8-12', restSec: 120 },
-          { id: 'remada-curvada', name: 'Remada curvada ou máquina', warmup: 1, working: 3, reps: '8-12', restSec: 120 },
-          { id: 'rosca-direta', name: 'Rosca direta', warmup: 0, working: 3, reps: '10-12', restSec: 75 }
+          { id: 'puxada-alta', name: 'Puxada alta', muscle: 'Costas', warmup: 2, working: 4, reps: '8-12', restSec: 120 },
+          { id: 'remada-curvada', name: 'Remada curvada ou máquina', muscle: 'Costas', warmup: 1, working: 3, reps: '8-12', restSec: 120 },
+          { id: 'rosca-direta', name: 'Rosca direta', muscle: 'Bíceps', warmup: 0, working: 3, reps: '10-12', restSec: 75 }
         ]
       },
       {
         id: 'legs',
         name: 'Legs',
         muscles: 'Quadríceps, posterior e panturrilha • Quarta',
+        summaryBreakdown: [],
         exercises: [
-          { id: 'agachamento', name: 'Agachamento (livre, hack ou Smith)', warmup: 2, working: 4, reps: '6-10', restSec: 150 },
-          { id: 'leg-press', name: 'Leg press', warmup: 0, working: 3, reps: '8-12', restSec: 150 },
-          { id: 'cadeira-extensora', name: 'Cadeira extensora', warmup: 1, working: 3, reps: '10-15', restSec: 90 },
-          { id: 'mesa-flexora', name: 'Mesa ou cadeira flexora', warmup: 1, working: 3, reps: '10-15', restSec: 90 },
-          { id: 'panturrilha', name: 'Panturrilha em pé ou sentada', warmup: 2, working: 3, reps: '10-15', restSec: 90 }
+          { id: 'agachamento', name: 'Agachamento (livre, hack ou Smith)', muscle: 'Quadríceps', warmup: 2, working: 4, reps: '6-10', restSec: 150 },
+          { id: 'leg-press', name: 'Leg press', muscle: 'Quadríceps', warmup: 0, working: 3, reps: '8-12', restSec: 150 },
+          { id: 'cadeira-extensora', name: 'Cadeira extensora', muscle: 'Quadríceps', warmup: 1, working: 3, reps: '10-15', restSec: 90 },
+          { id: 'mesa-flexora', name: 'Mesa ou cadeira flexora', muscle: 'Posterior', warmup: 1, working: 3, reps: '10-15', restSec: 90 },
+          { id: 'panturrilha', name: 'Panturrilha em pé ou sentada', muscle: 'Panturrilha', warmup: 2, working: 3, reps: '10-15', restSec: 90 }
         ]
       },
       {
         id: 'upper',
         name: 'Upper',
         muscles: 'Tronco completo • Quinta',
+        summaryBreakdown: [],
         exercises: [
-          { id: 'supino-inclinado', name: 'Supino inclinado', warmup: 1, working: 3, reps: '8-12', restSec: 120 },
-          { id: 'remada-baixa', name: 'Remada baixa', warmup: 1, working: 3, reps: '8-12', restSec: 120 }
+          { id: 'supino-inclinado', name: 'Supino inclinado', muscle: 'Peito', warmup: 1, working: 3, reps: '8-12', restSec: 120 },
+          { id: 'remada-baixa', name: 'Remada baixa', muscle: 'Costas', warmup: 1, working: 3, reps: '8-12', restSec: 120 }
         ]
       },
       {
         id: 'lower',
         name: 'Lower',
         muscles: 'Membros inferiores • Sexta',
+        summaryBreakdown: [],
         exercises: [
-          { id: 'stiff-romeno', name: 'Stiff ou levantamento terra romeno', warmup: 2, working: 3, reps: '8-10', restSec: 150 },
-          { id: 'cadeira-abdutora', name: 'Cadeira abdutora', warmup: 0, working: 3, reps: '12-15', restSec: 75 }
+          { id: 'stiff-romeno', name: 'Stiff ou levantamento terra romeno', muscle: 'Posterior', warmup: 2, working: 3, reps: '8-10', restSec: 150 },
+          { id: 'cadeira-abdutora', name: 'Cadeira abdutora', muscle: 'Glúteos', warmup: 0, working: 3, reps: '12-15', restSec: 75 }
         ]
       }
     ];
@@ -1102,10 +1233,9 @@
         notesByExercise: {},
         historyDates: {},
         dailyRules: [
-          '• Cada academia salva suas próprias cargas, séries e observações por exercício.',
-          '• Ao registrar um peso maior em outra academia, o app destaca o recorde para comparação.',
-          '• O cronômetro usa o horário real do celular (Date.now()), mantendo a contagem correta mesmo bloqueando a tela ou trocando de app, com som, vibração e notificação ao terminar.',
-          '• Atualizações publicadas no GitHub são verificadas automaticamente quando há internet e também podem ser forçadas pelo botão Atualizar.'
+          '• Falha: a última série de trabalho vai até a falha técnica. Nas demais séries, e em todos os exercícios sem ★, pare com 1 a 3 repetições na reserva.',
+          '• † = estímulo indireto em exercícios compostos (ex.: supino trabalha peito diretamente e tríceps/ombro indiretamente).',
+          '• Cada academia salva suas próprias cargas, séries e observações por exercício.'
         ].join('\n'),
         timer: {
           durationSec: 120,
@@ -1162,58 +1292,34 @@
 
     async function registerServiceWorker() {
       if (!('serviceWorker' in navigator)) return;
-
       const swCode = `
         const CACHE_NAME = 'treinopass-cache-' + '${APP_VERSION}';
-
-        self.addEventListener('install', (event) => {
-          self.skipWaiting();
-        });
-
+        self.addEventListener('install', (event) => { self.skipWaiting(); });
         self.addEventListener('activate', (event) => {
           event.waitUntil(
-            caches.keys().then((keys) =>
-              Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-            ).then(() => self.clients.claim())
+            caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+              .then(() => self.clients.claim())
           );
         });
-
         self.addEventListener('fetch', (event) => {
           if (event.request.method !== 'GET') return;
           const url = new URL(event.request.url);
           if (url.origin !== location.origin) return;
-
           event.respondWith(
-            fetch(event.request)
-              .then((networkResponse) => {
-                if (networkResponse && networkResponse.status === 200) {
-                  const copy = networkResponse.clone();
-                  caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-                }
-                return networkResponse;
-              })
-              .catch(() => caches.match(event.request))
-          );
-        });
-
-        self.addEventListener('notificationclick', (event) => {
-          event.notification.close();
-          event.waitUntil(
-            clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-              if (clientList.length > 0) {
-                return clientList[0].focus();
+            fetch(event.request).then((networkResponse) => {
+              if (networkResponse && networkResponse.status === 200) {
+                const copy = networkResponse.clone();
+                caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
               }
-              return clients.openWindow('./');
-            })
+              return networkResponse;
+            }).catch(() => caches.match(event.request))
           );
         });
       `;
-
       try {
         const blob = new Blob([swCode], { type: 'application/javascript' });
         const swUrl = URL.createObjectURL(blob);
         const reg = await navigator.serviceWorker.register(swUrl, { scope: './' });
-
         reg.addEventListener('updatefound', () => {
           const newWorker = reg.installing;
           if (!newWorker) return;
@@ -1226,7 +1332,7 @@
       } catch (e) {}
     }
 
-    async function forceAppUpdate(silentIfSame = false) {
+    async function forceAppUpdate() {
       showToast('Verificando nova versão...');
       try {
         if ('caches' in window) {
@@ -1238,7 +1344,6 @@
           await Promise.all(regs.map((r) => r.unregister()));
         }
       } catch (e) {}
-
       localStorage.setItem(VERSION_KEY, APP_VERSION);
       const cleanUrl = window.location.href.split('?')[0];
       window.location.replace(cleanUrl + '?v=' + APP_VERSION + '&t=' + Date.now());
@@ -1269,8 +1374,7 @@
       if (!state.timer.running || !state.timer.endTime) {
         return Math.max(0, Number(state.timer.remainingSec || state.timer.durationSec || 120));
       }
-      const diffMs = state.timer.endTime - Date.now();
-      return Math.max(0, Math.ceil(diffMs / 1000));
+      return Math.max(0, Math.ceil((state.timer.endTime - Date.now()) / 1000));
     }
 
     function playAlarmSound() {
@@ -1299,40 +1403,20 @@
     async function triggerTimerFinishedAlert() {
       if (alarmPlayedForCurrentRun) return;
       alarmPlayedForCurrentRun = true;
-
       playAlarmSound();
-
       if ('vibrate' in navigator) {
         try { navigator.vibrate([250, 120, 250, 120, 400]); } catch (e) {}
       }
-
-      const title = 'Tempo de descanso concluído!';
-      const body = 'Hora da próxima série no TreinoPass.';
-
       if ('Notification' in window && Notification.permission === 'granted') {
         try {
-          if ('serviceWorker' in navigator) {
-            const reg = await navigator.serviceWorker.ready;
-            if (reg && reg.showNotification) {
-              await reg.showNotification(title, {
-                body,
-                vibrate: [250, 120, 250],
-                tag: 'treinopass-rest-timer',
-                renotify: true
-              });
-              return;
-            }
-          }
-          new Notification(title, { body });
+          new Notification('Tempo de descanso concluído!', { body: 'Hora da próxima série no TreinoPass.' });
         } catch (e) {}
       }
     }
 
     async function requestNotificationPermissionIfNeeded() {
       if ('Notification' in window && Notification.permission === 'default') {
-        try {
-          await Notification.requestPermission();
-        } catch (e) {}
+        try { await Notification.requestPermission(); } catch (e) {}
       }
     }
 
@@ -1340,9 +1424,7 @@
       const display = document.getElementById('timerDisplay');
       const toggleBtn = document.getElementById('toggleTimerBtn');
       const rem = getLiveRemainingSec();
-
       display.textContent = formatSec(rem);
-
       if (state.timer.running && rem <= 0) {
         state.timer.running = false;
         state.timer.endTime = null;
@@ -1394,9 +1476,7 @@
     function adjustTimer(deltaSec) {
       const current = getLiveRemainingSec();
       const next = Math.max(5, current + deltaSec);
-      if (state.timer.running) {
-        state.timer.endTime = Date.now() + next * 1000;
-      }
+      if (state.timer.running) state.timer.endTime = Date.now() + next * 1000;
       state.timer.remainingSec = next;
       state.timer.durationSec = next;
       saveState();
@@ -1460,6 +1540,36 @@
       return best;
     }
 
+    function computeWorkoutSummary(workout) {
+      const exercises = workout.exercises || [];
+      const totalWarmup = exercises.reduce((acc, ex) => acc + Math.max(0, Number(ex.warmup || 0)), 0);
+      const totalWorking = exercises.reduce((acc, ex) => acc + Math.max(0, Number(ex.working || 0)), 0);
+
+      let breakdown = Array.isArray(workout.summaryBreakdown) && workout.summaryBreakdown.length
+        ? workout.summaryBreakdown.map((item) => ({ ...item }))
+        : [];
+
+      if (!breakdown.length) {
+        const map = new Map();
+        exercises.forEach((ex) => {
+          const mName = (ex.muscle || 'Geral').trim();
+          if (!map.has(mName)) map.set(mName, { muscle: mName, direct: 0, indirect: 0 });
+          map.get(mName).direct += Math.max(0, Number(ex.working || 0));
+        });
+        breakdown = Array.from(map.values());
+      }
+
+      const musclesList = breakdown.map((b) => b.muscle).filter(Boolean);
+
+      return {
+        totalWarmup,
+        totalWorking,
+        totalExercises: exercises.length,
+        breakdown,
+        musclesList
+      };
+    }
+
     function renderAll() {
       renderGyms();
       renderTabs();
@@ -1504,12 +1614,29 @@
       document.getElementById('cycleProgress').textContent = `Ciclo ${state.cycleNumber}: ${doneCount}/${total} concluídos`;
     }
 
+    function formatRestText(sec) {
+      const s = Number(sec || 120);
+      if (s % 60 === 0) return `${s / 60} min`;
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return m > 0 ? `${m}m ${r}s` : `${r}s`;
+    }
+
     function renderWorkout() {
       const workout = getActiveWorkout();
       if (!workout) return;
 
+      const summary = computeWorkoutSummary(workout);
+      const musclesDisplay = workout.muscles || summary.musclesList.join(', ');
+
       document.getElementById('workoutTitle').textContent = workout.name;
-      document.getElementById('workoutMuscles').textContent = workout.muscles || '';
+      document.getElementById('workoutMuscles').textContent = musclesDisplay;
+
+      document.getElementById('workoutKpiStrip').innerHTML = `
+        <div class="kpi-pill"><span>Séries de aquecimento</span><strong>${summary.totalWarmup}</strong></div>
+        <div class="kpi-pill"><span>Séries válidas</span><strong>${summary.totalWorking}</strong></div>
+        <div class="kpi-pill"><span>Exercícios</span><strong>${summary.totalExercises}</strong></div>
+      `;
 
       const list = document.getElementById('exercisesList');
       list.innerHTML = '';
@@ -1522,14 +1649,15 @@
         const card = document.createElement('div');
         card.className = 'exercise-card';
 
-        const restMinLabel = ex.restSec ? `${Math.round(ex.restSec / 60)} min` : '2 min';
+        const restLabel = formatRestText(ex.restSec || 120);
         const warmLabel = ex.warmup > 0 ? `${ex.warmup} série(s) de aquecimento` : 'Sem aquecimento';
+        const muscleTag = ex.muscle ? ` • ${escapeHtml(ex.muscle)}` : '';
 
         let setsHtml = '';
         log.warmup.forEach((s, sIdx) => {
           setsHtml += `
             <div class="set-row">
-              <div class="set-tag">Aquecimento ${sIdx + 1}</div>
+              <div class="set-tag warmup-tag">Aquecimento ${sIdx + 1}</div>
               <div class="input-wrap">
                 <input type="text" inputmode="decimal" class="num-input" data-type="warmup" data-ex="${ex.id}" data-idx="${sIdx}" data-field="kg" value="${escapeAttr(s.kg)}" placeholder="kg" />
                 <span class="unit-suffix">kg</span>
@@ -1567,7 +1695,7 @@
               <button type="button" class="icon-btn start-ex-timer-btn" data-sec="${ex.restSec || 120}" title="Iniciar descanso deste exercício">⏱</button>
             </div>
           </div>
-          <div class="ex-meta">${warmLabel} • ${ex.working} séries válidas • ${escapeHtml(ex.reps || '8-12')} reps • Descanso: ${restMinLabel}</div>
+          <div class="ex-meta">${warmLabel} • ${ex.working} séries válidas • ${escapeHtml(ex.reps || '8-12')} reps • Descanso: ${restLabel}${muscleTag}</div>
           ${bestOther ? `<div class="best-badge">↑ Maior em: ${escapeHtml(bestOther.gym)} (${bestOther.kg} kg)</div>` : ''}
           <div class="obs-box">
             <div class="obs-label"><span>Observação / variação</span><span>Salvo p/ próxima</span></div>
@@ -1589,12 +1717,8 @@
         card.querySelectorAll('.num-input').forEach((inp) => {
           inp.addEventListener('input', (e) => {
             const el = e.target;
-            const type = el.dataset.type;
-            const exId = el.dataset.ex;
-            const sIdx = Number(el.dataset.idx);
-            const field = el.dataset.field;
-            const targetLog = ensureExerciseLog(state.activeGym, workout.id, exId, ex);
-            targetLog[type][sIdx][field] = el.value;
+            const targetLog = ensureExerciseLog(state.activeGym, workout.id, el.dataset.ex, ex);
+            targetLog[el.dataset.type][Number(el.dataset.idx)][el.dataset.field] = el.value;
             saveState();
           });
         });
@@ -1606,12 +1730,52 @@
         list.appendChild(card);
       });
 
+      renderWorkoutSummaryCard(workout, summary);
+
       document.getElementById('finishWorkoutBtn').textContent = `✓ Concluir ${workout.name}`;
       const currentIdx = state.workouts.findIndex((w) => w.id === workout.id);
       const nextWorkout = state.workouts[(currentIdx + 1) % state.workouts.length];
       document.getElementById('finishHint').textContent = nextWorkout
         ? `Ao concluir, o próximo treino sugerido será ${nextWorkout.name}.`
         : '';
+    }
+
+    function renderWorkoutSummaryCard(workout, summary) {
+      const card = document.getElementById('workoutSummaryCard');
+      const breakdownHtml = summary.breakdown.length
+        ? summary.breakdown.map((b) => `
+            <div class="muscle-row">
+              <strong>${escapeHtml(b.muscle)}</strong>
+              <div class="muscle-badges">
+                <span class="pill-valid">${b.direct} séries válidas</span>
+                ${b.indirect > 0 ? `<span class="pill-warm">${b.indirect} indiretas</span>` : ''}
+              </div>
+            </div>
+          `).join('')
+        : '<div style="font-size:12px;color:var(--muted);">Nenhum músculo discriminado ainda.</div>';
+
+      card.innerHTML = `
+        <div class="summary-header">
+          <h2 class="summary-title">Resumo do Treino — ${escapeHtml(workout.name)}</h2>
+          <span style="font-size:12px;color:var(--muted);">${escapeHtml(summary.musclesList.join(' • ') || workout.muscles || '')}</span>
+        </div>
+        <div class="summary-totals-grid">
+          <div class="summary-box">
+            <div class="num">${summary.totalWorking}</div>
+            <div class="lbl">Séries válidas</div>
+          </div>
+          <div class="summary-box">
+            <div class="num">${summary.totalWarmup}</div>
+            <div class="lbl">Séries de aquecimento</div>
+          </div>
+          <div class="summary-box">
+            <div class="num">${summary.musclesList.length || 1}</div>
+            <div class="lbl">Músculos trabalhados</div>
+          </div>
+        </div>
+        <div class="muscle-breakdown-title">Detalhamento por músculo</div>
+        <div>${breakdownHtml}</div>
+      `;
     }
 
     function moveExercise(workoutId, idx, delta) {
@@ -1629,11 +1793,7 @@
     function finishCurrentWorkout() {
       const workout = getActiveWorkout();
       if (!workout) return;
-
-      if (!state.completedInCycle.includes(workout.id)) {
-        state.completedInCycle.push(workout.id);
-      }
-
+      if (!state.completedInCycle.includes(workout.id)) state.completedInCycle.push(workout.id);
       const now = new Date();
       const isoDate = now.toISOString().slice(0, 10);
       if (!state.historyDates[isoDate]) state.historyDates[isoDate] = [];
@@ -1642,10 +1802,8 @@
         workoutName: workout.name,
         time: now.toTimeString().slice(0, 5)
       });
-
       const currentIdx = state.workouts.findIndex((w) => w.id === workout.id);
       const allDone = state.workouts.every((w) => state.completedInCycle.includes(w.id));
-
       if (allDone) {
         state.cycleNumber += 1;
         state.completedInCycle = [];
@@ -1669,13 +1827,8 @@
       document.getElementById('confirmModal').classList.add('open');
     }
 
-    function openModal(id) {
-      document.getElementById(id).classList.add('open');
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
     function openEditWorkoutsModal() {
       editingWorkoutId = state.activeWorkoutId;
@@ -1686,48 +1839,34 @@
     function renderEditModal() {
       const seqList = document.getElementById('sequenceList');
       seqList.innerHTML = '';
-
       state.workouts.forEach((w, idx) => {
         const row = document.createElement('div');
         row.className = 'seq-item' + (w.id === editingWorkoutId ? ' selected' : '');
         row.innerHTML = `
           <div><strong>${idx + 1}. ${escapeHtml(w.name)}</strong> <span style="opacity:0.75;font-size:12px;">${escapeHtml(w.muscles || '')}</span></div>
           <div style="display:flex;gap:4px;" onclick="event.stopPropagation()">
-            <button type="button" class="icon-btn" ${idx === 0 ? 'disabled' : ''} data-dir="-1">▲</button>
-            <button type="button" class="icon-btn" ${idx === state.workouts.length - 1 ? 'disabled' : ''} data-dir="1">▼</button>
-            <button type="button" class="icon-btn" ${state.workouts.length <= 1 ? 'disabled' : ''} data-del="1">✕</button>
+            <button type="button" class="icon-btn" ${idx === 0 ? 'disabled' : ''}>▲</button>
+            <button type="button" class="icon-btn" ${idx === state.workouts.length - 1 ? 'disabled' : ''}>▼</button>
+            <button type="button" class="icon-btn" ${state.workouts.length <= 1 ? 'disabled' : ''}>✕</button>
           </div>
         `;
-
-        row.addEventListener('click', () => {
-          editingWorkoutId = w.id;
-          renderEditModal();
-        });
-
+        row.addEventListener('click', () => { editingWorkoutId = w.id; renderEditModal(); });
         const [upBtn, downBtn, delBtn] = row.querySelectorAll('button');
         upBtn.addEventListener('click', () => {
-          const t = state.workouts[idx - 1];
-          state.workouts[idx - 1] = state.workouts[idx];
-          state.workouts[idx] = t;
-          saveState();
-          renderEditModal();
+          const t = state.workouts[idx - 1]; state.workouts[idx - 1] = state.workouts[idx]; state.workouts[idx] = t;
+          saveState(); renderEditModal();
         });
         downBtn.addEventListener('click', () => {
-          const t = state.workouts[idx + 1];
-          state.workouts[idx + 1] = state.workouts[idx];
-          state.workouts[idx] = t;
-          saveState();
-          renderEditModal();
+          const t = state.workouts[idx + 1]; state.workouts[idx + 1] = state.workouts[idx]; state.workouts[idx] = t;
+          saveState(); renderEditModal();
         });
         delBtn.addEventListener('click', () => {
           if (state.workouts.length <= 1) return;
           state.workouts.splice(idx, 1);
           if (editingWorkoutId === w.id) editingWorkoutId = state.workouts[0].id;
           if (state.activeWorkoutId === w.id) state.activeWorkoutId = state.workouts[0].id;
-          saveState();
-          renderEditModal();
+          saveState(); renderEditModal();
         });
-
         seqList.appendChild(row);
       });
 
@@ -1738,19 +1877,11 @@
       const musclesInp = document.getElementById('editWorkoutMuscles');
       nameInp.value = currentEdit.name;
       musclesInp.value = currentEdit.muscles || '';
-
-      nameInp.oninput = () => {
-        currentEdit.name = nameInp.value.trim() || 'Treino';
-        saveState();
-      };
-      musclesInp.oninput = () => {
-        currentEdit.muscles = musclesInp.value;
-        saveState();
-      };
+      nameInp.oninput = () => { currentEdit.name = nameInp.value.trim() || 'Treino'; saveState(); };
+      musclesInp.oninput = () => { currentEdit.muscles = musclesInp.value; saveState(); };
 
       const exWrap = document.getElementById('editExercisesList');
       exWrap.innerHTML = '';
-
       currentEdit.exercises.forEach((ex, idx) => {
         const card = document.createElement('div');
         card.className = 'edit-ex-card';
@@ -1763,68 +1894,30 @@
             <button type="button" class="icon-btn ex-del">✕</button>
           </div>
           <div class="mini-grid">
-            <div>
-              <label>Aquec.</label>
-              <input type="number" min="0" max="10" class="text-input ex-warm" value="${Number(ex.warmup || 0)}" />
-            </div>
-            <div>
-              <label>Válidas</label>
-              <input type="number" min="1" max="15" class="text-input ex-work" value="${Number(ex.working || 3)}" />
-            </div>
-            <div>
-              <label>Reps</label>
-              <input type="text" class="text-input ex-reps" value="${escapeAttr(ex.reps || '8-12')}" />
-            </div>
-            <div>
-              <label>Descanso (s)</label>
-              <input type="number" min="15" max="600" step="15" class="text-input ex-rest" value="${Number(ex.restSec || 120)}" />
-            </div>
+            <div><label>Aquec.</label><input type="number" min="0" max="10" class="text-input ex-warm" value="${Number(ex.warmup || 0)}" /></div>
+            <div><label>Válidas</label><input type="number" min="1" max="15" class="text-input ex-work" value="${Number(ex.working || 3)}" /></div>
+            <div><label>Reps</label><input type="text" class="text-input ex-reps" value="${escapeAttr(ex.reps || '8-12')}" /></div>
+            <div><label>Descanso (s)</label><input type="number" min="15" max="600" step="15" class="text-input ex-rest" value="${Number(ex.restSec || 120)}" /></div>
           </div>
         `;
-
-        card.querySelector('.ex-name-inp').addEventListener('input', (e) => {
-          ex.name = e.target.value;
-          saveState();
-        });
-        card.querySelector('.ex-warm').addEventListener('input', (e) => {
-          ex.warmup = Math.max(0, Number(e.target.value || 0));
-          saveState();
-        });
-        card.querySelector('.ex-work').addEventListener('input', (e) => {
-          ex.working = Math.max(1, Number(e.target.value || 1));
-          saveState();
-        });
-        card.querySelector('.ex-reps').addEventListener('input', (e) => {
-          ex.reps = e.target.value;
-          saveState();
-        });
-        card.querySelector('.ex-rest').addEventListener('input', (e) => {
-          ex.restSec = Math.max(15, Number(e.target.value || 120));
-          saveState();
-        });
-
+        card.querySelector('.ex-name-inp').addEventListener('input', (e) => { ex.name = e.target.value; saveState(); });
+        card.querySelector('.ex-warm').addEventListener('input', (e) => { ex.warmup = Math.max(0, Number(e.target.value || 0)); saveState(); });
+        card.querySelector('.ex-work').addEventListener('input', (e) => { ex.working = Math.max(1, Number(e.target.value || 1)); saveState(); });
+        card.querySelector('.ex-reps').addEventListener('input', (e) => { ex.reps = e.target.value; saveState(); });
+        card.querySelector('.ex-rest').addEventListener('input', (e) => { ex.restSec = Math.max(15, Number(e.target.value || 120)); saveState(); });
         card.querySelector('.ex-up').addEventListener('click', () => {
           if (idx === 0) return;
-          const tmp = currentEdit.exercises[idx - 1];
-          currentEdit.exercises[idx - 1] = currentEdit.exercises[idx];
-          currentEdit.exercises[idx] = tmp;
-          saveState();
-          renderEditModal();
+          const tmp = currentEdit.exercises[idx - 1]; currentEdit.exercises[idx - 1] = currentEdit.exercises[idx]; currentEdit.exercises[idx] = tmp;
+          saveState(); renderEditModal();
         });
         card.querySelector('.ex-down').addEventListener('click', () => {
           if (idx >= currentEdit.exercises.length - 1) return;
-          const tmp = currentEdit.exercises[idx + 1];
-          currentEdit.exercises[idx + 1] = currentEdit.exercises[idx];
-          currentEdit.exercises[idx] = tmp;
-          saveState();
-          renderEditModal();
+          const tmp = currentEdit.exercises[idx + 1]; currentEdit.exercises[idx + 1] = currentEdit.exercises[idx]; currentEdit.exercises[idx] = tmp;
+          saveState(); renderEditModal();
         });
         card.querySelector('.ex-del').addEventListener('click', () => {
-          currentEdit.exercises.splice(idx, 1);
-          saveState();
-          renderEditModal();
+          currentEdit.exercises.splice(idx, 1); saveState(); renderEditModal();
         });
-
         exWrap.appendChild(card);
       });
     }
@@ -1835,11 +1928,9 @@
       const month = now.getMonth();
       const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
       document.getElementById('calendarMonthLabel').textContent = `${monthNames[month]} de ${year}`;
-
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       const grid = document.getElementById('calendarGrid');
       grid.innerHTML = '';
-
       for (let d = 1; d <= daysInMonth; d++) {
         const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const entries = state.historyDates[key] || [];
@@ -1848,148 +1939,72 @@
         cell.innerHTML = `<div>${d}</div><div style="font-size:10px;opacity:0.8;">${entries.length ? entries.length + 'x' : '·'}</div>`;
         grid.appendChild(cell);
       }
-
       const histList = document.getElementById('calendarHistoryList');
       const keys = Object.keys(state.historyDates).sort().reverse().slice(0, 10);
-      if (!keys.length) {
-        histList.innerHTML = '<div style="color:var(--muted);">Nenhum treino concluído registrado ainda.</div>';
-      } else {
-        histList.innerHTML = keys.map((k) => {
-          const items = state.historyDates[k].map((it) => `${escapeHtml(it.workoutName)} (${escapeHtml(it.gym)}, ${it.time})`).join(', ');
-          return `<div style="padding:6px 0;border-bottom:1px solid var(--line);"><strong>${k}</strong>: ${items}</div>`;
-        }).join('');
-      }
-
+      histList.innerHTML = keys.length
+        ? keys.map((k) => `<div style="padding:6px 0;border-bottom:1px solid var(--line);"><strong>${k}</strong>: ${state.historyDates[k].map((it) => `${escapeHtml(it.workoutName)} (${escapeHtml(it.gym)}, ${it.time})`).join(', ')}</div>`).join('')
+        : '<div style="color:var(--muted);">Nenhum treino concluído registrado ainda.</div>';
       openModal('calendarModal');
     }
 
     function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function escapeAttr(str) {
       return escapeHtml(str).replace(/'/g, '&#39;');
     }
 
-    document.querySelectorAll('[data-close]').forEach((btn) => {
-      btn.addEventListener('click', () => closeModal(btn.dataset.close));
-    });
+    document.querySelectorAll('[data-close]').forEach((btn) => btn.addEventListener('click', () => closeModal(btn.dataset.close)));
+    document.querySelectorAll('.modal-backdrop').forEach((bd) => bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); }));
+    document.getElementById('confirmCancelBtn').addEventListener('click', () => { confirmCallback = null; closeModal('confirmModal'); });
+    document.getElementById('confirmOkBtn').addEventListener('click', () => { const fn = confirmCallback; confirmCallback = null; closeModal('confirmModal'); if (typeof fn === 'function') fn(); });
 
-    document.querySelectorAll('.modal-backdrop').forEach((bd) => {
-      bd.addEventListener('click', (e) => {
-        if (e.target === bd) bd.classList.remove('open');
-      });
-    });
-
-    document.getElementById('confirmCancelBtn').addEventListener('click', () => {
-      confirmCallback = null;
-      closeModal('confirmModal');
-    });
-
-    document.getElementById('confirmOkBtn').addEventListener('click', () => {
-      const fn = confirmCallback;
-      confirmCallback = null;
-      closeModal('confirmModal');
-      if (typeof fn === 'function') fn();
-    });
-
-    document.getElementById('gymSelect').addEventListener('change', (e) => {
-      state.activeGym = e.target.value;
-      saveState();
-      renderAll();
-    });
-
+    document.getElementById('gymSelect').addEventListener('change', (e) => { state.activeGym = e.target.value; saveState(); renderAll(); });
     document.getElementById('addGymBtn').addEventListener('click', () => {
       const name = prompt('Nome da nova academia:');
       if (!name || !name.trim()) return;
-      const clean = name.trim();
-      if (!state.gyms.includes(clean)) state.gyms.push(clean);
-      state.activeGym = clean;
-      saveState();
-      renderAll();
-      showToast('Academia adicionada: ' + clean);
+      addGym(name.trim());
     });
 
     document.getElementById('resetCycleBtn').addEventListener('click', () => {
-      openConfirm(
-        'Resetar ciclo atual?',
-        'As marcas de concluído do ciclo atual serão limpas e o ciclo voltará ao início. Suas cargas e observações continuam salvas.',
-        () => {
-          state.completedInCycle = [];
-          state.activeWorkoutId = state.workouts[0]?.id || 'push';
-          saveState();
-          renderAll();
-          showToast('Ciclo resetado!');
-        }
-      );
+      openConfirm('Resetar ciclo atual?', 'As marcas de concluído do ciclo atual serão limpas e o ciclo voltará ao início.', () => {
+        state.completedInCycle = [];
+        state.activeWorkoutId = state.workouts[0]?.id || 'push';
+        saveState(); renderAll(); showToast('Ciclo resetado!');
+      });
     });
 
     document.getElementById('finishWorkoutBtn').addEventListener('click', finishCurrentWorkout);
     document.getElementById('openEditBtn').addEventListener('click', openEditWorkoutsModal);
     document.getElementById('openCalendarBtn').addEventListener('click', openCalendarModal);
 
-    document.getElementById('saveEditModalBtn').addEventListener('click', () => {
-      saveState();
-      closeModal('editModal');
-      renderAll();
-      showToast('Treinos salvos!');
-    });
-
+    document.getElementById('saveEditModalBtn').addEventListener('click', () => { saveState(); closeModal('editModal'); renderAll(); showToast('Treinos salvos!'); });
     document.getElementById('addWorkoutBtn').addEventListener('click', () => {
       const nameEl = document.getElementById('newWorkoutName');
       const muscEl = document.getElementById('newWorkoutMuscles');
       const name = nameEl.value.trim();
-      if (!name) {
-        showToast('Digite o nome do treino');
-        return;
-      }
+      if (!name) { showToast('Digite o nome do treino'); return; }
       const id = 'w-' + Date.now();
-      state.workouts.push({
-        id,
-        name,
-        muscles: muscEl.value.trim(),
-        exercises: []
-      });
-      editingWorkoutId = id;
-      nameEl.value = '';
-      muscEl.value = '';
-      saveState();
-      renderEditModal();
+      state.workouts.push({ id, name, muscles: muscEl.value.trim(), summaryBreakdown: [], exercises: [] });
+      editingWorkoutId = id; nameEl.value = ''; muscEl.value = '';
+      saveState(); renderEditModal();
     });
 
     document.getElementById('addExerciseBtn').addEventListener('click', () => {
       const currentEdit = state.workouts.find((w) => w.id === editingWorkoutId) || state.workouts[0];
       if (!currentEdit) return;
-      currentEdit.exercises.push({
-        id: 'ex-' + Date.now(),
-        name: 'Novo exercício',
-        warmup: 0,
-        working: 3,
-        reps: '8-12',
-        restSec: 120
-      });
-      saveState();
-      renderEditModal();
+      currentEdit.exercises.push({ id: 'ex-' + Date.now(), name: 'Novo exercício', muscle: '', warmup: 0, working: 3, reps: '8-12', restSec: 120 });
+      saveState(); renderEditModal();
     });
 
     document.getElementById('restoreDefaultBtn').addEventListener('click', () => {
-      openConfirm(
-        'Restaurar ficha padrão?',
-        'Isso restaurará os treinos e exercícios padrão. Suas cargas anotadas continuam no histórico.',
-        () => {
-          state.workouts = cloneDefaultWorkouts();
-          state.activeWorkoutId = state.workouts[0].id;
-          editingWorkoutId = state.activeWorkoutId;
-          saveState();
-          renderEditModal();
-          renderAll();
-          showToast('Ficha padrão restaurada');
-        }
-      );
+      openConfirm('Restaurar ficha padrão?', 'Isso restaurará os treinos e exercícios padrão.', () => {
+        state.workouts = cloneDefaultWorkouts();
+        state.activeWorkoutId = state.workouts[0].id;
+        editingWorkoutId = state.activeWorkoutId;
+        saveState(); renderEditModal(); renderAll(); showToast('Ficha padrão restaurada');
+      });
     });
 
     document.getElementById('backupBtn').addEventListener('click', () => {
@@ -2001,356 +2016,180 @@
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = `treinopass-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Backup baixado!');
+      a.href = url; a.download = `treinopass-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click(); URL.revokeObjectURL(url); showToast('Backup baixado!');
     });
 
-    document.getElementById('importJsonBtn').addEventListener('click', () => {
-      document.getElementById('importFileInput').click();
-    });
-
+    document.getElementById('importJsonBtn').addEventListener('click', () => document.getElementById('importFileInput').click());
     document.getElementById('importFileInput').addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
+      const file = e.target.files?.[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const parsed = JSON.parse(String(reader.result || ''));
-          state = { ...createDefaultState(), ...parsed };
-          saveState();
-          renderAll();
-          closeModal('backupModal');
-          showToast('Backup importado com sucesso!');
-        } catch (err) {
-          showToast('Arquivo JSON inválido');
-        }
+          state = { ...createDefaultState(), ...JSON.parse(String(reader.result || '')) };
+          saveState(); renderAll(); closeModal('backupModal'); showToast('Backup importado!');
+        } catch (err) { showToast('Arquivo JSON inválido'); }
       };
       reader.readAsText(file);
     });
 
     document.getElementById('applyJsonTextBtn').addEventListener('click', () => {
       try {
-        const raw = document.getElementById('backupJsonArea').value;
-        const parsed = JSON.parse(raw);
-        state = { ...createDefaultState(), ...parsed };
-        saveState();
-        renderAll();
-        closeModal('backupModal');
-        showToast('Dados aplicados!');
-      } catch (err) {
-        showToast('JSON inválido');
-      }
+        state = { ...createDefaultState(), ...JSON.parse(document.getElementById('backupJsonArea').value) };
+        saveState(); renderAll(); closeModal('backupModal'); showToast('Dados aplicados!');
+      } catch (err) { showToast('JSON inválido'); }
     });
 
     document.getElementById('toggleTimerBtn').addEventListener('click', () => {
-      if (state.timer.running) {
-        pauseTimer();
-      } else {
-        const rem = getLiveRemainingSec();
-        startTimer(rem > 0 ? rem : state.timer.durationSec || 120);
-      }
+      if (state.timer.running) pauseTimer();
+      else { const rem = getLiveRemainingSec(); startTimer(rem > 0 ? rem : state.timer.durationSec || 120); }
     });
-
     document.getElementById('resetTimerBtn').addEventListener('click', resetTimer);
     document.getElementById('minus15Btn').addEventListener('click', () => adjustTimer(-15));
     document.getElementById('plus15Btn').addEventListener('click', () => adjustTimer(15));
+    document.getElementById('manualUpdateBtn').addEventListener('click', forceAppUpdate);
+    document.getElementById('bannerUpdateBtn').addEventListener('click', forceAppUpdate);
 
-    document.getElementById('manualUpdateBtn').addEventListener('click', () => forceAppUpdate(false));
-    document.getElementById('bannerUpdateBtn').addEventListener('click', () => forceAppUpdate(false));
-
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) {
-        syncTimerUI();
-      }
-    });
-
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncTimerUI(); });
     window.addEventListener('focus', syncTimerUI);
 
     function addGym(rawName) {
       const clean = String(rawName || '').trim();
-      if (!clean) {
-        showToast('Digite o nome da academia');
-        return false;
-      }
-      if (!state.gyms.includes(clean)) {
-        state.gyms.push(clean);
-      }
+      if (!clean) { showToast('Digite o nome da academia'); return false; }
+      if (!state.gyms.includes(clean)) state.gyms.push(clean);
       state.activeGym = clean;
-      saveState();
-      renderAll();
-      showToast('Academia salva: ' + clean);
+      saveState(); renderAll(); showToast('Academia salva: ' + clean);
       return true;
     }
 
     function renameGym(oldName, newRawName) {
       const clean = String(newRawName || '').trim();
-      if (!clean) {
-        showToast('O nome da academia não pode ficar vazio');
-        return;
-      }
-      if (clean === oldName) return;
-
+      if (!clean || clean === oldName) return;
       const idx = state.gyms.indexOf(oldName);
       if (idx === -1) return;
-
-      const existingIdx = state.gyms.indexOf(clean);
-      if (existingIdx !== -1 && existingIdx !== idx) {
-        if (state.logs[oldName]) {
-          state.logs[clean] = { ...(state.logs[clean] || {}), ...state.logs[oldName] };
-          delete state.logs[oldName];
-        }
-        if (state.notesByExercise[oldName]) {
-          state.notesByExercise[clean] = { ...(state.notesByExercise[clean] || {}), ...state.notesByExercise[oldName] };
-          delete state.notesByExercise[oldName];
-        }
-        state.gyms.splice(idx, 1);
-      } else {
-        state.gyms[idx] = clean;
-        if (state.logs[oldName]) {
-          state.logs[clean] = state.logs[oldName];
-          delete state.logs[oldName];
-        }
-        if (state.notesByExercise[oldName]) {
-          state.notesByExercise[clean] = state.notesByExercise[oldName];
-          delete state.notesByExercise[oldName];
-        }
-        Object.keys(state.historyDates || {}).forEach((dateKey) => {
-          (state.historyDates[dateKey] || []).forEach((item) => {
-            if (item.gym === oldName) item.gym = clean;
-          });
-        });
-      }
-
-      if (state.activeGym === oldName) {
-        state.activeGym = clean;
-      }
-
-      saveState();
-      renderAll();
-      renderGymsModal();
-      showToast('Academia atualizada para ' + clean);
+      state.gyms[idx] = clean;
+      if (state.logs[oldName]) { state.logs[clean] = state.logs[oldName]; delete state.logs[oldName]; }
+      if (state.notesByExercise[oldName]) { state.notesByExercise[clean] = state.notesByExercise[oldName]; delete state.notesByExercise[oldName]; }
+      if (state.activeGym === oldName) state.activeGym = clean;
+      saveState(); renderAll(); renderGymsModal(); showToast('Academia atualizada para ' + clean);
     }
 
     function deleteGym(gymName) {
-      if (state.gyms.length <= 1) {
-        showToast('Mantenha pelo menos uma academia cadastrada');
-        return;
-      }
-      openConfirm(
-        `Excluir "${gymName}"?`,
-        'A academia será removida da lista. Se recriar depois com o mesmo nome, você pode restaurar via backup.',
-        () => {
-          state.gyms = state.gyms.filter((g) => g !== gymName);
-          if (state.activeGym === gymName) {
-            state.activeGym = state.gyms[0];
-          }
-          saveState();
-          renderAll();
-          renderGymsModal();
-          showToast('Academia removida: ' + gymName);
-        }
-      );
+      if (state.gyms.length <= 1) { showToast('Mantenha pelo menos uma academia'); return; }
+      openConfirm(`Excluir "${gymName}"?`, 'A academia será removida da lista.', () => {
+        state.gyms = state.gyms.filter((g) => g !== gymName);
+        if (state.activeGym === gymName) state.activeGym = state.gyms[0];
+        saveState(); renderAll(); renderGymsModal(); showToast('Academia removida: ' + gymName);
+      });
     }
 
     function openGymsModal() {
       document.getElementById('newGymModalInput').value = '';
-      renderGymsModal();
-      openModal('gymsModal');
+      renderGymsModal(); openModal('gymsModal');
     }
 
     function renderGymsModal() {
       const wrap = document.getElementById('gymsManageList');
       wrap.innerHTML = '';
-
       state.gyms.forEach((gymName) => {
         const row = document.createElement('div');
         row.className = 'edit-ex-card';
-        row.style.marginBottom = '8px';
         row.innerHTML = `
           <div style="display:flex;align-items:center;gap:6px;">
-            <input type="text" class="text-input gym-rename-inp" value="${escapeAttr(gymName)}" aria-label="Nome da academia" />
+            <input type="text" class="text-input gym-rename-inp" value="${escapeAttr(gymName)}" />
             <button type="button" class="btn btn-sm gym-save-btn">Salvar</button>
             <button type="button" class="btn btn-sm btn-danger-soft gym-del-btn" ${state.gyms.length <= 1 ? 'disabled' : ''}>Excluir</button>
           </div>
         `;
-
         const inp = row.querySelector('.gym-rename-inp');
-        row.querySelector('.gym-save-btn').addEventListener('click', () => {
-          renameGym(gymName, inp.value);
-        });
-        inp.addEventListener('keydown', (ev) => {
-          if (ev.key === 'Enter') {
-            ev.preventDefault();
-            renameGym(gymName, inp.value);
-          }
-        });
-        row.querySelector('.gym-del-btn').addEventListener('click', () => {
-          deleteGym(gymName);
-        });
-
+        row.querySelector('.gym-save-btn').addEventListener('click', () => renameGym(gymName, inp.value));
+        row.querySelector('.gym-del-btn').addEventListener('click', () => deleteGym(gymName));
         wrap.appendChild(row);
       });
     }
 
     const DEFAULT_DAILY_RULES = [
-      '• Cada academia salva suas próprias cargas, séries e observações por exercício.',
-      '• Ao registrar um peso maior em outra academia, o app destaca o recorde para comparação.',
-      '• O cronômetro usa o horário real do celular (Date.now()), mantendo a contagem correta mesmo bloqueando a tela ou trocando de app, com som, vibração e notificação ao terminar.',
-      '• Atualizações publicadas no GitHub são verificadas automaticamente quando há internet e também podem ser forçadas pelo botão Atualizar.'
+      '• Falha: a última série de trabalho vai até a falha técnica. Nas demais séries, e em todos os exercícios sem ★, pare com 1 a 3 repetições na reserva.',
+      '• † = estímulo indireto em exercícios compostos (ex.: supino trabalha peito diretamente e tríceps/ombro indiretamente).',
+      '• Cada academia salva suas próprias cargas, séries e observações por exercício.'
     ].join('\n');
 
     function openDailyRulesModal() {
-      const ta = document.getElementById('dailyRulesTextarea');
-      ta.value = typeof state.dailyRules === 'string' && state.dailyRules.trim()
-        ? state.dailyRules
-        : DEFAULT_DAILY_RULES;
+      document.getElementById('dailyRulesTextarea').value = state.dailyRules || DEFAULT_DAILY_RULES;
       openModal('rulesModal');
     }
 
+    /* =====================================================================
+       PARSER INTELIGENTE DE FICHAS (CORREÇÃO COMPLETA DO ERRO DE LEITURA)
+       Reconstrói exercícios quebrados em múltiplas linhas, lê corretamente
+       colunas de ficha (Aquec., Trabalho, Reps, Descanso) e separa os
+       resumos semanais / tabelas de séries diretas e indiretas.
+       ===================================================================== */
     let currentParsedImportGroups = [];
     let currentExtractedRulesText = '';
 
     function parseRestToSeconds(rawRest) {
       const str = String(rawRest || '').trim();
       if (!str) return 120;
+      const rangeMin = str.match(/(\d+(?:[.,]\d+)?)\s*[-–aA]+\s*(\d+(?:[.,]\d+)?)\s*min/i);
+      if (rangeMin) {
+        const avg = (parseFloat(rangeMin[1].replace(',', '.')) + parseFloat(rangeMin[2].replace(',', '.'))) / 2;
+        return Math.max(15, Math.round(avg * 60));
+      }
       const minMatch = str.match(/(\d+(?:[.,]\d+)?)\s*min/i);
+      if (minMatch) return Math.max(15, Math.round(parseFloat(minMatch[1].replace(',', '.')) * 60));
       const secMatch = str.match(/(\d+)\s*(?:s|seg)\b/i);
-      if (minMatch) {
-        return Math.max(15, Math.round(parseFloat(minMatch[1].replace(',', '.')) * 60));
-      }
-      if (secMatch) {
-        return Math.max(15, parseInt(secMatch[1], 10));
-      }
-      const numMatch = str.match(/(\d+)/);
-      if (numMatch) {
-        const val = parseInt(numMatch[1], 10);
-        return val <= 10 ? val * 60 : Math.max(15, val);
-      }
+      if (secMatch) return Math.max(15, parseInt(secMatch[1], 10));
       return 120;
     }
 
-    function parseExerciseLineToObj(line, index) {
-      if (line.includes('|')) {
-        const cols = line.split('|').map((c) => c.trim()).filter((c) => c.length > 0);
-        if (cols.some((c) => /^exerc[íi]cio$/i.test(c)) && cols.some((c) => /^reps$/i.test(c))) {
-          return null;
-        }
-        if (cols.length >= 4 && /^\d{1,2}$/.test(cols[0])) {
-          cols.shift();
-        }
-        if (cols.length >= 2) {
-          const exName = cols[0].replace(/\s{2,}/g, ' ').trim();
-          const numericCols = cols.slice(1).filter((c) => /^\d+$/.test(c));
-          const repsCol = cols.find((c) => /^\d+\s*[-–aA/]+\s*\d+$/.test(c) || (/^\d+$/.test(c) && Number(c) >= 6 && Number(c) <= 40));
-          const restCol = cols.find((c) => /min|seg|\bs\b/i.test(c));
-
-          let warmup = 0;
-          let working = 3;
-          if (numericCols.length >= 2) {
-            warmup = Math.min(8, Math.max(0, parseInt(numericCols[0], 10)));
-            working = Math.min(12, Math.max(1, parseInt(numericCols[1], 10)));
-          } else if (numericCols.length === 1) {
-            working = Math.min(12, Math.max(1, parseInt(numericCols[0], 10)));
-          }
-
-          if (exName.length >= 2 && !/^(grupo muscular|s[ée]ries de trabalho|total|resumo semanal)$/i.test(exName)) {
-            return {
-              id: 'ex-' + Date.now() + '-' + index,
-              name: exName,
-              warmup,
-              working,
-              reps: repsCol ? repsCol.replace(/\s+/g, '') : '8-12',
-              restSec: parseRestToSeconds(restCol)
-            };
-          }
-        }
-      }
-
-      let working = 3;
-      let warmup = 0;
-      let reps = '8-12';
-      let restSec = 120;
-
-      const warmMatch = line.match(/(\d+)\s*(?:s[ée]ries?\s*(?:de\s*)?)?aquec/i);
-      if (warmMatch) {
-        warmup = Math.min(8, Math.max(0, parseInt(warmMatch[1], 10)));
-      }
-
-      const xMatch = line.match(/(\d+)\s*[xX×]\s*(\d+(?:\s*[-–aA/]+\s*\d+)?)/);
-      if (xMatch) {
-        working = Math.min(12, Math.max(1, parseInt(xMatch[1], 10)));
-        reps = xMatch[2].replace(/\s+/g, '');
-      } else {
-        const setsMatch = line.match(/(\d+)\s*s[ée]ries?/i);
-        if (setsMatch) {
-          working = Math.min(12, Math.max(1, parseInt(setsMatch[1], 10)));
-        }
-        const repsMatch = line.match(/(?:de\s*)?(\d+\s*(?:[-–aA/]+\s*\d+)?)\s*(?:reps?|repeti[cç][õo]es?)/i);
-        if (repsMatch) {
-          reps = repsMatch[1].replace(/\s+/g, '');
-        } else {
-          const dashReps = line.match(/\b(\d+\s*[-–]\s*\d+)\b/);
-          if (dashReps) {
-            reps = dashReps[1].replace(/\s+/g, '');
-          }
-        }
-      }
-
-      const minRest = line.match(/(\d+(?:[.,]\d+)?)\s*min/i);
-      const secRest = line.match(/(\d+)\s*(?:s|seg)\b/i);
-      if (minRest) {
-        restSec = Math.max(15, Math.round(parseFloat(minRest[1].replace(',', '.')) * 60));
-      } else if (secRest) {
-        restSec = Math.max(15, parseInt(secRest[1], 10));
-      }
-
-      let cleanName = line
-        .replace(/^\s*(?:\d+[.)\-–]|•|\*)\s*/, '')
-        .replace(/\d+\s*[xX×]\s*\d+(?:\s*[-–aA/]+\s*\d+)?(?:\s*(?:reps?|repeti[cç][õo]es?))?/gi, '')
-        .replace(/\d+\s*s[ée]ries?(?:\s*(?:de|com)\s*\d+(?:\s*[-–aA/]+\s*\d+)?)?(?:\s*(?:reps?|repeti[cç][õo]es?))?/gi, '')
-        .replace(/(?:reps?|repeti[cç][õo]es?)\s*:?\s*\d+(?:\s*[-–aA/]+\s*\d+)?/gi, '')
-        .replace(/\b\d+\s*[-–]\s*\d+\b/g, '')
-        .replace(/(?:descanso|intervalo|rest)\s*:?\s*\d+(?:[.,]\d+)?\s*(?:min|s|seg)?/gi, '')
-        .replace(/\b\d+(?:[.,]\d+)?\s*min\b/gi, '')
-        .replace(/\b\d+\s*(?:s|seg)\b/gi, '')
-        .replace(/[|•·]+/g, ' ')
-        .replace(/\s*[-–:]\s*$/, '')
-        .replace(/\s{2,}/g, ' ')
-        .trim();
-
-      if (!cleanName || cleanName.length < 2) {
-        cleanName = line.replace(/^\s*(?:\d+[.)\-–])\s*/, '').trim();
-      }
-
-      if (!cleanName || cleanName.length < 2) return null;
-
-      return {
-        id: 'ex-' + Date.now() + '-' + index,
-        name: cleanName,
-        warmup,
-        working,
-        reps: reps || '8-12',
-        restSec
-      };
-    }
-
     function detectWorkoutHeader(line) {
-      const dayWorkoutMatch = line.match(/^(?:segunda(?:-feira)?|ter[cç]a(?:-feira)?|quarta(?:-feira)?|quinta(?:-feira)?|sexta(?:-feira)?|s[áa]bado|domingo|dia\s*\d+|treino\s*[a-z0-9]+)\s*[:\-–]\s*(.+)$/i);
-      if (dayWorkoutMatch) {
-        return dayWorkoutMatch[1].trim();
-      }
-      const soloWorkoutMatch = line.match(/^(treino\s+[a-z0-9]+(?:\s*[-–:]\s*.+)?)$/i);
-      if (soloWorkoutMatch && line.length < 50) {
-        return soloWorkoutMatch[1].trim();
+      const dayMatch = line.match(/^(?:segunda(?:-feira)?|ter[cç]a(?:-feira)?|quarta(?:-feira)?|quinta(?:-feira)?|sexta(?:-feira)?|s[áa]bado|domingo|dia\s*\d+)\s*[:\-–]\s*(.+)$/i);
+      if (dayMatch) return dayMatch[1].trim();
+      const splitMatch = line.match(/^(push|pull|legs|upper|lower|full\s*body|treino\s*[a-z0-9]+)(?:\s*[:\-–]\s*(.+))?$/i);
+      if (splitMatch && line.length <= 45) {
+        return splitMatch[1].trim();
       }
       return null;
     }
 
+    function isTableHeaderOrNoise(line) {
+      return (
+        /^#\s*\|/i.test(line) ||
+        /^exerc[íi]cio\s*\|\s*m[úu]sculo/i.test(line) ||
+        /^resumo\s+semanal/i.test(line) ||
+        /^s[ée]ries\s+de\s+trabalho/i.test(line) ||
+        /^grupo\s+muscular\s*\|\s*s[ée]ries/i.test(line) ||
+        /^total\s*\|/i.test(line) ||
+        /^foco\s*:/i.test(line) ||
+        /^[†★]+$/.test(line) ||
+        /^\d+$/.test(line)
+      );
+    }
+
+    function isStandaloneMuscleOrNumberFragment(text) {
+      const clean = String(text || '').replace(/[†★*•|]/g, '').trim();
+      if (!clean) return true;
+      if (/^(peito|ombro|ombros|tr[íi]ceps|costas|b[íi]ceps|pernas|quadr[íi]ceps|posterior|panturrilha|gl[úu]teos|abd[ôo]men|geral|total)$/i.test(clean)) {
+        return true;
+      }
+      if (/^[\d\s\-–/]+(?:\s*min)?$/i.test(clean) && !/[a-zA-Zçãõáéíóú]{3,}/.test(clean)) {
+        return true;
+      }
+      return false;
+    }
+
+    function cleanExerciseTitle(rawTitle) {
+      return String(rawTitle || '')
+        .replace(/^\s*\d{1,2}\s*\|\s*/, '')
+        .replace(/\s*\|\s*[†★*•]?\s*(?:peito|ombro|ombros|tr[íi]ceps|costas|b[íi]ceps|pernas|quadr[íi]ceps|posterior|panturrilha|gl[úu]teos|abd[ôo]men)\s*$/i, '')
+        .replace(/\s*\|\s*$/, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
+
     function parseWorkoutDocument(rawText) {
-      const lines = String(rawText || '')
+      const rawLines = String(rawText || '')
         .split(/\r?\n/)
         .map((l) => l.trim())
         .filter((l) => l.length > 0);
@@ -2359,47 +2198,76 @@
       const ruleLines = [];
       let currentGroup = null;
       let inObservations = false;
-      let inSummaryTable = false;
+      let inSummarySection = false;
+      let pendingTitleParts = [];
+      let pendingMuscle = '';
+      let lastAddedExercise = null;
 
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
+      function flushPendingExercise(statsObj) {
+        const fullTitle = cleanExerciseTitle(pendingTitleParts.join(' '));
+        pendingTitleParts = [];
+        const savedMuscle = pendingMuscle;
+        pendingMuscle = '';
 
-        if (/^resumo semanal$/i.test(line)) {
-          inSummaryTable = true;
+        if (!fullTitle || fullTitle.length < 2 || isStandaloneMuscleOrNumberFragment(fullTitle)) {
+          return null;
+        }
+
+        if (!currentGroup) {
+          currentGroup = {
+            name: 'Push',
+            muscles: '',
+            exercises: [],
+            summaryBreakdown: []
+          };
+          groups.push(currentGroup);
+        }
+
+        const exObj = {
+          id: 'ex-' + Date.now() + '-' + (currentGroup.exercises.length + 1),
+          name: fullTitle,
+          muscle: savedMuscle,
+          warmup: statsObj ? statsObj.warmup : 0,
+          working: statsObj ? statsObj.working : 3,
+          reps: statsObj ? statsObj.reps : '8-12',
+          restSec: statsObj ? statsObj.restSec : 120
+        };
+
+        currentGroup.exercises.push(exObj);
+        lastAddedExercise = exObj;
+        return exObj;
+      }
+
+      for (let i = 0; i < rawLines.length; i++) {
+        const line = rawLines[i];
+
+        if (/^resumo\s+semanal/i.test(line) || /^s[ée]ries\s+de\s+trabalho/i.test(line)) {
+          flushPendingExercise(null);
+          inSummarySection = true;
           inObservations = false;
           continue;
         }
 
         if (/^observa[cç][õo]es$/i.test(line)) {
+          flushPendingExercise(null);
           inObservations = true;
-          inSummaryTable = false;
+          inSummarySection = false;
           continue;
         }
 
-        const detectedName = detectWorkoutHeader(line);
-        if (detectedName) {
-          inObservations = false;
-          inSummaryTable = false;
-          currentGroup = {
-            name: detectedName,
-            muscles: '',
-            exercises: []
-          };
-          groups.push(currentGroup);
-
-          const nextLine = lines[i + 1] || '';
-          if (
-            nextLine &&
-            !nextLine.includes('|') &&
-            !/^#\s*\|/i.test(nextLine) &&
-            !/^\d+$/.test(nextLine) &&
-            !detectWorkoutHeader(nextLine) &&
-            !/^observa[cç][õo]es$/i.test(nextLine)
-          ) {
-            const cleanMuscles = nextLine.replace(/\s*foco\s*:.*$/i, '').trim();
-            if (cleanMuscles && !/^ê?nfase\s+em\s+/i.test(cleanMuscles) && cleanMuscles.length <= 70) {
-              currentGroup.muscles = cleanMuscles;
-              i += 1;
+        if (inSummarySection) {
+          if (/^refer[êe]ncia:/i.test(line)) {
+            ruleLines.push(line);
+          } else if (currentGroup && line.includes('|')) {
+            const cols = line.split('|').map((c) => c.trim()).filter(Boolean);
+            const nums = cols.filter((c) => /^\d+$/.test(c)).map(Number);
+            const muscleLabel = cols.find((c) => !/^\d+$/.test(c) && !/^(grupo muscular|s[ée]ries diretas|s[ée]ries indiretas|total)$/i.test(c));
+            if (muscleLabel && nums.length >= 1) {
+              currentGroup.summaryBreakdown.push({
+                muscle: muscleLabel.replace(/[†★*]/g, '').trim(),
+                direct: nums[0] || 0,
+                indirect: nums[1] || 0
+              });
             }
           }
           continue;
@@ -2412,51 +2280,141 @@
           continue;
         }
 
-        if (inSummaryTable) {
-          if (/^refer[êe]ncia:/i.test(line)) {
-            ruleLines.push(line);
+        const detectedWorkout = detectWorkoutHeader(line);
+        if (detectedWorkout) {
+          flushPendingExercise(null);
+          lastAddedExercise = null;
+          currentGroup = {
+            name: detectedWorkout,
+            muscles: '',
+            exercises: [],
+            summaryBreakdown: []
+          };
+          groups.push(currentGroup);
+
+          const nextLine = rawLines[i + 1] || '';
+          if (nextLine && !nextLine.includes('|') && !detectWorkoutHeader(nextLine) && !isTableHeaderOrNoise(nextLine)) {
+            currentGroup.muscles = nextLine.replace(/\s*foco\s*:.*$/i, '').trim();
+            i += 1;
           }
           continue;
         }
 
-        if (
-          /^s[ée]ries de trabalho/i.test(line) ||
-          /^grupo muscular$/i.test(line) ||
-          /^s[ée]ries diretas$/i.test(line) ||
-          /^s[ée]ries indiretas/i.test(line) ||
-          /^total$/i.test(line) ||
-          /^foco\s*:/i.test(line) ||
-          /^[†★]+$/.test(line) ||
-          /^\d+$/.test(line)
-        ) {
+        if (isTableHeaderOrNoise(line)) {
           continue;
         }
 
-        const exObj = parseExerciseLineToObj(line, i);
-        if (exObj) {
-          if (!currentGroup) {
-            currentGroup = {
-              name: 'Treino Importado',
-              muscles: '',
-              exercises: []
+        // Linha de estatísticas no formato tabular: "1 | 2 | 3 | 6-10 | 2-3 min" ou "2 | 3 | 8-12 | 2 min"
+        const pipeParts = line.split('|').map((p) => p.trim()).filter((p) => p.length > 0);
+        const numericCells = pipeParts.filter((p) => /^\d+$/.test(p));
+        const repsCell = pipeParts.find((p) => /^\d+\s*[-–aA/]+\s*\d+$/.test(p) || (/^\d+$/.test(p) && Number(p) >= 5 && Number(p) <= 40));
+        const restCell = pipeParts.find((p) => /min|seg|\bs\b/i.test(p));
+
+        if (line.includes('|') && numericCells.length >= 2 && (repsCell || restCell)) {
+          let warmup = 0;
+          let working = 3;
+          if (numericCells.length >= 3) {
+            warmup = Math.min(8, Math.max(0, parseInt(numericCells[0], 10)));
+            working = Math.min(12, Math.max(1, parseInt(numericCells[1], 10)));
+          } else {
+            warmup = Math.min(8, Math.max(0, parseInt(numericCells[0], 10)));
+            working = Math.min(12, Math.max(1, parseInt(numericCells[1], 10)));
+          }
+          flushPendingExercise({
+            warmup,
+            working,
+            reps: repsCell ? repsCell.replace(/\s+/g, '') : '8-12',
+            restSec: parseRestToSeconds(restCell)
+          });
+          continue;
+        }
+
+        // Continuação de nome de exercício quebrado na linha seguinte (ex: "barra) | † Tríceps")
+        if (pendingTitleParts.length === 0 && lastAddedExercise && !line.includes('|')) {
+          const inlineStats = line.match(/(\d+)\s*[xX×]\s*(\d+(?:\s*[-–aA/]+\s*\d+)?)/);
+          if (!inlineStats && line.length <= 28 && !/^\d/.test(line)) {
+            if (!isStandaloneMuscleOrNumberFragment(line)) {
+              lastAddedExercise.name = cleanExerciseTitle(lastAddedExercise.name + ' ' + line);
+            }
+            continue;
+          }
+        }
+
+        // Extrai músculo se vier após "|" na mesma linha do nome
+        if (line.includes('|')) {
+          const leftRight = line.split('|').map((s) => s.trim()).filter(Boolean);
+          const possibleMuscle = leftRight.find((s) => /^(peito|ombro|ombros|tr[íi]ceps|costas|b[íi]ceps|pernas|quadr[íi]ceps|posterior|panturrilha|gl[úu]teos)$/i.test(s.replace(/[†★*]/g, '').trim()));
+          if (possibleMuscle && !pendingMuscle) {
+            pendingMuscle = possibleMuscle.replace(/[†★*]/g, '').trim();
+          }
+          const titleCandidate = leftRight.find((s) => !/^\d+$/.test(s) && s !== possibleMuscle);
+          if (titleCandidate) {
+            pendingTitleParts.push(titleCandidate);
+            continue;
+          }
+        }
+
+        // Linha em formato texto livre com séries x reps (ex: "Supino reto 3x8-12 descanso 2 min")
+        const freeX = line.match(/(\d+)\s*[xX×]\s*(\d+(?:\s*[-–aA/]+\s*\d+)?)/);
+        if (freeX) {
+          flushPendingExercise(null);
+          const working = Math.min(12, Math.max(1, parseInt(freeX[1], 10)));
+          const reps = freeX[2].replace(/\s+/g, '');
+          const warmM = line.match(/(\d+)\s*(?:s[ée]ries?\s*(?:de\s*)?)?aquec/i);
+          const warmup = warmM ? Math.min(8, Math.max(0, parseInt(warmM[1], 10))) : 0;
+          const restSec = parseRestToSeconds(line);
+          const exName = cleanExerciseTitle(
+            line
+              .replace(/^\s*(?:\d+[.)\-–]|•|\*)\s*/, '')
+              .replace(/\d+\s*[xX×]\s*\d+(?:\s*[-–aA/]+\s*\d+)?.*$/i, '')
+              .replace(/\d+\s*s[ée]ries?.*$/i, '')
+          );
+          if (exName.length >= 2) {
+            if (!currentGroup) {
+              currentGroup = { name: 'Push', muscles: '', exercises: [], summaryBreakdown: [] };
+              groups.push(currentGroup);
+            }
+            const obj = {
+              id: 'ex-' + Date.now() + '-' + (currentGroup.exercises.length + 1),
+              name: exName,
+              muscle: '',
+              warmup,
+              working,
+              reps,
+              restSec
             };
-            groups.push(currentGroup);
+            currentGroup.exercises.push(obj);
+            lastAddedExercise = obj;
           }
-          currentGroup.exercises.push(exObj);
+          continue;
+        }
+
+        if (!isStandaloneMuscleOrNumberFragment(line)) {
+          pendingTitleParts.push(line);
         }
       }
 
-      const validGroups = groups.filter((g) => g.exercises.length > 0);
+      flushPendingExercise(null);
+
+      // Preenche músculos do treino se não informados
+      groups.forEach((grp) => {
+        if (!grp.muscles) {
+          const fromBreakdown = grp.summaryBreakdown.map((b) => b.muscle).filter(Boolean);
+          const fromExercises = Array.from(new Set(grp.exercises.map((e) => e.muscle).filter(Boolean)));
+          const combined = fromBreakdown.length ? fromBreakdown : fromExercises;
+          if (combined.length) grp.muscles = combined.join(', ');
+        }
+      });
+
       return {
-        groups: validGroups,
+        groups: groups.filter((g) => g.exercises.length > 0),
         rulesText: ruleLines.join('\n').trim()
       };
     }
 
     function updateImportModeVisibility() {
       const targetVal = document.getElementById('importTargetWorkoutSelect').value;
-      const modeCol = document.getElementById('importModeCol');
-      modeCol.style.display = targetVal === '__NEW__' ? 'none' : 'block';
+      document.getElementById('importModeCol').style.display = targetVal === '__NEW__' ? 'none' : 'block';
     }
 
     function renderImportPreview() {
@@ -2471,33 +2429,31 @@
       if (!currentParsedImportGroups.length) {
         box.innerHTML = '<div style="color:var(--muted);">Nenhum exercício identificado ainda. Envie um PDF, foto da ficha, documento ou cole o texto abaixo.</div>';
       } else {
-        box.innerHTML = currentParsedImportGroups
-          .map((grp, gIdx) => {
-            const exRows = grp.exercises
-              .map((ex, eIdx) => `
-                <div style="padding:4px 0;border-bottom:1px dashed #e2e8f0;display:flex;justify-content:space-between;gap:8px;">
-                  <span>${eIdx + 1}. <strong>${escapeHtml(ex.name)}</strong></span>
-                  <span style="color:var(--muted);white-space:nowrap;">${ex.warmup ? ex.warmup + ' aq + ' : ''}${ex.working} sér • ${escapeHtml(ex.reps)} reps • ${ex.restSec}s</span>
-                </div>
-              `)
-              .join('');
+        box.innerHTML = currentParsedImportGroups.map((grp, gIdx) => {
+          const sum = computeWorkoutSummary(grp);
+          const exRows = grp.exercises.map((ex, eIdx) => `
+            <div style="padding:5px 0;border-bottom:1px dashed #e2e8f0;display:flex;justify-content:space-between;gap:8px;">
+              <span>${eIdx + 1}. <strong>${escapeHtml(ex.name)}</strong>${ex.muscle ? ` <span style="color:var(--muted);">(${escapeHtml(ex.muscle)})</span>` : ''}</span>
+              <span style="color:var(--muted);white-space:nowrap;">${ex.warmup > 0 ? ex.warmup + ' aq + ' : 'sem aq • '}${ex.working} válidas • ${escapeHtml(ex.reps)} reps • ${formatRestText(ex.restSec)}</span>
+            </div>
+          `).join('');
 
-            return `
-              <div style="margin-bottom:10px;padding:8px;border:1px solid var(--line);border-radius:10px;background:#ffffff;">
-                <div style="font-weight:800;margin-bottom:4px;">${gIdx + 1}. ${escapeHtml(grp.name)} ${grp.muscles ? '<span style="font-weight:500;color:var(--muted);">• ' + escapeHtml(grp.muscles) + '</span>' : ''}</div>
-                ${exRows}
+          return `
+            <div style="margin-bottom:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#ffffff;">
+              <div style="font-weight:800;font-size:13px;margin-bottom:2px;">${gIdx + 1}. ${escapeHtml(grp.name)}</div>
+              <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">
+                Músculos: ${escapeHtml(grp.muscles || '—')} • Total: ${sum.totalWorking} séries válidas, ${sum.totalWarmup} de aquecimento
               </div>
-            `;
-          })
-          .join('');
+              ${exRows}
+            </div>
+          `;
+        }).join('');
       }
 
       const rulesAreaEl = document.getElementById('importRulesEditableArea');
       if (currentExtractedRulesText) {
         rulesBox.style.display = 'block';
-        if (document.activeElement !== rulesAreaEl) {
-          rulesAreaEl.value = currentExtractedRulesText;
-        }
+        if (document.activeElement !== rulesAreaEl) rulesAreaEl.value = currentExtractedRulesText;
       } else {
         rulesBox.style.display = 'none';
         if (rulesAreaEl) rulesAreaEl.value = '';
@@ -2514,7 +2470,6 @@
         if (w.id === editingWorkoutId) opt.selected = true;
         sel.appendChild(opt);
       });
-
       updateImportModeVisibility();
       document.getElementById('importWorkoutTitleInput').value = '';
       document.getElementById('importWorkoutMusclesInput').value = '';
@@ -2530,8 +2485,7 @@
       await new Promise((resolve, reject) => {
         const s = document.createElement('script');
         s.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
-        s.onload = resolve;
-        s.onerror = reject;
+        s.onload = resolve; s.onerror = reject;
         document.head.appendChild(s);
       });
       if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
@@ -2545,7 +2499,6 @@
       const arrayBuffer = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
       const pagesText = [];
-
       for (let p = 1; p <= pdf.numPages; p++) {
         const page = await pdf.getPage(p);
         const content = await page.getTextContent();
@@ -2556,24 +2509,16 @@
           const x = (item.transform && item.transform[4]) || 0;
           let matchedY = null;
           for (const existingY of rowsMap.keys()) {
-            if (Math.abs(existingY - y) <= 4) {
-              matchedY = existingY;
-              break;
-            }
+            if (Math.abs(existingY - y) <= 4) { matchedY = existingY; break; }
           }
           const keyY = matchedY !== null ? matchedY : y;
           if (!rowsMap.has(keyY)) rowsMap.set(keyY, []);
           rowsMap.get(keyY).push({ x, str: item.str.trim() });
         }
-
         const sortedYs = Array.from(rowsMap.keys()).sort((a, b) => b - a);
-        const pageLines = sortedYs.map((yKey) => {
-          const items = rowsMap.get(yKey).sort((a, b) => a.x - b.x);
-          return items.map((it) => it.str).join(' | ');
-        });
+        const pageLines = sortedYs.map((yKey) => rowsMap.get(yKey).sort((a, b) => a.x - b.x).map((it) => it.str).join(' | '));
         pagesText.push(pageLines.join('\n'));
       }
-
       return pagesText.join('\n').trim();
     }
 
@@ -2581,29 +2526,24 @@
       const previewBox = document.getElementById('importPreviewBox');
       const imgEl = document.getElementById('importPhotoPreview');
       const statusEl = document.getElementById('importFileStatus');
-
       previewBox.style.display = 'block';
       imgEl.style.display = 'block';
       imgEl.src = URL.createObjectURL(file);
       statusEl.textContent = 'Lendo texto da foto da ficha...';
-
       if (!window.Tesseract) {
         try {
           await new Promise((resolve, reject) => {
             const s = document.createElement('script');
             s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-            s.onload = resolve;
-            s.onerror = reject;
+            s.onload = resolve; s.onerror = reject;
             document.head.appendChild(s);
           });
         } catch (e) {
-          statusEl.textContent = 'Não foi possível carregar o leitor de foto. Você pode digitar ou colar o texto abaixo.';
+          statusEl.textContent = 'Não foi possível carregar o leitor de foto. Você pode colar o texto abaixo.';
           return;
         }
       }
-
       try {
-        statusEl.textContent = 'Reconhecendo exercícios e séries na foto...';
         const { data } = await window.Tesseract.recognize(file, 'por+eng');
         const extracted = (data && data.text ? data.text : '').trim();
         if (extracted) {
@@ -2611,11 +2551,9 @@
           area.value = area.value ? (area.value.trim() + '\n' + extracted) : extracted;
           statusEl.textContent = 'Texto extraído da foto! Revise ou edite abaixo antes de confirmar.';
           renderImportPreview();
-        } else {
-          statusEl.textContent = 'Foto carregada, mas pouco texto foi nítido. Digite ou cole os exercícios abaixo.';
         }
       } catch (err) {
-        statusEl.textContent = 'Erro ao ler a foto. Você pode digitar ou colar o texto da ficha abaixo.';
+        statusEl.textContent = 'Erro ao ler a foto. Cole o texto abaixo.';
       }
     }
 
@@ -2623,34 +2561,30 @@
       const previewBox = document.getElementById('importPreviewBox');
       const imgEl = document.getElementById('importPhotoPreview');
       const statusEl = document.getElementById('importFileStatus');
-
       previewBox.style.display = 'block';
       imgEl.style.display = 'none';
       statusEl.textContent = `Lendo arquivo "${file.name}"...`;
-
       const lower = file.name.toLowerCase();
       const area = document.getElementById('importRawTextArea');
-
       if (lower.endsWith('.pdf') || file.type === 'application/pdf') {
         try {
           const extractedPdfText = await extractTextFromPdfFile(file);
           if (extractedPdfText) {
             area.value = extractedPdfText;
-            statusEl.textContent = `PDF "${file.name}" lido com sucesso! Confira e edite o texto abaixo antes de confirmar.`;
+            statusEl.textContent = `PDF "${file.name}" lido com sucesso! Confira e edite abaixo antes de confirmar.`;
             renderImportPreview();
           } else {
-            statusEl.textContent = `PDF "${file.name}" aberto, mas não contém texto selecionável. Cole o texto abaixo.`;
+            statusEl.textContent = `PDF "${file.name}" não contém texto selecionável. Cole o texto abaixo.`;
           }
         } catch (err) {
-          statusEl.textContent = `Não foi possível ler o PDF automaticamente neste aparelho. Cole o texto do PDF abaixo.`;
+          statusEl.textContent = `Não foi possível ler o PDF automaticamente. Cole o texto abaixo.`;
         }
         return;
       }
-
       const text = await file.text();
       if (text && text.trim()) {
         area.value = area.value ? (area.value.trim() + '\n' + text.trim()) : text.trim();
-        statusEl.textContent = `Conteúdo de "${file.name}" carregado! Revise abaixo antes de confirmar.`;
+        statusEl.textContent = `Conteúdo de "${file.name}" carregado!`;
         renderImportPreview();
       }
     }
@@ -2661,7 +2595,6 @@
         showToast('Nenhum exercício identificado para importar');
         return;
       }
-
       const targetVal = document.getElementById('importTargetWorkoutSelect').value;
       const modeVal = document.getElementById('importExistingModeSelect').value;
       const customName = document.getElementById('importWorkoutTitleInput').value.trim();
@@ -2671,49 +2604,38 @@
         let lastCreatedId = null;
         currentParsedImportGroups.forEach((grp, idx) => {
           const newId = 'w-' + Date.now() + '-' + idx;
-          const groupTitle = customName && currentParsedImportGroups.length === 1
-            ? customName
-            : (grp.name || ('Treino ' + (state.workouts.length + 1)));
-          const groupMuscles = customMuscles && currentParsedImportGroups.length === 1
-            ? customMuscles
-            : (grp.muscles || '');
-
+          const groupTitle = customName && currentParsedImportGroups.length === 1 ? customName : (grp.name || ('Treino ' + (state.workouts.length + 1)));
+          const groupMuscles = customMuscles && currentParsedImportGroups.length === 1 ? customMuscles : (grp.muscles || '');
           state.workouts.push({
             id: newId,
             name: groupTitle,
             muscles: groupMuscles,
+            summaryBreakdown: grp.summaryBreakdown || [],
             exercises: grp.exercises
           });
           lastCreatedId = newId;
         });
-        if (lastCreatedId) {
-          editingWorkoutId = lastCreatedId;
-          state.activeWorkoutId = lastCreatedId;
-        }
+        if (lastCreatedId) { editingWorkoutId = lastCreatedId; state.activeWorkoutId = lastCreatedId; }
       } else {
         const existing = state.workouts.find((w) => w.id === targetVal);
         if (existing) {
           const combinedExercises = currentParsedImportGroups.flatMap((g) => g.exercises);
+          const combinedBreakdown = currentParsedImportGroups.flatMap((g) => g.summaryBreakdown || []);
           if (customName) existing.name = customName;
           if (customMuscles) existing.muscles = customMuscles;
-          if (modeVal === 'replace') {
-            existing.exercises = combinedExercises;
-          } else {
-            existing.exercises = existing.exercises.concat(combinedExercises);
-          }
-          editingWorkoutId = existing.id;
-          state.activeWorkoutId = existing.id;
+          else if (currentParsedImportGroups[0]?.muscles) existing.muscles = currentParsedImportGroups[0].muscles;
+          if (combinedBreakdown.length) existing.summaryBreakdown = combinedBreakdown;
+          if (modeVal === 'replace') existing.exercises = combinedExercises;
+          else existing.exercises = existing.exercises.concat(combinedExercises);
+          editingWorkoutId = existing.id; state.activeWorkoutId = existing.id;
         }
       }
 
       const editedRulesVal = (document.getElementById('importRulesEditableArea')?.value || currentExtractedRulesText || '').trim();
       if (editedRulesVal) {
         const existingRules = (state.dailyRules || '').trim();
-        if (!existingRules) {
-          state.dailyRules = editedRulesVal;
-        } else if (!existingRules.includes(editedRulesVal.slice(0, 40))) {
-          state.dailyRules = existingRules + '\n\n--- Regras importadas da ficha ---\n' + editedRulesVal;
-        }
+        if (!existingRules) state.dailyRules = editedRulesVal;
+        else if (!existingRules.includes(editedRulesVal.slice(0, 40))) state.dailyRules = existingRules + '\n\n--- Regras importadas da ficha ---\n' + editedRulesVal;
       }
 
       saveState();
@@ -2727,38 +2649,26 @@
     document.getElementById('manageGymsBtn').addEventListener('click', openGymsModal);
     document.getElementById('modalAddGymBtn').addEventListener('click', () => {
       const inp = document.getElementById('newGymModalInput');
-      if (addGym(inp.value)) {
-        inp.value = '';
-        renderGymsModal();
-      }
+      if (addGym(inp.value)) { inp.value = ''; renderGymsModal(); }
     });
 
     document.getElementById('openRulesBtn').addEventListener('click', openDailyRulesModal);
     document.getElementById('saveDailyRulesBtn').addEventListener('click', () => {
       state.dailyRules = document.getElementById('dailyRulesTextarea').value;
-      saveState();
-      closeModal('rulesModal');
-      showToast('Regras diárias salvas!');
+      saveState(); closeModal('rulesModal'); showToast('Regras diárias salvas!');
     });
     document.getElementById('resetDefaultRulesBtn').addEventListener('click', () => {
       document.getElementById('dailyRulesTextarea').value = DEFAULT_DAILY_RULES;
       state.dailyRules = DEFAULT_DAILY_RULES;
-      saveState();
-      showToast('Regras padrão restauradas');
+      saveState(); showToast('Regras padrão restauradas');
     });
 
     document.getElementById('openImportWorkoutBtn').addEventListener('click', openImportWorkoutModal);
     document.getElementById('importTargetWorkoutSelect').addEventListener('change', updateImportModeVisibility);
     document.getElementById('pickPhotoBtn').addEventListener('click', () => document.getElementById('importPhotoInput').click());
     document.getElementById('pickDocBtn').addEventListener('click', () => document.getElementById('importDocInput').click());
-    document.getElementById('importPhotoInput').addEventListener('change', (e) => {
-      const f = e.target.files?.[0];
-      if (f) runOcrOnImageFile(f);
-    });
-    document.getElementById('importDocInput').addEventListener('change', (e) => {
-      const f = e.target.files?.[0];
-      if (f) handleDocumentFile(f);
-    });
+    document.getElementById('importPhotoInput').addEventListener('change', (e) => { const f = e.target.files?.[0]; if (f) runOcrOnImageFile(f); });
+    document.getElementById('importDocInput').addEventListener('change', (e) => { const f = e.target.files?.[0]; if (f) handleDocumentFile(f); });
     document.getElementById('importRawTextArea').addEventListener('input', renderImportPreview);
     document.getElementById('reparseImportBtn').addEventListener('click', renderImportPreview);
     document.getElementById('applyImportedWorkoutBtn').addEventListener('click', applyImportedWorkout);

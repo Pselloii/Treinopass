@@ -773,7 +773,7 @@
       <div class="sub-nav">
         <button type="button" id="openCalendarBtn">Calendário</button>
         <button type="button" id="openEditBtn">Editar Treinos</button>
-        <button type="button" id="openRulesBtn">Regras</button>
+        <button type="button" id="openRulesBtn">Regras diárias para meus treinos</button>
       </div>
     </div>
 
@@ -873,20 +873,24 @@
     </div>
   </div>
 
-  <!-- Modal Regras -->
+  <!-- Modal Regras diárias para meus treinos -->
   <div id="rulesModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-head">
         <div>
-          <h2 class="modal-title">Regras &amp; Dinâmica</h2>
-          <div class="modal-sub">Como o TreinoPass funciona no dia a dia.</div>
+          <h2 class="modal-title">Regras diárias para meus treinos</h2>
+          <div class="modal-sub">Edite suas regras do dia a dia ou importe automaticamente da sua ficha.</div>
         </div>
         <button type="button" class="close-x" data-close="rulesModal">✕</button>
       </div>
-      <p style="font-size:13px;margin:0 0 8px;">• Cada academia salva suas próprias cargas, séries e observações por exercício.</p>
-      <p style="font-size:13px;margin:0 0 8px;">• Ao registrar um peso maior em outra academia, o app destaca o recorde para comparação.</p>
-      <p style="font-size:13px;margin:0 0 8px;">• O cronômetro usa o horário real do celular (<code>Date.now()</code>), mantendo a contagem correta mesmo bloqueando a tela ou trocando de app, com som, vibração e notificação ao terminar.</p>
-      <p style="font-size:13px;margin:0;">• Atualizações publicadas no GitHub são verificadas automaticamente quando há internet e também podem ser forçadas pelo botão <strong>Atualizar</strong>.</p>
+      <div class="field-col">
+        <label for="dailyRulesTextarea">Suas regras diárias (salvas automaticamente)</label>
+        <textarea id="dailyRulesTextarea" rows="12" class="text-input" style="height:auto;padding:10px;font-size:13px;line-height:1.5;" placeholder="Escreva aqui as regras que você quer seguir todos os dias nos seus treinos..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm" id="resetDefaultRulesBtn">Restaurar regras padrão</button>
+        <button type="button" class="btn btn-primary btn-sm" id="saveDailyRulesBtn">Salvar regras</button>
+      </div>
     </div>
   </div>
 
@@ -944,7 +948,7 @@
       <div class="modal-head">
         <div>
           <h2 class="modal-title">Importar Treino</h2>
-          <div class="modal-sub">Envie uma foto de ficha em papel, documento (.txt, .csv, .md, .json) ou cole o texto do treino.</div>
+          <div class="modal-sub">Envie PDF, foto de ficha em papel, documento (.txt, .csv, .md, .json) ou cole o texto.</div>
         </div>
         <button type="button" class="close-x" data-close="importWorkoutModal">✕</button>
       </div>
@@ -954,22 +958,31 @@
           <label for="importTargetWorkoutSelect">Destino da importação</label>
           <select id="importTargetWorkoutSelect" class="text-input"></select>
         </div>
-        <div class="field-col">
-          <label for="importWorkoutTitleInput">Nome do treino (se criar novo)</label>
-          <input type="text" id="importWorkoutTitleInput" class="text-input" placeholder="Ex: Treino A ou Full Body" />
+        <div class="field-col" id="importModeCol">
+          <label for="importExistingModeSelect">Se escolher um treino existente</label>
+          <select id="importExistingModeSelect" class="text-input">
+            <option value="replace">Substituir completamente o treino</option>
+            <option value="append">Acrescentar ao final do treino</option>
+          </select>
         </div>
       </div>
 
-      <div class="field-col" style="margin-bottom:10px;">
-        <label for="importWorkoutMusclesInput">Músculos do dia (opcional)</label>
-        <input type="text" id="importWorkoutMusclesInput" class="text-input" placeholder="Ex: Peito, costas e pernas" />
+      <div class="field-grid">
+        <div class="field-col">
+          <label for="importWorkoutTitleInput">Nome do treino (opcional / novo)</label>
+          <input type="text" id="importWorkoutTitleInput" class="text-input" placeholder="Ex: Push ou Treino A" />
+        </div>
+        <div class="field-col">
+          <label for="importWorkoutMusclesInput">Músculos do dia (opcional)</label>
+          <input type="text" id="importWorkoutMusclesInput" class="text-input" placeholder="Ex: Peito, ombro e tríceps" />
+        </div>
       </div>
 
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
         <button type="button" class="btn btn-sm" id="pickPhotoBtn">📷 Tirar Foto / Galeria</button>
-        <button type="button" class="btn btn-sm" id="pickDocBtn">📄 Enviar Documento</button>
+        <button type="button" class="btn btn-sm" id="pickDocBtn">📄 Enviar Documento (PDF / TXT / CSV)</button>
         <input type="file" id="importPhotoInput" accept="image/*" capture="environment" style="display:none;" />
-        <input type="file" id="importDocInput" accept=".txt,.csv,.md,.json,.text,text/plain,text/csv,application/json" style="display:none;" />
+        <input type="file" id="importDocInput" accept=".pdf,.txt,.csv,.md,.json,.text,application/pdf,text/plain,text/csv,application/json" style="display:none;" />
       </div>
 
       <div id="importPreviewBox" style="display:none;margin-bottom:10px;padding:8px;border:1px solid var(--line);border-radius:12px;background:#f8fafc;">
@@ -978,16 +991,21 @@
       </div>
 
       <div class="field-col">
-        <label for="importRawTextArea">Texto detectado ou ficha de treino (você pode revisar/editar antes de aplicar)</label>
-        <textarea id="importRawTextArea" rows="6" class="text-input" style="height:auto;padding:10px;font-size:12px;" placeholder="Ex:&#10;Supino reto - 4x 8-12&#10;Remada curvada 3 séries de 10-12 reps&#10;Leg press 3x12"></textarea>
+        <label for="importRawTextArea">Texto extraído / ficha (edite livremente antes de confirmar)</label>
+        <textarea id="importRawTextArea" rows="7" class="text-input" style="height:auto;padding:10px;font-size:12px;" placeholder="Ex:&#10;Segunda: Push&#10;Peito, ombro e tríceps&#10;1 | Supino reto | Peito | 2 | 3 | 5 | 6-10 | 2-3 min"></textarea>
       </div>
 
-      <div class="section-label">Prévia estruturada (exercícios, séries e reps)</div>
-      <div id="importParsedPreview" style="max-height:190px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fafafa;font-size:12px;"></div>
+      <div class="section-label">Prévia estruturada (treinos separados, exercícios, séries e reps)</div>
+      <div id="importParsedPreview" style="max-height:210px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fafafa;font-size:12px;"></div>
+
+      <div id="importRulesDetectedBox" style="display:none;margin-top:10px;padding:8px;border:1px solid #bbf7d0;border-radius:12px;background:#f0fdf4;font-size:12px;">
+        <div style="font-weight:700;color:#166534;margin-bottom:4px;">Regras detectadas (editáveis antes de confirmar):</div>
+        <textarea id="importRulesEditableArea" rows="4" class="text-input" style="height:auto;padding:8px;font-size:12px;background:#ffffff;color:#14532d;border-color:#86efac;"></textarea>
+      </div>
 
       <div class="modal-footer">
         <button type="button" class="btn btn-sm" id="reparseImportBtn">Atualizar prévia</button>
-        <button type="button" class="btn btn-primary btn-sm" id="applyImportedWorkoutBtn">Aplicar no Treino</button>
+        <button type="button" class="btn btn-primary btn-sm" id="applyImportedWorkoutBtn">Confirmar importação</button>
       </div>
     </div>
   </div>
@@ -1010,12 +1028,7 @@
   </div>
 
   <script>
-    // =========================================================================
-    // CONTROLE DE VERSÃO DO APP
-    // Sempre que você editar este arquivo e publicar no GitHub, altere APP_VERSION
-    // (ex: de '2.2.0' para '2.2.1') para acionar atualização automática.
-    // =========================================================================
-    const APP_VERSION = '2.3.0';
+    const APP_VERSION = '2.4.1';
     const STORAGE_KEY = 'treinopass_state_v2';
     const VERSION_KEY = 'treinopass_last_version';
 
@@ -1085,12 +1098,15 @@
         activeWorkoutId: 'push',
         cycleNumber: 1,
         completedInCycle: [],
-        // logs[gym][workoutId][exerciseId] = { warmup: [{kg,reps}], working: [{kg,reps}], note: '' }
         logs: {},
-        // notesByExercise[gym][exerciseId] = "texto persistente da variação"
         notesByExercise: {},
-        // historyDates["YYYY-MM-DD"] = [{ gym, workoutName, time }]
         historyDates: {},
+        dailyRules: [
+          '• Cada academia salva suas próprias cargas, séries e observações por exercício.',
+          '• Ao registrar um peso maior em outra academia, o app destaca o recorde para comparação.',
+          '• O cronômetro usa o horário real do celular (Date.now()), mantendo a contagem correta mesmo bloqueando a tela ou trocando de app, com som, vibração e notificação ao terminar.',
+          '• Atualizações publicadas no GitHub são verificadas automaticamente quando há internet e também podem ser forçadas pelo botão Atualizar.'
+        ].join('\n'),
         timer: {
           durationSec: 120,
           running: false,
@@ -1144,9 +1160,6 @@
       showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
     }
 
-    // =========================================================================
-    // ATUALIZAÇÃO AUTOMÁTICA + SERVICE WORKER + BOTÃO ATUALIZAR
-    // =========================================================================
     async function registerServiceWorker() {
       if (!('serviceWorker' in navigator)) return;
 
@@ -1170,7 +1183,6 @@
           const url = new URL(event.request.url);
           if (url.origin !== location.origin) return;
 
-          // Estratégia Network-First: tenta sempre a versão mais recente do servidor/GitHub
           event.respondWith(
             fetch(event.request)
               .then((networkResponse) => {
@@ -1211,9 +1223,7 @@
             }
           });
         });
-      } catch (e) {
-        // Em alguns ambientes sandbox/preview o registro de SW com blob pode ser bloqueado; não quebra o app
-      }
+      } catch (e) {}
     }
 
     async function forceAppUpdate(silentIfSame = false) {
@@ -1248,9 +1258,6 @@
       }
     }
 
-    // =========================================================================
-    // CRONÔMETRO BASEADO NO RELÓGIO REAL (Date.now()) + SOM + NOTIFICAÇÃO
-    // =========================================================================
     function formatSec(sec) {
       const s = Math.max(0, Math.floor(sec));
       const m = Math.floor(s / 60);
@@ -1396,9 +1403,6 @@
       syncTimerUI();
     }
 
-    // =========================================================================
-    // DADOS, OBSERVAÇÕES PERSISTENTES E RECORDES ENTRE ACADEMIAS
-    // =========================================================================
     function getActiveWorkout() {
       return state.workouts.find((w) => w.id === state.activeWorkoutId) || state.workouts[0];
     }
@@ -1422,7 +1426,6 @@
       if (state.notesByExercise[gym] && typeof state.notesByExercise[gym][exerciseId] === 'string') {
         return state.notesByExercise[gym][exerciseId];
       }
-      // Fallback: busca observação do mesmo exercício em outra academia se existir
       for (const g of Object.keys(state.notesByExercise || {})) {
         if (state.notesByExercise[g] && state.notesByExercise[g][exerciseId]) {
           return state.notesByExercise[g][exerciseId];
@@ -1457,9 +1460,6 @@
       return best;
     }
 
-    // =========================================================================
-    // RENDERIZAÇÃO PRINCIPAL
-    // =========================================================================
     function renderAll() {
       renderGyms();
       renderTabs();
@@ -1626,9 +1626,6 @@
       renderWorkout();
     }
 
-    // =========================================================================
-    // CONCLUSÃO DE TREINO, CICLO, CALENDÁRIO E MODAIS
-    // =========================================================================
     function finishCurrentWorkout() {
       const workout = getActiveWorkout();
       if (!workout) return;
@@ -1680,7 +1677,6 @@
       document.getElementById(id).classList.remove('open');
     }
 
-    // Modal Editar Treinos
     function openEditWorkoutsModal() {
       editingWorkoutId = state.activeWorkoutId;
       renderEditModal();
@@ -1879,9 +1875,6 @@
       return escapeHtml(str).replace(/'/g, '&#39;');
     }
 
-    // =========================================================================
-    // EVENTOS GERAIS
-    // =========================================================================
     document.querySelectorAll('[data-close]').forEach((btn) => {
       btn.addEventListener('click', () => closeModal(btn.dataset.close));
     });
@@ -1938,7 +1931,6 @@
     document.getElementById('finishWorkoutBtn').addEventListener('click', finishCurrentWorkout);
     document.getElementById('openEditBtn').addEventListener('click', openEditWorkoutsModal);
     document.getElementById('openCalendarBtn').addEventListener('click', openCalendarModal);
-    document.getElementById('openRulesBtn').addEventListener('click', () => openModal('rulesModal'));
 
     document.getElementById('saveEditModalBtn').addEventListener('click', () => {
       saveState();
@@ -2000,7 +1992,6 @@
       );
     });
 
-    // Backup JSON
     document.getElementById('backupBtn').addEventListener('click', () => {
       document.getElementById('backupJsonArea').value = JSON.stringify(state, null, 2);
       openModal('backupModal');
@@ -2054,7 +2045,6 @@
       }
     });
 
-    // Cronômetro
     document.getElementById('toggleTimerBtn').addEventListener('click', () => {
       if (state.timer.running) {
         pauseTimer();
@@ -2068,11 +2058,9 @@
     document.getElementById('minus15Btn').addEventListener('click', () => adjustTimer(-15));
     document.getElementById('plus15Btn').addEventListener('click', () => adjustTimer(15));
 
-    // Atualização
     document.getElementById('manualUpdateBtn').addEventListener('click', () => forceAppUpdate(false));
     document.getElementById('bannerUpdateBtn').addEventListener('click', () => forceAppUpdate(false));
 
-    // Sincronizar cronômetro quando voltar da tela bloqueada ou outro app
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
         syncTimerUI();
@@ -2081,9 +2069,6 @@
 
     window.addEventListener('focus', syncTimerUI);
 
-    // =========================================================================
-    // GERENCIAMENTO DE ACADEMIAS (ADICIONAR, RENOMEAR, EXCLUIR)
-    // =========================================================================
     function addGym(rawName) {
       const clean = String(rawName || '').trim();
       if (!clean) {
@@ -2113,7 +2098,6 @@
 
       const existingIdx = state.gyms.indexOf(clean);
       if (existingIdx !== -1 && existingIdx !== idx) {
-        // Mescla dados na academia já existente com o mesmo nome
         if (state.logs[oldName]) {
           state.logs[clean] = { ...(state.logs[clean] || {}), ...state.logs[oldName] };
           delete state.logs[oldName];
@@ -2211,132 +2195,327 @@
       });
     }
 
-    // =========================================================================
-    // IMPORTAÇÃO INTELIGENTE DE TREINO (FOTO / OCR / DOCUMENTO / TEXTO)
-    // =========================================================================
-    let currentParsedImportExercises = [];
+    const DEFAULT_DAILY_RULES = [
+      '• Cada academia salva suas próprias cargas, séries e observações por exercício.',
+      '• Ao registrar um peso maior em outra academia, o app destaca o recorde para comparação.',
+      '• O cronômetro usa o horário real do celular (Date.now()), mantendo a contagem correta mesmo bloqueando a tela ou trocando de app, com som, vibração e notificação ao terminar.',
+      '• Atualizações publicadas no GitHub são verificadas automaticamente quando há internet e também podem ser forçadas pelo botão Atualizar.'
+    ].join('\n');
 
-    function parseWorkoutLines(rawText) {
-      const lines = String(rawText || '')
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter((l) => l.length > 1);
+    function openDailyRulesModal() {
+      const ta = document.getElementById('dailyRulesTextarea');
+      ta.value = typeof state.dailyRules === 'string' && state.dailyRules.trim()
+        ? state.dailyRules
+        : DEFAULT_DAILY_RULES;
+      openModal('rulesModal');
+    }
 
-      const parsed = [];
+    let currentParsedImportGroups = [];
+    let currentExtractedRulesText = '';
 
-      for (const line of lines) {
-        // Ignora linhas de cabeçalho genéricas muito curtas ou separadores
-        if (/^(treino|ficha|dia|semana|observa[cç][aã]o|obs:|aquecimento:?|divis[aã]o)/i.test(line) && !/\d/.test(line)) {
-          continue;
+    function parseRestToSeconds(rawRest) {
+      const str = String(rawRest || '').trim();
+      if (!str) return 120;
+      const minMatch = str.match(/(\d+(?:[.,]\d+)?)\s*min/i);
+      const secMatch = str.match(/(\d+)\s*(?:s|seg)\b/i);
+      if (minMatch) {
+        return Math.max(15, Math.round(parseFloat(minMatch[1].replace(',', '.')) * 60));
+      }
+      if (secMatch) {
+        return Math.max(15, parseInt(secMatch[1], 10));
+      }
+      const numMatch = str.match(/(\d+)/);
+      if (numMatch) {
+        const val = parseInt(numMatch[1], 10);
+        return val <= 10 ? val * 60 : Math.max(15, val);
+      }
+      return 120;
+    }
+
+    function parseExerciseLineToObj(line, index) {
+      if (line.includes('|')) {
+        const cols = line.split('|').map((c) => c.trim()).filter((c) => c.length > 0);
+        if (cols.some((c) => /^exerc[íi]cio$/i.test(c)) && cols.some((c) => /^reps$/i.test(c))) {
+          return null;
         }
-
-        let working = 3;
-        let warmup = 0;
-        let reps = '8-12';
-        let restSec = 120;
-
-        // Detecta séries de aquecimento ex: "1 aquec" ou "2 aquecimento"
-        const warmMatch = line.match(/(\d+)\s*(?:s[ée]ries?\s*(?:de\s*)?)?aquec/i);
-        if (warmMatch) {
-          warmup = Math.min(8, Math.max(0, parseInt(warmMatch[1], 10)));
+        if (cols.length >= 4 && /^\d{1,2}$/.test(cols[0])) {
+          cols.shift();
         }
+        if (cols.length >= 2) {
+          const exName = cols[0].replace(/\s{2,}/g, ' ').trim();
+          const numericCols = cols.slice(1).filter((c) => /^\d+$/.test(c));
+          const repsCol = cols.find((c) => /^\d+\s*[-–aA/]+\s*\d+$/.test(c) || (/^\d+$/.test(c) && Number(c) >= 6 && Number(c) <= 40));
+          const restCol = cols.find((c) => /min|seg|\bs\b/i.test(c));
 
-        // Padrão 1: "4x10" ou "4 x 8-12" ou "3x 12/15"
-        const xMatch = line.match(/(\d+)\s*[xX×]\s*(\d+(?:\s*[-–aA/]+\s*\d+)?)/);
-        if (xMatch) {
-          working = Math.min(12, Math.max(1, parseInt(xMatch[1], 10)));
-          reps = xMatch[2].replace(/\s+/g, '');
-        } else {
-          // Padrão 2: "3 séries de 10-12" ou "4 series 8 a 12 reps"
-          const setsMatch = line.match(/(\d+)\s*s[ée]ries?/i);
-          if (setsMatch) {
-            working = Math.min(12, Math.max(1, parseInt(setsMatch[1], 10)));
+          let warmup = 0;
+          let working = 3;
+          if (numericCols.length >= 2) {
+            warmup = Math.min(8, Math.max(0, parseInt(numericCols[0], 10)));
+            working = Math.min(12, Math.max(1, parseInt(numericCols[1], 10)));
+          } else if (numericCols.length === 1) {
+            working = Math.min(12, Math.max(1, parseInt(numericCols[0], 10)));
           }
-          const repsMatch = line.match(/(?:de\s*)?(\d+\s*(?:[-–aA/]+\s*\d+)?)\s*(?:reps?|repeti[cç][õo]es?)/i);
-          if (repsMatch) {
-            reps = repsMatch[1].replace(/\s+/g, '');
-          } else {
-            const dashReps = line.match(/\b(\d+\s*[-–]\s*\d+)\b/);
-            if (dashReps) {
-              reps = dashReps[1].replace(/\s+/g, '');
-            }
+
+          if (exName.length >= 2 && !/^(grupo muscular|s[ée]ries de trabalho|total|resumo semanal)$/i.test(exName)) {
+            return {
+              id: 'ex-' + Date.now() + '-' + index,
+              name: exName,
+              warmup,
+              working,
+              reps: repsCol ? repsCol.replace(/\s+/g, '') : '8-12',
+              restSec: parseRestToSeconds(restCol)
+            };
           }
-        }
-
-        // Detecta descanso em segundos ou minutos ex: "90s", "2min", "1:30"
-        const minRest = line.match(/(\d+(?:[.,]\d+)?)\s*min/i);
-        const secRest = line.match(/(\d+)\s*(?:s|seg)\b/i);
-        if (minRest) {
-          restSec = Math.max(15, Math.round(parseFloat(minRest[1].replace(',', '.')) * 60));
-        } else if (secRest) {
-          restSec = Math.max(15, parseInt(secRest[1], 10));
-        }
-
-        // Limpa nome do exercício removendo numeração inicial e especificações de séries/reps/descanso
-        let cleanName = line
-          .replace(/^\s*(?:\d+[.)\-–]|•|\*)\s*/, '')
-          .replace(/\d+\s*[xX×]\s*\d+(?:\s*[-–aA/]+\s*\d+)?(?:\s*(?:reps?|repeti[cç][õo]es?))?/gi, '')
-          .replace(/\d+\s*s[ée]ries?(?:\s*(?:de|com)\s*\d+(?:\s*[-–aA/]+\s*\d+)?)?(?:\s*(?:reps?|repeti[cç][õo]es?))?/gi, '')
-          .replace(/(?:reps?|repeti[cç][õo]es?)\s*:?\s*\d+(?:\s*[-–aA/]+\s*\d+)?/gi, '')
-          .replace(/\b\d+\s*[-–]\s*\d+\b/g, '')
-          .replace(/(?:descanso|intervalo|rest)\s*:?\s*\d+(?:[.,]\d+)?\s*(?:min|s|seg)?/gi, '')
-          .replace(/\b\d+(?:[.,]\d+)?\s*min\b/gi, '')
-          .replace(/\b\d+\s*(?:s|seg)\b/gi, '')
-          .replace(/[|•·]+/g, ' ')
-          .replace(/\s*[-–:]\s*$/, '')
-          .replace(/\s{2,}/g, ' ')
-          .trim();
-
-        if (!cleanName || cleanName.length < 2) {
-          cleanName = line.replace(/^\s*(?:\d+[.)\-–])\s*/, '').trim();
-        }
-
-        if (cleanName) {
-          parsed.push({
-            id: 'ex-' + Date.now() + '-' + parsed.length,
-            name: cleanName,
-            warmup,
-            working,
-            reps: reps || '8-12',
-            restSec
-          });
         }
       }
 
-      return parsed;
+      let working = 3;
+      let warmup = 0;
+      let reps = '8-12';
+      let restSec = 120;
+
+      const warmMatch = line.match(/(\d+)\s*(?:s[ée]ries?\s*(?:de\s*)?)?aquec/i);
+      if (warmMatch) {
+        warmup = Math.min(8, Math.max(0, parseInt(warmMatch[1], 10)));
+      }
+
+      const xMatch = line.match(/(\d+)\s*[xX×]\s*(\d+(?:\s*[-–aA/]+\s*\d+)?)/);
+      if (xMatch) {
+        working = Math.min(12, Math.max(1, parseInt(xMatch[1], 10)));
+        reps = xMatch[2].replace(/\s+/g, '');
+      } else {
+        const setsMatch = line.match(/(\d+)\s*s[ée]ries?/i);
+        if (setsMatch) {
+          working = Math.min(12, Math.max(1, parseInt(setsMatch[1], 10)));
+        }
+        const repsMatch = line.match(/(?:de\s*)?(\d+\s*(?:[-–aA/]+\s*\d+)?)\s*(?:reps?|repeti[cç][õo]es?)/i);
+        if (repsMatch) {
+          reps = repsMatch[1].replace(/\s+/g, '');
+        } else {
+          const dashReps = line.match(/\b(\d+\s*[-–]\s*\d+)\b/);
+          if (dashReps) {
+            reps = dashReps[1].replace(/\s+/g, '');
+          }
+        }
+      }
+
+      const minRest = line.match(/(\d+(?:[.,]\d+)?)\s*min/i);
+      const secRest = line.match(/(\d+)\s*(?:s|seg)\b/i);
+      if (minRest) {
+        restSec = Math.max(15, Math.round(parseFloat(minRest[1].replace(',', '.')) * 60));
+      } else if (secRest) {
+        restSec = Math.max(15, parseInt(secRest[1], 10));
+      }
+
+      let cleanName = line
+        .replace(/^\s*(?:\d+[.)\-–]|•|\*)\s*/, '')
+        .replace(/\d+\s*[xX×]\s*\d+(?:\s*[-–aA/]+\s*\d+)?(?:\s*(?:reps?|repeti[cç][õo]es?))?/gi, '')
+        .replace(/\d+\s*s[ée]ries?(?:\s*(?:de|com)\s*\d+(?:\s*[-–aA/]+\s*\d+)?)?(?:\s*(?:reps?|repeti[cç][õo]es?))?/gi, '')
+        .replace(/(?:reps?|repeti[cç][õo]es?)\s*:?\s*\d+(?:\s*[-–aA/]+\s*\d+)?/gi, '')
+        .replace(/\b\d+\s*[-–]\s*\d+\b/g, '')
+        .replace(/(?:descanso|intervalo|rest)\s*:?\s*\d+(?:[.,]\d+)?\s*(?:min|s|seg)?/gi, '')
+        .replace(/\b\d+(?:[.,]\d+)?\s*min\b/gi, '')
+        .replace(/\b\d+\s*(?:s|seg)\b/gi, '')
+        .replace(/[|•·]+/g, ' ')
+        .replace(/\s*[-–:]\s*$/, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+
+      if (!cleanName || cleanName.length < 2) {
+        cleanName = line.replace(/^\s*(?:\d+[.)\-–])\s*/, '').trim();
+      }
+
+      if (!cleanName || cleanName.length < 2) return null;
+
+      return {
+        id: 'ex-' + Date.now() + '-' + index,
+        name: cleanName,
+        warmup,
+        working,
+        reps: reps || '8-12',
+        restSec
+      };
+    }
+
+    function detectWorkoutHeader(line) {
+      const dayWorkoutMatch = line.match(/^(?:segunda(?:-feira)?|ter[cç]a(?:-feira)?|quarta(?:-feira)?|quinta(?:-feira)?|sexta(?:-feira)?|s[áa]bado|domingo|dia\s*\d+|treino\s*[a-z0-9]+)\s*[:\-–]\s*(.+)$/i);
+      if (dayWorkoutMatch) {
+        return dayWorkoutMatch[1].trim();
+      }
+      const soloWorkoutMatch = line.match(/^(treino\s+[a-z0-9]+(?:\s*[-–:]\s*.+)?)$/i);
+      if (soloWorkoutMatch && line.length < 50) {
+        return soloWorkoutMatch[1].trim();
+      }
+      return null;
+    }
+
+    function parseWorkoutDocument(rawText) {
+      const lines = String(rawText || '')
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l.length > 0);
+
+      const groups = [];
+      const ruleLines = [];
+      let currentGroup = null;
+      let inObservations = false;
+      let inSummaryTable = false;
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+
+        if (/^resumo semanal$/i.test(line)) {
+          inSummaryTable = true;
+          inObservations = false;
+          continue;
+        }
+
+        if (/^observa[cç][õo]es$/i.test(line)) {
+          inObservations = true;
+          inSummaryTable = false;
+          continue;
+        }
+
+        const detectedName = detectWorkoutHeader(line);
+        if (detectedName) {
+          inObservations = false;
+          inSummaryTable = false;
+          currentGroup = {
+            name: detectedName,
+            muscles: '',
+            exercises: []
+          };
+          groups.push(currentGroup);
+
+          const nextLine = lines[i + 1] || '';
+          if (
+            nextLine &&
+            !nextLine.includes('|') &&
+            !/^#\s*\|/i.test(nextLine) &&
+            !/^\d+$/.test(nextLine) &&
+            !detectWorkoutHeader(nextLine) &&
+            !/^observa[cç][õo]es$/i.test(nextLine)
+          ) {
+            const cleanMuscles = nextLine.replace(/\s*foco\s*:.*$/i, '').trim();
+            if (cleanMuscles && !/^ê?nfase\s+em\s+/i.test(cleanMuscles) && cleanMuscles.length <= 70) {
+              currentGroup.muscles = cleanMuscles;
+              i += 1;
+            }
+          }
+          continue;
+        }
+
+        if (inObservations) {
+          if (!/^refer[êe]ncia:/i.test(line)) {
+            ruleLines.push(line);
+          }
+          continue;
+        }
+
+        if (inSummaryTable) {
+          if (/^refer[êe]ncia:/i.test(line)) {
+            ruleLines.push(line);
+          }
+          continue;
+        }
+
+        if (
+          /^s[ée]ries de trabalho/i.test(line) ||
+          /^grupo muscular$/i.test(line) ||
+          /^s[ée]ries diretas$/i.test(line) ||
+          /^s[ée]ries indiretas/i.test(line) ||
+          /^total$/i.test(line) ||
+          /^foco\s*:/i.test(line) ||
+          /^[†★]+$/.test(line) ||
+          /^\d+$/.test(line)
+        ) {
+          continue;
+        }
+
+        const exObj = parseExerciseLineToObj(line, i);
+        if (exObj) {
+          if (!currentGroup) {
+            currentGroup = {
+              name: 'Treino Importado',
+              muscles: '',
+              exercises: []
+            };
+            groups.push(currentGroup);
+          }
+          currentGroup.exercises.push(exObj);
+        }
+      }
+
+      const validGroups = groups.filter((g) => g.exercises.length > 0);
+      return {
+        groups: validGroups,
+        rulesText: ruleLines.join('\n').trim()
+      };
+    }
+
+    function updateImportModeVisibility() {
+      const targetVal = document.getElementById('importTargetWorkoutSelect').value;
+      const modeCol = document.getElementById('importModeCol');
+      modeCol.style.display = targetVal === '__NEW__' ? 'none' : 'block';
     }
 
     function renderImportPreview() {
       const rawText = document.getElementById('importRawTextArea').value;
-      currentParsedImportExercises = parseWorkoutLines(rawText);
-      const box = document.getElementById('importParsedPreview');
+      const result = parseWorkoutDocument(rawText);
+      currentParsedImportGroups = result.groups;
+      currentExtractedRulesText = result.rulesText;
 
-      if (!currentParsedImportExercises.length) {
-        box.innerHTML = '<div style="color:var(--muted);">Nenhum exercício identificado ainda. Digite/cole o texto, envie um documento ou foto da ficha.</div>';
-        return;
+      const box = document.getElementById('importParsedPreview');
+      const rulesBox = document.getElementById('importRulesDetectedBox');
+
+      if (!currentParsedImportGroups.length) {
+        box.innerHTML = '<div style="color:var(--muted);">Nenhum exercício identificado ainda. Envie um PDF, foto da ficha, documento ou cole o texto abaixo.</div>';
+      } else {
+        box.innerHTML = currentParsedImportGroups
+          .map((grp, gIdx) => {
+            const exRows = grp.exercises
+              .map((ex, eIdx) => `
+                <div style="padding:4px 0;border-bottom:1px dashed #e2e8f0;display:flex;justify-content:space-between;gap:8px;">
+                  <span>${eIdx + 1}. <strong>${escapeHtml(ex.name)}</strong></span>
+                  <span style="color:var(--muted);white-space:nowrap;">${ex.warmup ? ex.warmup + ' aq + ' : ''}${ex.working} sér • ${escapeHtml(ex.reps)} reps • ${ex.restSec}s</span>
+                </div>
+              `)
+              .join('');
+
+            return `
+              <div style="margin-bottom:10px;padding:8px;border:1px solid var(--line);border-radius:10px;background:#ffffff;">
+                <div style="font-weight:800;margin-bottom:4px;">${gIdx + 1}. ${escapeHtml(grp.name)} ${grp.muscles ? '<span style="font-weight:500;color:var(--muted);">• ' + escapeHtml(grp.muscles) + '</span>' : ''}</div>
+                ${exRows}
+              </div>
+            `;
+          })
+          .join('');
       }
 
-      box.innerHTML = currentParsedImportExercises
-        .map((ex, i) => `
-          <div style="padding:6px 4px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;">
-            <div><strong>${i + 1}. ${escapeHtml(ex.name)}</strong></div>
-            <div style="color:var(--muted);white-space:nowrap;">${ex.working} séries • ${escapeHtml(ex.reps)} reps • ${ex.restSec}s</div>
-          </div>
-        `)
-        .join('');
+      const rulesAreaEl = document.getElementById('importRulesEditableArea');
+      if (currentExtractedRulesText) {
+        rulesBox.style.display = 'block';
+        if (document.activeElement !== rulesAreaEl) {
+          rulesAreaEl.value = currentExtractedRulesText;
+        }
+      } else {
+        rulesBox.style.display = 'none';
+        if (rulesAreaEl) rulesAreaEl.value = '';
+      }
     }
 
     function openImportWorkoutModal() {
       const sel = document.getElementById('importTargetWorkoutSelect');
-      sel.innerHTML = '<option value="__NEW__">+ Criar novo treino a partir da importação</option>';
+      sel.innerHTML = '<option value="__NEW__">+ Criar treino(s) novo(s) a partir do arquivo</option>';
       state.workouts.forEach((w) => {
         const opt = document.createElement('option');
         opt.value = w.id;
-        opt.textContent = `Adicionar/substituir em: ${w.name}`;
+        opt.textContent = `Treino existente: ${w.name}`;
         if (w.id === editingWorkoutId) opt.selected = true;
         sel.appendChild(opt);
       });
 
+      updateImportModeVisibility();
       document.getElementById('importWorkoutTitleInput').value = '';
       document.getElementById('importWorkoutMusclesInput').value = '';
       document.getElementById('importRawTextArea').value = '';
@@ -2344,6 +2523,58 @@
       document.getElementById('importPhotoPreview').style.display = 'none';
       renderImportPreview();
       openModal('importWorkoutModal');
+    }
+
+    async function ensurePdfJsLoaded() {
+      if (window.pdfjsLib) return window.pdfjsLib;
+      await new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+      if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+      }
+      return window.pdfjsLib;
+    }
+
+    async function extractTextFromPdfFile(file) {
+      const pdfjsLib = await ensurePdfJsLoaded();
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const pagesText = [];
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const rowsMap = new Map();
+        for (const item of content.items || []) {
+          if (!item.str || !item.str.trim()) continue;
+          const y = Math.round((item.transform && item.transform[5]) || 0);
+          const x = (item.transform && item.transform[4]) || 0;
+          let matchedY = null;
+          for (const existingY of rowsMap.keys()) {
+            if (Math.abs(existingY - y) <= 4) {
+              matchedY = existingY;
+              break;
+            }
+          }
+          const keyY = matchedY !== null ? matchedY : y;
+          if (!rowsMap.has(keyY)) rowsMap.set(keyY, []);
+          rowsMap.get(keyY).push({ x, str: item.str.trim() });
+        }
+
+        const sortedYs = Array.from(rowsMap.keys()).sort((a, b) => b - a);
+        const pageLines = sortedYs.map((yKey) => {
+          const items = rowsMap.get(yKey).sort((a, b) => a.x - b.x);
+          return items.map((it) => it.str).join(' | ');
+        });
+        pagesText.push(pageLines.join('\n'));
+      }
+
+      return pagesText.join('\n').trim();
     }
 
     async function runOcrOnImageFile(file) {
@@ -2366,7 +2597,7 @@
             document.head.appendChild(s);
           });
         } catch (e) {
-          statusEl.textContent = 'Não foi possível carregar o leitor de foto offline/sem rede. Você pode digitar ou colar o texto abaixo.';
+          statusEl.textContent = 'Não foi possível carregar o leitor de foto. Você pode digitar ou colar o texto abaixo.';
           return;
         }
       }
@@ -2378,7 +2609,7 @@
         if (extracted) {
           const area = document.getElementById('importRawTextArea');
           area.value = area.value ? (area.value.trim() + '\n' + extracted) : extracted;
-          statusEl.textContent = 'Texto extraído da foto! Revise abaixo se precisar ajustar algo.';
+          statusEl.textContent = 'Texto extraído da foto! Revise ou edite abaixo antes de confirmar.';
           renderImportPreview();
         } else {
           statusEl.textContent = 'Foto carregada, mas pouco texto foi nítido. Digite ou cole os exercícios abaixo.';
@@ -2395,53 +2626,93 @@
 
       previewBox.style.display = 'block';
       imgEl.style.display = 'none';
-      statusEl.textContent = `Arquivo selecionado: ${file.name}`;
+      statusEl.textContent = `Lendo arquivo "${file.name}"...`;
 
       const lower = file.name.toLowerCase();
-      if (lower.endsWith('.pdf')) {
-        statusEl.textContent = `PDF (${file.name}) anexado. Se o texto não aparecer automaticamente, copie e cole o conteúdo do PDF na caixa de texto abaixo.`;
+      const area = document.getElementById('importRawTextArea');
+
+      if (lower.endsWith('.pdf') || file.type === 'application/pdf') {
+        try {
+          const extractedPdfText = await extractTextFromPdfFile(file);
+          if (extractedPdfText) {
+            area.value = extractedPdfText;
+            statusEl.textContent = `PDF "${file.name}" lido com sucesso! Confira e edite o texto abaixo antes de confirmar.`;
+            renderImportPreview();
+          } else {
+            statusEl.textContent = `PDF "${file.name}" aberto, mas não contém texto selecionável. Cole o texto abaixo.`;
+          }
+        } catch (err) {
+          statusEl.textContent = `Não foi possível ler o PDF automaticamente neste aparelho. Cole o texto do PDF abaixo.`;
+        }
         return;
       }
 
       const text = await file.text();
       if (text && text.trim()) {
-        const area = document.getElementById('importRawTextArea');
         area.value = area.value ? (area.value.trim() + '\n' + text.trim()) : text.trim();
-        statusEl.textContent = `Conteúdo de "${file.name}" carregado e estruturado!`;
+        statusEl.textContent = `Conteúdo de "${file.name}" carregado! Revise abaixo antes de confirmar.`;
         renderImportPreview();
       }
     }
 
     function applyImportedWorkout() {
       renderImportPreview();
-      if (!currentParsedImportExercises.length) {
-        showToast('Nenhum exercício encontrado para importar');
+      if (!currentParsedImportGroups.length) {
+        showToast('Nenhum exercício identificado para importar');
         return;
       }
 
       const targetVal = document.getElementById('importTargetWorkoutSelect').value;
+      const modeVal = document.getElementById('importExistingModeSelect').value;
       const customName = document.getElementById('importWorkoutTitleInput').value.trim();
       const customMuscles = document.getElementById('importWorkoutMusclesInput').value.trim();
 
       if (targetVal === '__NEW__') {
-        const newId = 'w-' + Date.now();
-        const workoutName = customName || ('Treino Importado ' + (state.workouts.length + 1));
-        state.workouts.push({
-          id: newId,
-          name: workoutName,
-          muscles: customMuscles || 'Importado via ficha/documento',
-          exercises: currentParsedImportExercises
+        let lastCreatedId = null;
+        currentParsedImportGroups.forEach((grp, idx) => {
+          const newId = 'w-' + Date.now() + '-' + idx;
+          const groupTitle = customName && currentParsedImportGroups.length === 1
+            ? customName
+            : (grp.name || ('Treino ' + (state.workouts.length + 1)));
+          const groupMuscles = customMuscles && currentParsedImportGroups.length === 1
+            ? customMuscles
+            : (grp.muscles || '');
+
+          state.workouts.push({
+            id: newId,
+            name: groupTitle,
+            muscles: groupMuscles,
+            exercises: grp.exercises
+          });
+          lastCreatedId = newId;
         });
-        editingWorkoutId = newId;
-        state.activeWorkoutId = newId;
+        if (lastCreatedId) {
+          editingWorkoutId = lastCreatedId;
+          state.activeWorkoutId = lastCreatedId;
+        }
       } else {
         const existing = state.workouts.find((w) => w.id === targetVal);
         if (existing) {
+          const combinedExercises = currentParsedImportGroups.flatMap((g) => g.exercises);
           if (customName) existing.name = customName;
           if (customMuscles) existing.muscles = customMuscles;
-          existing.exercises = existing.exercises.concat(currentParsedImportExercises);
+          if (modeVal === 'replace') {
+            existing.exercises = combinedExercises;
+          } else {
+            existing.exercises = existing.exercises.concat(combinedExercises);
+          }
           editingWorkoutId = existing.id;
           state.activeWorkoutId = existing.id;
+        }
+      }
+
+      const editedRulesVal = (document.getElementById('importRulesEditableArea')?.value || currentExtractedRulesText || '').trim();
+      if (editedRulesVal) {
+        const existingRules = (state.dailyRules || '').trim();
+        if (!existingRules) {
+          state.dailyRules = editedRulesVal;
+        } else if (!existingRules.includes(editedRulesVal.slice(0, 40))) {
+          state.dailyRules = existingRules + '\n\n--- Regras importadas da ficha ---\n' + editedRulesVal;
         }
       }
 
@@ -2449,10 +2720,10 @@
       closeModal('importWorkoutModal');
       renderEditModal();
       renderAll();
-      showToast(`${currentParsedImportExercises.length} exercício(s) importado(s)!`);
+      const totalEx = currentParsedImportGroups.reduce((acc, g) => acc + g.exercises.length, 0);
+      showToast(`${currentParsedImportGroups.length} treino(s) e ${totalEx} exercício(s) importado(s)!`);
     }
 
-    // Eventos de Academias e Importação
     document.getElementById('manageGymsBtn').addEventListener('click', openGymsModal);
     document.getElementById('modalAddGymBtn').addEventListener('click', () => {
       const inp = document.getElementById('newGymModalInput');
@@ -2462,7 +2733,22 @@
       }
     });
 
+    document.getElementById('openRulesBtn').addEventListener('click', openDailyRulesModal);
+    document.getElementById('saveDailyRulesBtn').addEventListener('click', () => {
+      state.dailyRules = document.getElementById('dailyRulesTextarea').value;
+      saveState();
+      closeModal('rulesModal');
+      showToast('Regras diárias salvas!');
+    });
+    document.getElementById('resetDefaultRulesBtn').addEventListener('click', () => {
+      document.getElementById('dailyRulesTextarea').value = DEFAULT_DAILY_RULES;
+      state.dailyRules = DEFAULT_DAILY_RULES;
+      saveState();
+      showToast('Regras padrão restauradas');
+    });
+
     document.getElementById('openImportWorkoutBtn').addEventListener('click', openImportWorkoutModal);
+    document.getElementById('importTargetWorkoutSelect').addEventListener('change', updateImportModeVisibility);
     document.getElementById('pickPhotoBtn').addEventListener('click', () => document.getElementById('importPhotoInput').click());
     document.getElementById('pickDocBtn').addEventListener('click', () => document.getElementById('importDocInput').click());
     document.getElementById('importPhotoInput').addEventListener('change', (e) => {
@@ -2477,7 +2763,6 @@
     document.getElementById('reparseImportBtn').addEventListener('click', renderImportPreview);
     document.getElementById('applyImportedWorkoutBtn').addEventListener('click', applyImportedWorkout);
 
-    // Inicialização
     checkVersionChangeOnBoot();
     registerServiceWorker();
     renderAll();

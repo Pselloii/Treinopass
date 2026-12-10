@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>TreinoPass</title>
   <style>
     :root {
@@ -144,6 +146,18 @@
       font-weight: 700;
     }
 
+    .status-pill.offline-pill {
+      display: none;
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #fde68a;
+      font-weight: 700;
+    }
+
+    .status-pill.offline-pill.show {
+      display: inline-flex;
+    }
+
     .dot {
       width: 7px;
       height: 7px;
@@ -153,6 +167,10 @@
 
     .status-pill.unsaved .dot {
       background: var(--danger);
+    }
+
+    .status-pill.offline-pill .dot {
+      background: var(--warn);
     }
 
     .ver-badge {
@@ -512,7 +530,6 @@
       pointer-events: none;
     }
 
-    /* Resumo total do treino abaixo dos exercícios */
     .workout-summary-card {
       background: var(--card);
       border: 1px solid var(--line);
@@ -851,6 +868,21 @@
       gap: 4px;
     }
 
+    .install-box {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+      display: none;
+      gap: 8px;
+    }
+
+    .install-box.show {
+      display: grid;
+    }
+
     .autobackup-item {
       display: flex;
       align-items: center;
@@ -922,6 +954,7 @@
       <div class="brand-row">
         <span class="brand">TreinoPass</span>
         <span id="saveStatusPill" class="status-pill"><span class="dot"></span><span id="saveStatusText">Salvo</span></span>
+        <span id="offlineStatusPill" class="status-pill offline-pill"><span class="dot"></span><span>Offline</span></span>
         <span id="versionLabel" class="ver-badge"></span>
       </div>
       <div class="top-actions">
@@ -957,7 +990,6 @@
 
     <div id="exercisesList"></div>
 
-    <!-- Resumo total do treino abaixo dos exercícios -->
     <section id="workoutSummaryCard" class="workout-summary-card"></section>
 
     <div class="finish-box">
@@ -1073,9 +1105,19 @@
       <div class="modal-head">
         <div>
           <h2 class="modal-title">App &amp; Backup</h2>
-          <div class="modal-sub">Exporte, importe ou restaure cópias de segurança do TreinoPass.</div>
+          <div class="modal-sub">Instale no celular, exporte, importe ou restaure cópias de segurança do TreinoPass.</div>
         </div>
         <button type="button" class="close-x" data-close="backupModal">✕</button>
+      </div>
+
+      <div id="installSection" class="install-box">
+        <div id="installIosHint" style="display:none;color:var(--ink);">
+          <strong>Instalar no iPhone / Safari:</strong> toque em <strong>Compartilhar → Adicionar à Tela de Início</strong>.
+        </div>
+        <div id="installAndroidRow" style="display:none;align-items:center;justify-content:space-between;gap:8px;">
+          <span><strong>Instalar no aparelho:</strong> adicione o TreinoPass à tela inicial para acesso rápido.</span>
+          <button type="button" class="btn btn-primary btn-sm" id="installAppBtn">Instalar app</button>
+        </div>
       </div>
 
       <div class="backup-meta-box">
@@ -1144,7 +1186,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.5.0';
+    const APP_VERSION = '2.6.0';
     const CURRENT_SCHEMA_VERSION = 2;
     const STORAGE_KEY = 'treinopass_state_v2';
     const AUTOBACKUPS_KEY = 'treinopass_autobackups';
@@ -1253,7 +1295,6 @@
       };
     }
 
-    // Tabela de migrações por versão
     const MIGRATIONS = {
       1: (st) => {
         st.schemaVersion = 1;
@@ -1320,7 +1361,6 @@
                 });
               }
 
-              // Limpa os campos preenchidos em state.logs
               if (Array.isArray(exLog.warmup)) {
                 exLog.warmup = exLog.warmup.map(() => ({ kg: '', reps: '' }));
               }
@@ -1329,7 +1369,6 @@
               }
             }
 
-            // Também limpa eventuais chaves órfãs fora de exDefs
             for (const extraKey of Object.keys(workoutLogs)) {
               if (!exKeys.includes(extraKey) && workoutLogs[extraKey] && typeof workoutLogs[extraKey] === 'object') {
                 if (Array.isArray(workoutLogs[extraKey].warmup)) {
@@ -1388,13 +1427,11 @@
       return copy;
     }
 
-    // Normalizador único preservando campos desconhecidos
     function normalizeState(raw) {
       const base = createDefaultState();
       const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
       const out = { ...base, ...src };
 
-      // gyms: strings não vazias, sem duplicados
       const rawGyms = Array.isArray(src.gyms) ? src.gyms : base.gyms;
       const seenGyms = new Set();
       const cleanGyms = [];
@@ -1409,11 +1446,9 @@
       }
       out.gyms = cleanGyms.length ? cleanGyms : [...base.gyms];
 
-      // activeGym existente
       const candGym = typeof src.activeGym === 'string' ? src.activeGym.trim() : '';
       out.activeGym = out.gyms.includes(candGym) ? candGym : out.gyms[0];
 
-      // workouts com exercises e números válidos
       const rawWorkouts = Array.isArray(src.workouts) && src.workouts.length ? src.workouts : cloneDefaultWorkouts();
       const seenWorkoutIds = new Set();
       const cleanWorkouts = [];
@@ -1452,27 +1487,23 @@
       });
       out.workouts = cleanWorkouts.length ? cleanWorkouts : cloneDefaultWorkouts();
 
-      // activeWorkoutId existente
       const validWorkoutIds = new Set(out.workouts.map((w) => w.id));
       out.activeWorkoutId = typeof src.activeWorkoutId === 'string' && validWorkoutIds.has(src.activeWorkoutId)
         ? src.activeWorkoutId
         : out.workouts[0].id;
 
-      // cycleNumber e completedInCycle
       const cyc = Number(src.cycleNumber);
       out.cycleNumber = Number.isFinite(cyc) && cyc >= 1 ? Math.floor(cyc) : 1;
       out.completedInCycle = Array.isArray(src.completedInCycle)
         ? Array.from(new Set(src.completedInCycle.filter((id) => typeof id === 'string' && validWorkoutIds.has(id))))
         : [];
 
-      // Objetos estruturados
       out.logs = src.logs && typeof src.logs === 'object' && !Array.isArray(src.logs) ? src.logs : {};
       out.notesByExercise = src.notesByExercise && typeof src.notesByExercise === 'object' && !Array.isArray(src.notesByExercise) ? src.notesByExercise : {};
       out.historyDates = src.historyDates && typeof src.historyDates === 'object' && !Array.isArray(src.historyDates) ? src.historyDates : {};
       out.dailyRules = typeof src.dailyRules === 'string' ? src.dailyRules : DEFAULT_DAILY_RULES;
       out.lastBackupAt = typeof src.lastBackupAt === 'string' && src.lastBackupAt ? src.lastBackupAt : null;
 
-      // sessions sempre array normalizado
       const rawSessions = Array.isArray(src.sessions) ? src.sessions : [];
       out.sessions = rawSessions
         .filter((s) => s && typeof s === 'object')
@@ -1518,7 +1549,6 @@
           };
         });
 
-      // timer completo
       const rawTimer = src.timer && typeof src.timer === 'object' && !Array.isArray(src.timer) ? src.timer : {};
       const dur = Number(rawTimer.durationSec);
       const rem = Number(rawTimer.remainingSec);
@@ -1536,7 +1566,6 @@
       return out;
     }
 
-    // Backups automáticos (máximo 3 no localStorage)
     function getAutoBackups() {
       try {
         const raw = localStorage.getItem(AUTOBACKUPS_KEY);
@@ -1544,6 +1573,7 @@
         const parsed = JSON.parse(raw);
         return Array.isArray(parsed) ? parsed : [];
       } catch (e) {
+        console.warn('Erro ao ler backups automáticos:', e);
         return [];
       }
     }
@@ -1568,7 +1598,6 @@
       }
     }
 
-    // Validação de backup TreinoPass
     function validateTreinoPassBackup(parsed) {
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
         return { valid: false, error: 'O conteúdo não é um objeto JSON válido.' };
@@ -1615,7 +1644,6 @@
       return `${parts[2]}/${parts[1]}`;
     }
 
-    // Selo de salvamento real
     let storageHealthy = true;
 
     function updateSaveStatusUI(isOk) {
@@ -1635,6 +1663,13 @@
       }
     }
 
+    function updateOnlineStatusUI() {
+      const pill = document.getElementById('offlineStatusPill');
+      if (!pill) return;
+      const isOffline = navigator.onLine === false;
+      pill.classList.toggle('show', isOffline);
+    }
+
     let state = loadState();
     let editingWorkoutId = state.activeWorkoutId;
     let confirmCallback = null;
@@ -1643,6 +1678,8 @@
     let storagePersistedStatus = 'verificando...';
     let isFinishingWorkout = false;
     let lastUndoSnapshot = null;
+    let deferredInstallPrompt = null;
+    let swRegistration = null;
 
     function loadState() {
       try {
@@ -1657,10 +1694,13 @@
         if (parsed && typeof parsed === 'object' && parsed.schemaVersion !== CURRENT_SCHEMA_VERSION) {
           try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
-          } catch (e) {}
+          } catch (e) {
+            console.warn('Falha ao persistir estado migrado:', e);
+          }
         }
         return normalized;
       } catch (e) {
+        console.error('Erro ao carregar estado:', e);
         updateSaveStatusUI(false);
         return normalizeState(createDefaultState());
       }
@@ -1683,7 +1723,6 @@
       }
     }
 
-    // Armazenamento protegido
     async function initPersistentStorage() {
       if (!navigator.storage || typeof navigator.storage.persist !== 'function') {
         storagePersistedStatus = 'indisponível neste navegador';
@@ -1700,12 +1739,12 @@
         }
         storagePersistedStatus = persisted ? 'sim' : 'não';
       } catch (e) {
+        console.warn('Falha ao verificar armazenamento persistente:', e);
         storagePersistedStatus = 'indisponível';
       }
       updateBackupMetaUI();
     }
 
-    // Lembrete de backup
     function getDaysSinceLastBackup() {
       if (!state.lastBackupAt) return null;
       const last = new Date(state.lastBackupAt);
@@ -1742,6 +1781,55 @@
 
       if (persistLabel) {
         persistLabel.textContent = `Armazenamento protegido: ${storagePersistedStatus}`;
+      }
+    }
+
+    function isAppInstalled() {
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+      if (window.navigator && window.navigator.standalone === true) return true;
+      return false;
+    }
+
+    function isIosSafari() {
+      const ua = window.navigator.userAgent || '';
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isWebkit = /WebKit/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+      return isIOS && isWebkit;
+    }
+
+    function updateInstallUI() {
+      const box = document.getElementById('installSection');
+      const iosHint = document.getElementById('installIosHint');
+      const androidRow = document.getElementById('installAndroidRow');
+      if (!box || !iosHint || !androidRow) return;
+
+      if (isAppInstalled()) {
+        box.classList.remove('show');
+        iosHint.style.display = 'none';
+        androidRow.style.display = 'none';
+        return;
+      }
+
+      const showPromptBtn = Boolean(deferredInstallPrompt);
+      const showIos = isIosSafari();
+
+      iosHint.style.display = showIos ? 'block' : 'none';
+      androidRow.style.display = showPromptBtn ? 'flex' : 'none';
+      box.classList.toggle('show', showPromptBtn || showIos);
+    }
+
+    async function triggerInstallApp() {
+      if (!deferredInstallPrompt) return;
+      try {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        updateInstallUI();
+        if (choice && choice.outcome === 'accepted') {
+          showToast('TreinoPass instalado!');
+        }
+      } catch (err) {
+        console.error('Erro ao acionar instalação do app:', err);
       }
     }
 
@@ -1810,36 +1898,25 @@
       showToast._t = setTimeout(() => el.classList.remove('show'), duration);
     }
 
+    function showUpdateBannerIfWaiting(reg) {
+      if (reg && reg.waiting && navigator.serviceWorker.controller) {
+        document.getElementById('updateBanner').classList.add('show');
+      }
+    }
+
     async function registerServiceWorker() {
-      if (!('serviceWorker' in navigator)) return;
-      const swCode = `
-        const CACHE_NAME = 'treinopass-cache-' + '${APP_VERSION}';
-        self.addEventListener('install', (event) => { self.skipWaiting(); });
-        self.addEventListener('activate', (event) => {
-          event.waitUntil(
-            caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-              .then(() => self.clients.claim())
-          );
-        });
-        self.addEventListener('fetch', (event) => {
-          if (event.request.method !== 'GET') return;
-          const url = new URL(event.request.url);
-          if (url.origin !== location.origin) return;
-          event.respondWith(
-            fetch(event.request).then((networkResponse) => {
-              if (networkResponse && networkResponse.status === 200) {
-                const copy = networkResponse.clone();
-                caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-              }
-              return networkResponse;
-            }).catch(() => caches.match(event.request))
-          );
-        });
-      `;
+      if (!('serviceWorker' in navigator)) {
+        console.warn('Service Worker não suportado neste navegador.');
+        return;
+      }
       try {
-        const blob = new Blob([swCode], { type: 'application/javascript' });
-        const swUrl = URL.createObjectURL(blob);
-        const reg = await navigator.serviceWorker.register(swUrl, { scope: './' });
+        const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+        swRegistration = reg;
+
+        if (reg.waiting) {
+          showUpdateBannerIfWaiting(reg);
+        }
+
         reg.addEventListener('updatefound', () => {
           const newWorker = reg.installing;
           if (!newWorker) return;
@@ -1849,34 +1926,59 @@
             }
           });
         });
-      } catch (e) {}
+
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
+      } catch (err) {
+        console.error('Falha ao registrar ./sw.js:', err);
+      }
     }
 
     async function forceAppUpdate() {
-      showToast('Verificando nova versão...');
+      showToast('Atualizando aplicativo...');
       try {
         if ('caches' in window) {
           const keys = await caches.keys();
           await Promise.all(keys.map((k) => caches.delete(k)));
         }
+      } catch (err) {
+        console.error('Erro ao limpar caches:', err);
+      }
+
+      try {
         if ('serviceWorker' in navigator) {
           const regs = await navigator.serviceWorker.getRegistrations();
           await Promise.all(regs.map((r) => r.unregister()));
         }
-      } catch (e) {}
-      try { localStorage.setItem(VERSION_KEY, APP_VERSION); } catch (e) {}
-      const cleanUrl = window.location.href.split('?')[0];
-      window.location.replace(cleanUrl + '?v=' + APP_VERSION + '&t=' + Date.now());
+      } catch (err) {
+        console.error('Erro ao desregistrar Service Worker:', err);
+      }
+
+      try {
+        localStorage.setItem(VERSION_KEY, APP_VERSION);
+      } catch (err) {
+        console.warn('Erro ao salvar versão após atualização:', err);
+      }
+
+      window.location.reload();
     }
 
     function checkVersionChangeOnBoot() {
       document.getElementById('versionLabel').textContent = 'v' + APP_VERSION;
       let prevVersion = null;
-      try { prevVersion = localStorage.getItem(VERSION_KEY); } catch (e) {}
+      try { prevVersion = localStorage.getItem(VERSION_KEY); } catch (e) {
+        console.warn('Erro ao ler versão anterior:', e);
+      }
       if (prevVersion && prevVersion !== APP_VERSION) {
         try { localStorage.setItem(VERSION_KEY, APP_VERSION); } catch (e) {}
         if ('caches' in window) {
-          caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))));
+          caches.keys()
+            .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+            .catch((err) => console.error('Erro ao limpar caches na troca de versão:', err));
         }
         showToast('Atualizado para v' + APP_VERSION);
       } else if (!prevVersion) {
@@ -2041,7 +2143,6 @@
       saveState();
     }
 
-    // 3. Busca sessão mais recente nesta academia contendo o exercício
     function getLastSessionExerciseHere(currentGym, exerciseKey) {
       const sessions = Array.isArray(state.sessions) ? state.sessions : [];
       for (let i = sessions.length - 1; i >= 0; i--) {
@@ -2059,12 +2160,10 @@
       return null;
     }
 
-    // 4. "Maior em outra academia": state.sessions das outras academias + valores atuais, por exerciseKey, só academias existentes na lista
     function getBestLoadInOtherGyms(currentGym, exerciseKey) {
       let best = null;
       const validGyms = new Set(Array.isArray(state.gyms) ? state.gyms : []);
 
-      // 4a. Histórico em state.sessions das outras academias existentes
       const sessions = Array.isArray(state.sessions) ? state.sessions : [];
       for (const sess of sessions) {
         if (!sess || !sess.gym || sess.gym === currentGym || !validGyms.has(sess.gym)) continue;
@@ -2081,7 +2180,6 @@
         }
       }
 
-      // 4b. Valores atuais em state.logs das outras academias existentes
       for (const gymName of Object.keys(state.logs || {})) {
         if (gymName === currentGym || !validGyms.has(gymName)) continue;
         const gymWorkouts = state.logs[gymName] || {};
@@ -2132,6 +2230,8 @@
       renderWorkout();
       syncTimerUI();
       updateBackupMetaUI();
+      updateOnlineStatusUI();
+      updateInstallUI();
     }
 
     function renderGyms() {
@@ -2203,7 +2303,6 @@
         const warmupCount = Math.max(0, Number(ex.warmup || 0));
         const workingCount = Math.max(0, Number(ex.working || 0));
 
-        // Linha discreta "Última vez aqui"
         let lastHereHtml = '';
         if (lastHere && Array.isArray(lastHere.working) && lastHere.working.length > 0) {
           const dateBadge = lastHere.date ? ` (${formatShortDayMonth(lastHere.date)})` : '';
@@ -2351,7 +2450,6 @@
       renderWorkout();
     }
 
-    // Coleta as séries visíveis preenchidas do treino atual na academia atual
     function collectFilledWorkoutData(gym, workout) {
       const exercisesPayload = [];
       let setsWithLoadCount = 0;
@@ -2392,7 +2490,6 @@
       return { exercisesPayload, setsWithLoadCount, anyFilledSetsCount };
     }
 
-    // 1 & 2. Concluir treino seguro com confirmação, proteção contra toque duplo, limpeza e Desfazer por 8s
     function requestFinishCurrentWorkout() {
       if (isFinishingWorkout) return;
       const workout = getActiveWorkout();
@@ -2425,7 +2522,6 @@
         const workout = state.workouts.find((w) => w.id === workoutId);
         if (!workout) return;
 
-        // Snapshot completo antes da conclusão para o botão Desfazer (8s)
         const snapshotBeforeFinish = {
           logsForWorkout: JSON.parse(JSON.stringify(state.logs?.[gym]?.[workout.id] || {})),
           cycleNumber: state.cycleNumber,
@@ -2453,7 +2549,6 @@
         if (!Array.isArray(state.sessions)) state.sessions = [];
         state.sessions.push(newSession);
 
-        // Grava também em state.historyDates com a data local para o calendário
         if (!state.historyDates[localDate]) state.historyDates[localDate] = [];
         const calEntry = {
           sessionId: sessionId,
@@ -2463,14 +2558,12 @@
         };
         state.historyDates[localDate].push(calEntry);
 
-        // Limpa os campos kg/reps desse treino NESTA academia (observação/variação permanece)
         for (const ex of workout.exercises || []) {
           const log = ensureExerciseLog(gym, workout.id, ex.id, ex);
           log.warmup = log.warmup.map(() => ({ kg: '', reps: '' }));
           log.working = log.working.map(() => ({ kg: '', reps: '' }));
         }
 
-        // Avança ciclo e treino ativo
         if (!state.completedInCycle.includes(workout.id)) state.completedInCycle.push(workout.id);
         const currentIdx = state.workouts.findIndex((w) => w.id === workout.id);
         const allDone = state.workouts.every((w) => state.completedInCycle.includes(w.id));
@@ -2517,12 +2610,10 @@
       const snap = lastUndoSnapshot;
       lastUndoSnapshot = null;
 
-      // Remove a sessão do histórico
       if (Array.isArray(state.sessions)) {
         state.sessions = state.sessions.filter((s) => s && s.id !== snap.sessionId);
       }
 
-      // Remove a entrada correspondente do calendário
       if (state.historyDates && Array.isArray(state.historyDates[snap.localDate])) {
         const idx = state.historyDates[snap.localDate].findIndex((it) => it && it.sessionId === snap.sessionId);
         if (idx !== -1) {
@@ -2535,7 +2626,6 @@
         }
       }
 
-      // Restaura os campos kg/reps e estado do ciclo
       if (!state.logs[snap.gym]) state.logs[snap.gym] = {};
       state.logs[snap.gym][snap.workoutId] = snap.snapshotBeforeFinish.logsForWorkout;
       state.cycleNumber = snap.snapshotBeforeFinish.cycleNumber;
@@ -2656,7 +2746,6 @@
       });
     }
 
-    // 5. Sessões imported não aparecem no calendário (apenas registros reais concluídos)
     function openCalendarModal() {
       const now = new Date();
       const year = now.getFullYear();
@@ -2704,11 +2793,11 @@
     function openBackupModal() {
       document.getElementById('backupJsonArea').value = JSON.stringify(state, null, 2);
       updateBackupMetaUI();
+      updateInstallUI();
       renderAutoBackupsList();
       openModal('backupModal');
     }
 
-    // Exportar com compartilhamento nativo (navigator.share) ou download fallback
     async function exportBackupWithShare() {
       const nowIso = new Date().toISOString();
       state.lastBackupAt = nowIso;
@@ -2737,6 +2826,7 @@
         if (err && err.name === 'AbortError') {
           return;
         }
+        console.warn('Compartilhamento nativo indisponível ou cancelado:', err);
       }
 
       const blob = new Blob([jsonText], { type: 'application/json' });
@@ -2749,7 +2839,6 @@
       showToast('Backup baixado!');
     }
 
-    // Fluxo unificado de validação + confirmação + autobackup antes de importar/aplicar JSON
     function handleIncomingJsonText(rawText, sourceLabel) {
       let parsed;
       try {
@@ -2852,6 +2941,7 @@
     document.getElementById('backupBtn').addEventListener('click', openBackupModal);
     document.getElementById('bannerBackupNowBtn').addEventListener('click', exportBackupWithShare);
     document.getElementById('exportJsonBtn').addEventListener('click', exportBackupWithShare);
+    document.getElementById('installAppBtn').addEventListener('click', triggerInstallApp);
 
     document.getElementById('importJsonBtn').addEventListener('click', () => {
       const inp = document.getElementById('importFileInput');
@@ -2880,10 +2970,48 @@
     document.getElementById('minus15Btn').addEventListener('click', () => adjustTimer(-15));
     document.getElementById('plus15Btn').addEventListener('click', () => adjustTimer(15));
     document.getElementById('manualUpdateBtn').addEventListener('click', forceAppUpdate);
-    document.getElementById('bannerUpdateBtn').addEventListener('click', forceAppUpdate);
+    document.getElementById('bannerUpdateBtn').addEventListener('click', () => {
+      if (swRegistration && swRegistration.waiting) {
+        swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+        return;
+      }
+      forceAppUpdate();
+    });
 
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncTimerUI(); });
-    window.addEventListener('focus', syncTimerUI);
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallUI();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      updateInstallUI();
+      showToast('App instalado na tela inicial!');
+    });
+
+    window.addEventListener('online', () => {
+      updateOnlineStatusUI();
+      showToast('Conexão restabelecida');
+    });
+
+    window.addEventListener('offline', () => {
+      updateOnlineStatusUI();
+      showToast('Modo offline ativo');
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        syncTimerUI();
+        updateOnlineStatusUI();
+        updateInstallUI();
+      }
+    });
+    window.addEventListener('focus', () => {
+      syncTimerUI();
+      updateOnlineStatusUI();
+      updateInstallUI();
+    });
 
     function addGym(rawName) {
       const clean = String(rawName || '').trim();

@@ -399,6 +399,12 @@
       margin-bottom: 8px;
     }
 
+    .last-here-line {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
     .best-badge {
       display: inline-flex;
       align-items: center;
@@ -494,7 +500,7 @@
     }
 
     .num-input::placeholder {
-      color: #cbd5e1;
+      color: #94a3b8;
       font-weight: 500;
     }
 
@@ -586,6 +592,11 @@
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .finish-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .finish-hint {
@@ -868,11 +879,28 @@
       pointer-events: none;
       transition: all 0.22s ease;
       z-index: 120;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      max-width: calc(100vw - 24px);
     }
 
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .toast-undo-btn {
+      background: #ffffff;
+      color: var(--ink);
+      border: 0;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
     }
   </style>
 </head>
@@ -1116,8 +1144,8 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.4.0';
-    const CURRENT_SCHEMA_VERSION = 1;
+    const APP_VERSION = '2.5.0';
+    const CURRENT_SCHEMA_VERSION = 2;
     const STORAGE_KEY = 'treinopass_state_v2';
     const AUTOBACKUPS_KEY = 'treinopass_autobackups';
     const VERSION_KEY = 'treinopass_last_version';
@@ -1188,6 +1216,19 @@
       return JSON.parse(JSON.stringify(DEFAULT_WORKOUTS));
     }
 
+    function getLocalDateISO(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getLocalTimeHM(d = new Date()) {
+      const h = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      return `${h}:${min}`;
+    }
+
     function createDefaultState() {
       return {
         schemaVersion: CURRENT_SCHEMA_VERSION,
@@ -1198,6 +1239,7 @@
         cycleNumber: 1,
         completedInCycle: [],
         logs: {},
+        sessions: [],
         notesByExercise: {},
         historyDates: {},
         dailyRules: DEFAULT_DAILY_RULES,
@@ -1211,10 +1253,122 @@
       };
     }
 
-    // 1. Migrações de esquema por versão
+    // Tabela de migrações por versão
     const MIGRATIONS = {
       1: (st) => {
         st.schemaVersion = 1;
+        return st;
+      },
+      2: (st) => {
+        if (!Array.isArray(st.sessions)) st.sessions = [];
+        const logs = st.logs && typeof st.logs === 'object' && !Array.isArray(st.logs) ? st.logs : {};
+        const workouts = Array.isArray(st.workouts) ? st.workouts : [];
+        const historyDates = st.historyDates && typeof st.historyDates === 'object' && !Array.isArray(st.historyDates) ? st.historyDates : {};
+        const notesByExercise = st.notesByExercise && typeof st.notesByExercise === 'object' && !Array.isArray(st.notesByExercise) ? st.notesByExercise : {};
+
+        const sortedDateKeys = Object.keys(historyDates).sort().reverse();
+
+        for (const gymName of Object.keys(logs)) {
+          const gymWorkouts = logs[gymName];
+          if (!gymWorkouts || typeof gymWorkouts !== 'object') continue;
+
+          for (const workoutId of Object.keys(gymWorkouts)) {
+            const workoutLogs = gymWorkouts[workoutId];
+            if (!workoutLogs || typeof workoutLogs !== 'object') continue;
+
+            const wDef = workouts.find((w) => w && w.id === workoutId);
+            const workoutName = wDef && typeof wDef.name === 'string' ? wDef.name : workoutId;
+            const exDefs = wDef && Array.isArray(wDef.exercises) ? wDef.exercises : [];
+
+            const exKeys = exDefs.length
+              ? exDefs.map((e) => e.id).filter(Boolean)
+              : Object.keys(workoutLogs);
+
+            const sessionExercises = [];
+            let hasAnyFilledSet = false;
+
+            for (const exKey of exKeys) {
+              const exLog = workoutLogs[exKey];
+              if (!exLog || typeof exLog !== 'object') continue;
+
+              const exDef = exDefs.find((e) => e.id === exKey);
+              const warmLimit = exDef ? Math.max(0, Math.floor(Number(exDef.warmup || 0))) : (Array.isArray(exLog.warmup) ? exLog.warmup.length : 0);
+              const workLimit = exDef ? Math.max(1, Math.floor(Number(exDef.working || 3))) : (Array.isArray(exLog.working) ? exLog.working.length : 0);
+
+              const rawWarm = Array.isArray(exLog.warmup) ? exLog.warmup.slice(0, warmLimit) : [];
+              const rawWork = Array.isArray(exLog.working) ? exLog.working.slice(0, workLimit) : [];
+
+              const filledWarm = rawWarm
+                .filter((s) => s && (String(s.kg || '').trim() !== '' || String(s.reps || '').trim() !== ''))
+                .map((s) => ({ kg: String(s.kg || '').trim(), reps: String(s.reps || '').trim() }));
+
+              const filledWork = rawWork
+                .filter((s) => s && (String(s.kg || '').trim() !== '' || String(s.reps || '').trim() !== ''))
+                .map((s) => ({ kg: String(s.kg || '').trim(), reps: String(s.reps || '').trim() }));
+
+              if (filledWarm.length > 0 || filledWork.length > 0) {
+                hasAnyFilledSet = true;
+                const noteVal = (notesByExercise[gymName] && typeof notesByExercise[gymName][exKey] === 'string')
+                  ? notesByExercise[gymName][exKey]
+                  : '';
+                sessionExercises.push({
+                  exerciseKey: exKey,
+                  name: exDef && exDef.name ? exDef.name : exKey,
+                  note: noteVal,
+                  warmup: filledWarm,
+                  working: filledWork
+                });
+              }
+
+              // Limpa os campos preenchidos em state.logs
+              if (Array.isArray(exLog.warmup)) {
+                exLog.warmup = exLog.warmup.map(() => ({ kg: '', reps: '' }));
+              }
+              if (Array.isArray(exLog.working)) {
+                exLog.working = exLog.working.map(() => ({ kg: '', reps: '' }));
+              }
+            }
+
+            // Também limpa eventuais chaves órfãs fora de exDefs
+            for (const extraKey of Object.keys(workoutLogs)) {
+              if (!exKeys.includes(extraKey) && workoutLogs[extraKey] && typeof workoutLogs[extraKey] === 'object') {
+                if (Array.isArray(workoutLogs[extraKey].warmup)) {
+                  workoutLogs[extraKey].warmup = workoutLogs[extraKey].warmup.map(() => ({ kg: '', reps: '' }));
+                }
+                if (Array.isArray(workoutLogs[extraKey].working)) {
+                  workoutLogs[extraKey].working = workoutLogs[extraKey].working.map(() => ({ kg: '', reps: '' }));
+                }
+              }
+            }
+
+            if (hasAnyFilledSet) {
+              let foundDate = null;
+              let foundTime = null;
+              for (const dKey of sortedDateKeys) {
+                const entries = Array.isArray(historyDates[dKey]) ? historyDates[dKey] : [];
+                const match = entries.find((it) => it && it.gym === gymName && it.workoutName === workoutName);
+                if (match) {
+                  foundDate = dKey;
+                  foundTime = typeof match.time === 'string' ? match.time : null;
+                  break;
+                }
+              }
+
+              st.sessions.push({
+                id: 'sess-mig-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+                date: foundDate,
+                time: foundTime,
+                gym: gymName,
+                workoutId: workoutId,
+                workoutName: workoutName,
+                imported: true,
+                exercises: sessionExercises
+              });
+            }
+          }
+        }
+
+        st.schemaVersion = 2;
         return st;
       }
     };
@@ -1234,7 +1388,7 @@
       return copy;
     }
 
-    // 2. Normalizador único preservando campos desconhecidos
+    // Normalizador único preservando campos desconhecidos
     function normalizeState(raw) {
       const base = createDefaultState();
       const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
@@ -1318,6 +1472,52 @@
       out.dailyRules = typeof src.dailyRules === 'string' ? src.dailyRules : DEFAULT_DAILY_RULES;
       out.lastBackupAt = typeof src.lastBackupAt === 'string' && src.lastBackupAt ? src.lastBackupAt : null;
 
+      // sessions sempre array normalizado
+      const rawSessions = Array.isArray(src.sessions) ? src.sessions : [];
+      out.sessions = rawSessions
+        .filter((s) => s && typeof s === 'object')
+        .map((s, idx) => {
+          const cleanExercises = Array.isArray(s.exercises)
+            ? s.exercises
+                .filter((ex) => ex && typeof ex === 'object')
+                .map((ex) => ({
+                  ...ex,
+                  exerciseKey: typeof ex.exerciseKey === 'string' && ex.exerciseKey.trim()
+                    ? ex.exerciseKey.trim()
+                    : (typeof ex.id === 'string' ? ex.id.trim() : ''),
+                  name: typeof ex.name === 'string' ? ex.name : '',
+                  note: typeof ex.note === 'string' ? ex.note : '',
+                  warmup: Array.isArray(ex.warmup)
+                    ? ex.warmup
+                        .filter((setItem) => setItem && typeof setItem === 'object')
+                        .map((setItem) => ({
+                          kg: String(setItem.kg ?? '').trim(),
+                          reps: String(setItem.reps ?? '').trim()
+                        }))
+                    : [],
+                  working: Array.isArray(ex.working)
+                    ? ex.working
+                        .filter((setItem) => setItem && typeof setItem === 'object')
+                        .map((setItem) => ({
+                          kg: String(setItem.kg ?? '').trim(),
+                          reps: String(setItem.reps ?? '').trim()
+                        }))
+                    : []
+                }))
+            : [];
+
+          return {
+            ...s,
+            id: typeof s.id === 'string' && s.id.trim() ? s.id.trim() : 'sess-' + (idx + 1),
+            date: typeof s.date === 'string' && s.date.trim() ? s.date.trim() : null,
+            time: typeof s.time === 'string' && s.time.trim() ? s.time.trim() : null,
+            gym: typeof s.gym === 'string' ? s.gym : '',
+            workoutId: typeof s.workoutId === 'string' ? s.workoutId : '',
+            workoutName: typeof s.workoutName === 'string' ? s.workoutName : '',
+            exercises: cleanExercises
+          };
+        });
+
       // timer completo
       const rawTimer = src.timer && typeof src.timer === 'object' && !Array.isArray(src.timer) ? src.timer : {};
       const dur = Number(rawTimer.durationSec);
@@ -1336,7 +1536,7 @@
       return out;
     }
 
-    // 3. Backups automáticos (máximo 3 no localStorage)
+    // Backups automáticos (máximo 3 no localStorage)
     function getAutoBackups() {
       try {
         const raw = localStorage.getItem(AUTOBACKUPS_KEY);
@@ -1368,7 +1568,7 @@
       }
     }
 
-    // 4. Validação de backup TreinoPass
+    // Validação de backup TreinoPass
     function validateTreinoPassBackup(parsed) {
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
         return { valid: false, error: 'O conteúdo não é um objeto JSON válido.' };
@@ -1387,13 +1587,14 @@
 
       const gymsCount = hasGyms ? new Set(parsed.gyms.map((g) => g.trim()).filter(Boolean)).size : 0;
       const workoutsCount = parsed.workouts.length;
+      const sessionsCount = Array.isArray(parsed.sessions) ? parsed.sessions.length : 0;
       const backupDateStr = parsed.lastBackupAt
         ? formatDateTimeBR(parsed.lastBackupAt)
         : 'não informada no arquivo';
 
       return {
         valid: true,
-        summary: `• Academias: ${gymsCount}\n• Treinos: ${workoutsCount}\n• Data do backup: ${backupDateStr}`
+        summary: `• Academias: ${gymsCount}\n• Treinos: ${workoutsCount}\n• Sessões no histórico: ${sessionsCount}\n• Data do backup: ${backupDateStr}`
       };
     }
 
@@ -1407,7 +1608,14 @@
       }
     }
 
-    // 5. Selo de salvamento real
+    function formatShortDayMonth(dateStr) {
+      if (!dateStr || typeof dateStr !== 'string') return '';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return '';
+      return `${parts[2]}/${parts[1]}`;
+    }
+
+    // Selo de salvamento real
     let storageHealthy = true;
 
     function updateSaveStatusUI(isOk) {
@@ -1433,6 +1641,8 @@
     let timerInterval = null;
     let alarmPlayedForCurrentRun = false;
     let storagePersistedStatus = 'verificando...';
+    let isFinishingWorkout = false;
+    let lastUndoSnapshot = null;
 
     function loadState() {
       try {
@@ -1443,7 +1653,13 @@
           createAutoBackup(`Antes da migração (v${parsed.schemaVersion || 0} → v${CURRENT_SCHEMA_VERSION})`, parsed);
         }
         const migrated = migrateState(parsed);
-        return normalizeState(migrated);
+        const normalized = normalizeState(migrated);
+        if (parsed && typeof parsed === 'object' && parsed.schemaVersion !== CURRENT_SCHEMA_VERSION) {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+          } catch (e) {}
+        }
+        return normalized;
       } catch (e) {
         updateSaveStatusUI(false);
         return normalizeState(createDefaultState());
@@ -1467,7 +1683,7 @@
       }
     }
 
-    // 6. Armazenamento protegido
+    // Armazenamento protegido
     async function initPersistentStorage() {
       if (!navigator.storage || typeof navigator.storage.persist !== 'function') {
         storagePersistedStatus = 'indisponível neste navegador';
@@ -1489,7 +1705,7 @@
       updateBackupMetaUI();
     }
 
-    // 7. Lembrete de backup
+    // Lembrete de backup
     function getDaysSinceLastBackup() {
       if (!state.lastBackupAt) return null;
       const last = new Date(state.lastBackupAt);
@@ -1567,12 +1783,31 @@
       });
     }
 
-    function showToast(msg) {
+    function showToast(msg, options = {}) {
       const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+      el.innerHTML = '';
+
+      const span = document.createElement('span');
+      span.textContent = msg;
+      el.appendChild(span);
+
+      if (options.undoText && typeof options.onUndo === 'function') {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'toast-undo-btn';
+        btn.textContent = options.undoText;
+        btn.addEventListener('click', () => {
+          clearTimeout(showToast._t);
+          el.classList.remove('show');
+          options.onUndo();
+        });
+        el.appendChild(btn);
+      }
+
+      el.classList.add('show');
+      const duration = Number(options.duration || 2600);
+      showToast._t = setTimeout(() => el.classList.remove('show'), duration);
     }
 
     async function registerServiceWorker() {
@@ -1806,23 +2041,63 @@
       saveState();
     }
 
-    function getBestLoadInOtherGyms(currentGym, exerciseId) {
+    // 3. Busca sessão mais recente nesta academia contendo o exercício
+    function getLastSessionExerciseHere(currentGym, exerciseKey) {
+      const sessions = Array.isArray(state.sessions) ? state.sessions : [];
+      for (let i = sessions.length - 1; i >= 0; i--) {
+        const sess = sessions[i];
+        if (!sess || sess.gym !== currentGym || !Array.isArray(sess.exercises)) continue;
+        const foundEx = sess.exercises.find((e) => e && e.exerciseKey === exerciseKey);
+        if (foundEx && ((Array.isArray(foundEx.working) && foundEx.working.length > 0) || (Array.isArray(foundEx.warmup) && foundEx.warmup.length > 0))) {
+          return {
+            date: sess.date || null,
+            warmup: Array.isArray(foundEx.warmup) ? foundEx.warmup : [],
+            working: Array.isArray(foundEx.working) ? foundEx.working : []
+          };
+        }
+      }
+      return null;
+    }
+
+    // 4. "Maior em outra academia": state.sessions das outras academias + valores atuais, por exerciseKey, só academias existentes na lista
+    function getBestLoadInOtherGyms(currentGym, exerciseKey) {
       let best = null;
+      const validGyms = new Set(Array.isArray(state.gyms) ? state.gyms : []);
+
+      // 4a. Histórico em state.sessions das outras academias existentes
+      const sessions = Array.isArray(state.sessions) ? state.sessions : [];
+      for (const sess of sessions) {
+        if (!sess || !sess.gym || sess.gym === currentGym || !validGyms.has(sess.gym)) continue;
+        if (!Array.isArray(sess.exercises)) continue;
+        for (const ex of sess.exercises) {
+          if (!ex || ex.exerciseKey !== exerciseKey) continue;
+          const allSets = [...(Array.isArray(ex.warmup) ? ex.warmup : []), ...(Array.isArray(ex.working) ? ex.working : [])];
+          for (const s of allSets) {
+            const val = parseFloat(String(s?.kg || '').replace(',', '.'));
+            if (!isNaN(val) && (best === null || val > best.kg)) {
+              best = { gym: sess.gym, kg: val };
+            }
+          }
+        }
+      }
+
+      // 4b. Valores atuais em state.logs das outras academias existentes
       for (const gymName of Object.keys(state.logs || {})) {
-        if (gymName === currentGym) continue;
+        if (gymName === currentGym || !validGyms.has(gymName)) continue;
         const gymWorkouts = state.logs[gymName] || {};
         for (const wId of Object.keys(gymWorkouts)) {
-          const exLog = gymWorkouts[wId]?.[exerciseId];
+          const exLog = gymWorkouts[wId]?.[exerciseKey];
           if (!exLog) continue;
           const allSets = [...(exLog.warmup || []), ...(exLog.working || [])];
           for (const s of allSets) {
-            const val = parseFloat(String(s.kg || '').replace(',', '.'));
+            const val = parseFloat(String(s?.kg || '').replace(',', '.'));
             if (!isNaN(val) && (best === null || val > best.kg)) {
               best = { gym: gymName, kg: val };
             }
           }
         }
       }
+
       return best;
     }
 
@@ -1917,6 +2192,7 @@
         const log = ensureExerciseLog(state.activeGym, workout.id, ex.id, ex);
         const noteVal = getPersistentNote(state.activeGym, ex.id);
         const bestOther = getBestLoadInOtherGyms(state.activeGym, ex.id);
+        const lastHere = getLastSessionExerciseHere(state.activeGym, ex.id);
 
         const card = document.createElement('div');
         card.className = 'exercise-card';
@@ -1927,17 +2203,34 @@
         const warmupCount = Math.max(0, Number(ex.warmup || 0));
         const workingCount = Math.max(0, Number(ex.working || 0));
 
+        // Linha discreta "Última vez aqui"
+        let lastHereHtml = '';
+        if (lastHere && Array.isArray(lastHere.working) && lastHere.working.length > 0) {
+          const dateBadge = lastHere.date ? ` (${formatShortDayMonth(lastHere.date)})` : '';
+          const setsSummary = lastHere.working
+            .map((s) => {
+              const k = s.kg || '—';
+              const r = s.reps || '—';
+              return `${k}×${r}`;
+            })
+            .join(', ');
+          lastHereHtml = `<div class="last-here-line">Última vez aqui${escapeHtml(dateBadge)}: ${escapeHtml(setsSummary)}</div>`;
+        }
+
         let setsHtml = '';
         log.warmup.slice(0, warmupCount).forEach((s, sIdx) => {
+          const prevWarm = lastHere?.warmup?.[sIdx];
+          const phKg = prevWarm && prevWarm.kg ? prevWarm.kg : 'kg';
+          const phReps = prevWarm && prevWarm.reps ? prevWarm.reps : 'reps';
           setsHtml += `
             <div class="set-row">
               <div class="set-tag warmup-tag">Aquecimento ${sIdx + 1}</div>
               <div class="input-wrap">
-                <input type="text" inputmode="decimal" class="num-input" data-type="warmup" data-ex="${ex.id}" data-idx="${sIdx}" data-field="kg" value="${escapeAttr(s.kg)}" placeholder="kg" />
+                <input type="text" inputmode="decimal" class="num-input" data-type="warmup" data-ex="${ex.id}" data-idx="${sIdx}" data-field="kg" value="${escapeAttr(s.kg)}" placeholder="${escapeAttr(phKg)}" />
                 <span class="unit-suffix">kg</span>
               </div>
               <div class="input-wrap">
-                <input type="text" inputmode="numeric" class="num-input" data-type="warmup" data-ex="${ex.id}" data-idx="${sIdx}" data-field="reps" value="${escapeAttr(s.reps)}" placeholder="reps" />
+                <input type="text" inputmode="numeric" class="num-input" data-type="warmup" data-ex="${ex.id}" data-idx="${sIdx}" data-field="reps" value="${escapeAttr(s.reps)}" placeholder="${escapeAttr(phReps)}" />
                 <span class="unit-suffix">reps</span>
               </div>
             </div>
@@ -1945,15 +2238,18 @@
         });
 
         log.working.slice(0, workingCount).forEach((s, sIdx) => {
+          const prevWork = lastHere?.working?.[sIdx];
+          const phKg = prevWork && prevWork.kg ? prevWork.kg : 'kg';
+          const phReps = prevWork && prevWork.reps ? prevWork.reps : 'reps';
           setsHtml += `
             <div class="set-row">
               <div class="set-tag">Série ${sIdx + 1}</div>
               <div class="input-wrap">
-                <input type="text" inputmode="decimal" class="num-input" data-type="working" data-ex="${ex.id}" data-idx="${sIdx}" data-field="kg" value="${escapeAttr(s.kg)}" placeholder="kg" />
+                <input type="text" inputmode="decimal" class="num-input" data-type="working" data-ex="${ex.id}" data-idx="${sIdx}" data-field="kg" value="${escapeAttr(s.kg)}" placeholder="${escapeAttr(phKg)}" />
                 <span class="unit-suffix">kg</span>
               </div>
               <div class="input-wrap">
-                <input type="text" inputmode="numeric" class="num-input" data-type="working" data-ex="${ex.id}" data-idx="${sIdx}" data-field="reps" value="${escapeAttr(s.reps)}" placeholder="reps" />
+                <input type="text" inputmode="numeric" class="num-input" data-type="working" data-ex="${ex.id}" data-idx="${sIdx}" data-field="reps" value="${escapeAttr(s.reps)}" placeholder="${escapeAttr(phReps)}" />
                 <span class="unit-suffix">reps</span>
               </div>
             </div>
@@ -1970,6 +2266,7 @@
             </div>
           </div>
           <div class="ex-meta">${warmLabel} • ${ex.working} séries válidas • ${escapeHtml(ex.reps || '8-12')} reps • Descanso: ${restLabel}</div>
+          ${lastHereHtml}
           ${bestOther ? `<div class="best-badge">↑ Maior em: ${escapeHtml(bestOther.gym)} (${bestOther.kg} kg)</div>` : ''}
           <div class="obs-box">
             <div class="obs-label"><span>Observação / variação</span><span>Salvo p/ próxima</span></div>
@@ -2054,34 +2351,201 @@
       renderWorkout();
     }
 
-    function finishCurrentWorkout() {
+    // Coleta as séries visíveis preenchidas do treino atual na academia atual
+    function collectFilledWorkoutData(gym, workout) {
+      const exercisesPayload = [];
+      let setsWithLoadCount = 0;
+      let anyFilledSetsCount = 0;
+
+      for (const ex of workout.exercises || []) {
+        const log = ensureExerciseLog(gym, workout.id, ex.id, ex);
+        const warmLimit = Math.max(0, Number(ex.warmup || 0));
+        const workLimit = Math.max(0, Number(ex.working || 0));
+
+        const visibleWarm = (log.warmup || []).slice(0, warmLimit);
+        const visibleWork = (log.working || []).slice(0, workLimit);
+
+        const filledWarm = visibleWarm
+          .filter((s) => String(s.kg || '').trim() !== '' || String(s.reps || '').trim() !== '')
+          .map((s) => ({ kg: String(s.kg || '').trim(), reps: String(s.reps || '').trim() }));
+
+        const filledWork = visibleWork
+          .filter((s) => String(s.kg || '').trim() !== '' || String(s.reps || '').trim() !== '')
+          .map((s) => ({ kg: String(s.kg || '').trim(), reps: String(s.reps || '').trim() }));
+
+        for (const s of [...filledWarm, ...filledWork]) {
+          anyFilledSetsCount += 1;
+          if (s.kg !== '') setsWithLoadCount += 1;
+        }
+
+        if (filledWarm.length > 0 || filledWork.length > 0) {
+          exercisesPayload.push({
+            exerciseKey: ex.id,
+            name: ex.name,
+            note: getPersistentNote(gym, ex.id),
+            warmup: filledWarm,
+            working: filledWork
+          });
+        }
+      }
+
+      return { exercisesPayload, setsWithLoadCount, anyFilledSetsCount };
+    }
+
+    // 1 & 2. Concluir treino seguro com confirmação, proteção contra toque duplo, limpeza e Desfazer por 8s
+    function requestFinishCurrentWorkout() {
+      if (isFinishingWorkout) return;
       const workout = getActiveWorkout();
       if (!workout) return;
-      if (!state.completedInCycle.includes(workout.id)) state.completedInCycle.push(workout.id);
-      const now = new Date();
-      const isoDate = now.toISOString().slice(0, 10);
-      if (!state.historyDates[isoDate]) state.historyDates[isoDate] = [];
-      state.historyDates[isoDate].push({
-        gym: state.activeGym,
-        workoutName: workout.name,
-        time: now.toTimeString().slice(0, 5)
-      });
-      const currentIdx = state.workouts.findIndex((w) => w.id === workout.id);
-      const allDone = state.workouts.every((w) => state.completedInCycle.includes(w.id));
-      if (allDone) {
-        state.cycleNumber += 1;
-        state.completedInCycle = [];
-        state.activeWorkoutId = state.workouts[0].id;
-        saveState();
-        renderAll();
-        showToast(`Ciclo concluído! Iniciando Ciclo ${state.cycleNumber}`);
+      const gym = state.activeGym;
+
+      const { setsWithLoadCount, anyFilledSetsCount } = collectFilledWorkoutData(gym, workout);
+
+      let msg = '';
+      if (setsWithLoadCount > 0) {
+        msg = `Serão salvas ${setsWithLoadCount} série(s) com carga no histórico de ${gym}.\n\nOs campos de kg e reps deste treino nesta academia serão limpos para a próxima sessão (suas observações permanecem).`;
+      } else if (anyFilledSetsCount > 0) {
+        msg = `Nenhuma série tem carga (kg) preenchida (apenas repetições).\n\nDeseja concluir ${workout.name} em ${gym} mesmo assim?`;
       } else {
-        const nextWorkout = state.workouts[(currentIdx + 1) % state.workouts.length];
-        state.activeWorkoutId = nextWorkout.id;
+        msg = `Nenhuma série com carga foi preenchida neste treino.\n\nDeseja concluir ${workout.name} em ${gym} mesmo assim?`;
+      }
+
+      openConfirm(`Concluir ${workout.name}?`, msg, () => {
+        executeFinishWorkout(gym, workout.id);
+      });
+    }
+
+    function executeFinishWorkout(gym, workoutId) {
+      if (isFinishingWorkout) return;
+      isFinishingWorkout = true;
+      const finishBtn = document.getElementById('finishWorkoutBtn');
+      if (finishBtn) finishBtn.disabled = true;
+
+      try {
+        const workout = state.workouts.find((w) => w.id === workoutId);
+        if (!workout) return;
+
+        // Snapshot completo antes da conclusão para o botão Desfazer (8s)
+        const snapshotBeforeFinish = {
+          logsForWorkout: JSON.parse(JSON.stringify(state.logs?.[gym]?.[workout.id] || {})),
+          cycleNumber: state.cycleNumber,
+          completedInCycle: [...state.completedInCycle],
+          activeWorkoutId: state.activeWorkoutId,
+          activeGym: state.activeGym
+        };
+
+        const { exercisesPayload } = collectFilledWorkoutData(gym, workout);
+        const now = new Date();
+        const localDate = getLocalDateISO(now);
+        const localTime = getLocalTimeHM(now);
+
+        const sessionId = 'sess-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+        const newSession = {
+          id: sessionId,
+          date: localDate,
+          time: localTime,
+          gym: gym,
+          workoutId: workout.id,
+          workoutName: workout.name,
+          exercises: exercisesPayload
+        };
+
+        if (!Array.isArray(state.sessions)) state.sessions = [];
+        state.sessions.push(newSession);
+
+        // Grava também em state.historyDates com a data local para o calendário
+        if (!state.historyDates[localDate]) state.historyDates[localDate] = [];
+        const calEntry = {
+          sessionId: sessionId,
+          gym: gym,
+          workoutName: workout.name,
+          time: localTime
+        };
+        state.historyDates[localDate].push(calEntry);
+
+        // Limpa os campos kg/reps desse treino NESTA academia (observação/variação permanece)
+        for (const ex of workout.exercises || []) {
+          const log = ensureExerciseLog(gym, workout.id, ex.id, ex);
+          log.warmup = log.warmup.map(() => ({ kg: '', reps: '' }));
+          log.working = log.working.map(() => ({ kg: '', reps: '' }));
+        }
+
+        // Avança ciclo e treino ativo
+        if (!state.completedInCycle.includes(workout.id)) state.completedInCycle.push(workout.id);
+        const currentIdx = state.workouts.findIndex((w) => w.id === workout.id);
+        const allDone = state.workouts.every((w) => state.completedInCycle.includes(w.id));
+        let toastText = '';
+
+        if (allDone) {
+          state.cycleNumber += 1;
+          state.completedInCycle = [];
+          state.activeWorkoutId = state.workouts[0].id;
+          toastText = `Ciclo concluído! Iniciando Ciclo ${state.cycleNumber}`;
+        } else {
+          const nextWorkout = state.workouts[(currentIdx + 1) % state.workouts.length];
+          state.activeWorkoutId = nextWorkout.id;
+          toastText = `${workout.name} concluído! Próximo: ${nextWorkout.name}`;
+        }
+
+        lastUndoSnapshot = {
+          sessionId,
+          localDate,
+          gym,
+          workoutId: workout.id,
+          snapshotBeforeFinish
+        };
+
         saveState();
         renderAll();
-        showToast(`${workout.name} concluído! Próximo: ${nextWorkout.name}`);
+
+        showToast(toastText, {
+          duration: 8000,
+          undoText: 'Desfazer',
+          onUndo: () => undoLastFinishWorkout()
+        });
+      } finally {
+        setTimeout(() => {
+          isFinishingWorkout = false;
+          const btn = document.getElementById('finishWorkoutBtn');
+          if (btn) btn.disabled = false;
+        }, 400);
       }
+    }
+
+    function undoLastFinishWorkout() {
+      if (!lastUndoSnapshot) return;
+      const snap = lastUndoSnapshot;
+      lastUndoSnapshot = null;
+
+      // Remove a sessão do histórico
+      if (Array.isArray(state.sessions)) {
+        state.sessions = state.sessions.filter((s) => s && s.id !== snap.sessionId);
+      }
+
+      // Remove a entrada correspondente do calendário
+      if (state.historyDates && Array.isArray(state.historyDates[snap.localDate])) {
+        const idx = state.historyDates[snap.localDate].findIndex((it) => it && it.sessionId === snap.sessionId);
+        if (idx !== -1) {
+          state.historyDates[snap.localDate].splice(idx, 1);
+        } else if (state.historyDates[snap.localDate].length > 0) {
+          state.historyDates[snap.localDate].pop();
+        }
+        if (state.historyDates[snap.localDate].length === 0) {
+          delete state.historyDates[snap.localDate];
+        }
+      }
+
+      // Restaura os campos kg/reps e estado do ciclo
+      if (!state.logs[snap.gym]) state.logs[snap.gym] = {};
+      state.logs[snap.gym][snap.workoutId] = snap.snapshotBeforeFinish.logsForWorkout;
+      state.cycleNumber = snap.snapshotBeforeFinish.cycleNumber;
+      state.completedInCycle = snap.snapshotBeforeFinish.completedInCycle;
+      state.activeWorkoutId = snap.snapshotBeforeFinish.activeWorkoutId;
+      state.activeGym = snap.snapshotBeforeFinish.activeGym;
+
+      saveState();
+      renderAll();
+      showToast('Conclusão desfeita! Campos restaurados.');
     }
 
     function openConfirm(title, text, onOk) {
@@ -2192,27 +2656,47 @@
       });
     }
 
+    // 5. Sessões imported não aparecem no calendário (apenas registros reais concluídos)
     function openCalendarModal() {
       const now = new Date();
       const year = now.getFullYear();
       const month = now.getMonth();
       const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
       document.getElementById('calendarMonthLabel').textContent = `${monthNames[month]} de ${year}`;
+
+      const importedIds = new Set(
+        (Array.isArray(state.sessions) ? state.sessions : [])
+          .filter((s) => s && s.imported)
+          .map((s) => s.id)
+      );
+
+      const getVisibleEntriesForDate = (dateKey) => {
+        const rawEntries = Array.isArray(state.historyDates?.[dateKey]) ? state.historyDates[dateKey] : [];
+        return rawEntries.filter((it) => it && !it.imported && (!it.sessionId || !importedIds.has(it.sessionId)));
+      };
+
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       const grid = document.getElementById('calendarGrid');
       grid.innerHTML = '';
       for (let d = 1; d <= daysInMonth; d++) {
         const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const entries = state.historyDates[key] || [];
+        const entries = getVisibleEntriesForDate(key);
         const cell = document.createElement('div');
         cell.className = 'cal-day' + (entries.length ? ' has-log' : '');
         cell.innerHTML = `<div>${d}</div><div style="font-size:10px;opacity:0.8;">${entries.length ? entries.length + 'x' : '·'}</div>`;
         grid.appendChild(cell);
       }
       const histList = document.getElementById('calendarHistoryList');
-      const keys = Object.keys(state.historyDates).sort().reverse().slice(0, 10);
+      const keys = Object.keys(state.historyDates || {})
+        .filter((k) => getVisibleEntriesForDate(k).length > 0)
+        .sort()
+        .reverse()
+        .slice(0, 10);
       histList.innerHTML = keys.length
-        ? keys.map((k) => `<div style="padding:6px 0;border-bottom:1px solid var(--line);"><strong>${k}</strong>: ${state.historyDates[k].map((it) => `${escapeHtml(it.workoutName)} (${escapeHtml(it.gym)}, ${it.time})`).join(', ')}</div>`).join('')
+        ? keys.map((k) => {
+            const visible = getVisibleEntriesForDate(k);
+            return `<div style="padding:6px 0;border-bottom:1px solid var(--line);"><strong>${k}</strong>: ${visible.map((it) => `${escapeHtml(it.workoutName)} (${escapeHtml(it.gym)}, ${it.time || ''})`).join(', ')}</div>`;
+          }).join('')
         : '<div style="color:var(--muted);">Nenhum treino concluído registrado ainda.</div>';
       openModal('calendarModal');
     }
@@ -2224,7 +2708,7 @@
       openModal('backupModal');
     }
 
-    // 8. Exportar com compartilhamento nativo (navigator.share) ou download fallback
+    // Exportar com compartilhamento nativo (navigator.share) ou download fallback
     async function exportBackupWithShare() {
       const nowIso = new Date().toISOString();
       state.lastBackupAt = nowIso;
@@ -2233,7 +2717,7 @@
 
       const jsonText = JSON.stringify(state, null, 2);
       document.getElementById('backupJsonArea').value = jsonText;
-      const filename = `treinopass-backup-${nowIso.slice(0, 10)}.json`;
+      const filename = `treinopass-backup-${getLocalDateISO()}.json`;
 
       try {
         if (navigator.share && typeof File === 'function') {
@@ -2325,7 +2809,7 @@
       });
     });
 
-    document.getElementById('finishWorkoutBtn').addEventListener('click', finishCurrentWorkout);
+    document.getElementById('finishWorkoutBtn').addEventListener('click', requestFinishCurrentWorkout);
     document.getElementById('openEditBtn').addEventListener('click', openEditWorkoutsModal);
     document.getElementById('openCalendarBtn').addEventListener('click', openCalendarModal);
 
@@ -2348,7 +2832,6 @@
       saveState(); renderEditModal();
     });
 
-    // 9. Aviso claro + autobackup ao restaurar ficha padrão
     document.getElementById('restoreDefaultBtn').addEventListener('click', () => {
       openConfirm(
         'Restaurar ficha padrão?',
@@ -2419,11 +2902,13 @@
       state.gyms[idx] = clean;
       if (state.logs[oldName]) { state.logs[clean] = state.logs[oldName]; delete state.logs[oldName]; }
       if (state.notesByExercise[oldName]) { state.notesByExercise[clean] = state.notesByExercise[oldName]; delete state.notesByExercise[oldName]; }
+      if (Array.isArray(state.sessions)) {
+        state.sessions.forEach((s) => { if (s && s.gym === oldName) s.gym = clean; });
+      }
       if (state.activeGym === oldName) state.activeGym = clean;
       saveState(); renderAll(); renderGymsModal(); showToast('Academia atualizada para ' + clean);
     }
 
-    // Autobackup antes de excluir academia
     function deleteGym(gymName) {
       if (state.gyms.length <= 1) { showToast('Mantenha pelo menos uma academia'); return; }
       openConfirm(`Excluir "${gymName}"?`, 'A academia será removida da lista (um backup automático será salvo antes).', () => {

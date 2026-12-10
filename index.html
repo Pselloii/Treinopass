@@ -19,6 +19,7 @@
       --accent-ink: #ffffff;
       --ok: #16a34a;
       --danger: #dc2626;
+      --warn: #d97706;
       --radius: 16px;
     }
 
@@ -72,6 +73,37 @@
       white-space: nowrap;
     }
 
+    .storage-warn-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      padding: 10px 14px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .storage-warn-banner.show {
+      display: flex;
+    }
+
+    .storage-warn-banner button {
+      background: #dc2626;
+      color: #ffffff;
+      border: 0;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-weight: 700;
+      font-size: 11.5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     .topbar {
       display: flex;
       align-items: center;
@@ -105,11 +137,22 @@
       border-radius: 999px;
     }
 
+    .status-pill.unsaved {
+      background: #fef2f2;
+      color: var(--danger);
+      border-color: #fecaca;
+      font-weight: 700;
+    }
+
     .dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
       background: var(--ok);
+    }
+
+    .status-pill.unsaved .dot {
+      background: var(--danger);
     }
 
     .ver-badge {
@@ -136,6 +179,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      position: relative;
     }
 
     .btn:active {
@@ -158,6 +202,19 @@
       background: #fef2f2;
       color: var(--danger);
       border-color: #fecaca;
+    }
+
+    .alert-dot {
+      display: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warn);
+      box-shadow: 0 0 0 2px #fff;
+    }
+
+    .alert-dot.show {
+      display: inline-block;
     }
 
     .gym-bar {
@@ -772,6 +829,30 @@
       font-weight: 700;
     }
 
+    .backup-meta-box {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      margin-bottom: 12px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .autobackup-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      background: #fafafa;
+      font-size: 12px;
+    }
+
     .toast {
       position: fixed;
       top: 14px;
@@ -804,15 +885,20 @@
       <button type="button" id="bannerUpdateBtn">Atualizar agora</button>
     </div>
 
+    <div id="storageWarnBanner" class="storage-warn-banner">
+      <span>Não foi possível salvar no aparelho (armazenamento cheio ou aba privada). Baixe um backup para não perder seus dados!</span>
+      <button type="button" id="bannerBackupNowBtn">Baixar backup</button>
+    </div>
+
     <header class="topbar">
       <div class="brand-row">
         <span class="brand">TreinoPass</span>
-        <span class="status-pill"><span class="dot"></span>Salvo</span>
+        <span id="saveStatusPill" class="status-pill"><span class="dot"></span><span id="saveStatusText">Salvo</span></span>
         <span id="versionLabel" class="ver-badge"></span>
       </div>
       <div class="top-actions">
         <button type="button" class="btn btn-sm" id="manualUpdateBtn" title="Buscar atualização">Atualizar</button>
-        <button type="button" class="btn btn-sm" id="backupBtn">App / Backup</button>
+        <button type="button" class="btn btn-sm" id="backupBtn">App / Backup <span id="backupAlertDot" class="alert-dot" title="Backup pendente"></span></button>
       </div>
     </header>
 
@@ -959,16 +1045,27 @@
       <div class="modal-head">
         <div>
           <h2 class="modal-title">App &amp; Backup</h2>
-          <div class="modal-sub">Exporte ou importe seus dados em JSON.</div>
+          <div class="modal-sub">Exporte, importe ou restaure cópias de segurança do TreinoPass.</div>
         </div>
         <button type="button" class="close-x" data-close="backupModal">✕</button>
       </div>
+
+      <div class="backup-meta-box">
+        <div><strong id="lastBackupLabel">Último backup: nunca</strong></div>
+        <div id="storagePersistLabel" style="color:var(--muted);">Armazenamento protegido: verificando...</div>
+      </div>
+
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-        <button type="button" class="btn btn-primary btn-sm" id="exportJsonBtn">Baixar Backup (.json)</button>
+        <button type="button" class="btn btn-primary btn-sm" id="exportJsonBtn">Baixar / Compartilhar Backup (.json)</button>
         <button type="button" class="btn btn-sm" id="importJsonBtn">Importar Backup</button>
         <input type="file" id="importFileInput" accept="application/json" style="display:none;" />
       </div>
-      <textarea id="backupJsonArea" rows="8" class="text-input" style="height:auto;padding:10px;font-family:monospace;font-size:11px;"></textarea>
+
+      <div class="section-label">Backups automáticos (últimos 3)</div>
+      <div id="autoBackupsList" style="margin-bottom:12px;"></div>
+
+      <div class="section-label">JSON atual / colar backup</div>
+      <textarea id="backupJsonArea" rows="6" class="text-input" style="height:auto;padding:10px;font-family:monospace;font-size:11px;"></textarea>
       <div class="modal-footer">
         <button type="button" class="btn btn-sm" id="applyJsonTextBtn">Aplicar JSON colado</button>
         <button type="button" class="btn btn-primary btn-sm" data-close="backupModal">Fechar</button>
@@ -1003,11 +1100,11 @@
 
   <!-- Modal Confirmação Genérico -->
   <div id="confirmModal" class="modal-backdrop">
-    <div class="modal-card" style="max-width:400px;">
+    <div class="modal-card" style="max-width:420px;">
       <div class="modal-head">
         <div>
           <h2 id="confirmTitle" class="modal-title">Confirmar ação</h2>
-          <div id="confirmText" class="modal-sub"></div>
+          <div id="confirmText" class="modal-sub" style="white-space:pre-line;"></div>
         </div>
         <button type="button" class="close-x" data-close="confirmModal">✕</button>
       </div>
@@ -1019,8 +1116,10 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.3.2';
+    const APP_VERSION = '2.4.0';
+    const CURRENT_SCHEMA_VERSION = 1;
     const STORAGE_KEY = 'treinopass_state_v2';
+    const AUTOBACKUPS_KEY = 'treinopass_autobackups';
     const VERSION_KEY = 'treinopass_last_version';
 
     const DEFAULT_WORKOUTS = [
@@ -1091,6 +1190,7 @@
 
     function createDefaultState() {
       return {
+        schemaVersion: CURRENT_SCHEMA_VERSION,
         gyms: ['Alpha Fitness', 'Selfit'],
         activeGym: 'Alpha Fitness',
         workouts: cloneDefaultWorkouts(),
@@ -1101,6 +1201,7 @@
         notesByExercise: {},
         historyDates: {},
         dailyRules: DEFAULT_DAILY_RULES,
+        lastBackupAt: null,
         timer: {
           durationSec: 120,
           running: false,
@@ -1110,41 +1211,360 @@
       };
     }
 
+    // 1. Migrações de esquema por versão
+    const MIGRATIONS = {
+      1: (st) => {
+        st.schemaVersion = 1;
+        return st;
+      }
+    };
+
+    function migrateState(inputState) {
+      if (!inputState || typeof inputState !== 'object') return createDefaultState();
+      const copy = JSON.parse(JSON.stringify(inputState));
+      let ver = Number.isFinite(Number(copy.schemaVersion)) ? Math.floor(Number(copy.schemaVersion)) : 0;
+      while (ver < CURRENT_SCHEMA_VERSION) {
+        const nextVer = ver + 1;
+        if (typeof MIGRATIONS[nextVer] === 'function') {
+          MIGRATIONS[nextVer](copy);
+        }
+        ver = nextVer;
+      }
+      copy.schemaVersion = CURRENT_SCHEMA_VERSION;
+      return copy;
+    }
+
+    // 2. Normalizador único preservando campos desconhecidos
+    function normalizeState(raw) {
+      const base = createDefaultState();
+      const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+      const out = { ...base, ...src };
+
+      // gyms: strings não vazias, sem duplicados
+      const rawGyms = Array.isArray(src.gyms) ? src.gyms : base.gyms;
+      const seenGyms = new Set();
+      const cleanGyms = [];
+      for (const g of rawGyms) {
+        if (typeof g === 'string') {
+          const trimmed = g.trim();
+          if (trimmed && !seenGyms.has(trimmed)) {
+            seenGyms.add(trimmed);
+            cleanGyms.push(trimmed);
+          }
+        }
+      }
+      out.gyms = cleanGyms.length ? cleanGyms : [...base.gyms];
+
+      // activeGym existente
+      const candGym = typeof src.activeGym === 'string' ? src.activeGym.trim() : '';
+      out.activeGym = out.gyms.includes(candGym) ? candGym : out.gyms[0];
+
+      // workouts com exercises e números válidos
+      const rawWorkouts = Array.isArray(src.workouts) && src.workouts.length ? src.workouts : cloneDefaultWorkouts();
+      const seenWorkoutIds = new Set();
+      const cleanWorkouts = [];
+      rawWorkouts.forEach((w, wIdx) => {
+        if (!w || typeof w !== 'object') return;
+        let wId = typeof w.id === 'string' && w.id.trim() ? w.id.trim() : 'w-' + (wIdx + 1);
+        if (seenWorkoutIds.has(wId)) wId = wId + '-' + (wIdx + 1);
+        seenWorkoutIds.add(wId);
+
+        const rawExs = Array.isArray(w.exercises) ? w.exercises : [];
+        const cleanExs = rawExs
+          .filter((ex) => ex && typeof ex === 'object')
+          .map((ex, eIdx) => {
+            const warmupNum = Number(ex.warmup);
+            const workingNum = Number(ex.working);
+            const restNum = Number(ex.restSec);
+            return {
+              ...ex,
+              id: typeof ex.id === 'string' && ex.id.trim() ? ex.id.trim() : `ex-${wId}-${eIdx + 1}`,
+              name: typeof ex.name === 'string' && ex.name.trim() ? ex.name : `Exercício ${eIdx + 1}`,
+              muscle: typeof ex.muscle === 'string' ? ex.muscle : '',
+              warmup: Number.isFinite(warmupNum) ? Math.max(0, Math.floor(warmupNum)) : 0,
+              working: Number.isFinite(workingNum) ? Math.max(1, Math.floor(workingNum)) : 3,
+              reps: typeof ex.reps === 'string' && ex.reps.trim() ? ex.reps : '8-12',
+              restSec: Number.isFinite(restNum) ? Math.max(5, Math.floor(restNum)) : 120
+            };
+          });
+
+        cleanWorkouts.push({
+          ...w,
+          id: wId,
+          name: typeof w.name === 'string' && w.name.trim() ? w.name : `Treino ${wIdx + 1}`,
+          muscles: typeof w.muscles === 'string' ? w.muscles : '',
+          exercises: cleanExs
+        });
+      });
+      out.workouts = cleanWorkouts.length ? cleanWorkouts : cloneDefaultWorkouts();
+
+      // activeWorkoutId existente
+      const validWorkoutIds = new Set(out.workouts.map((w) => w.id));
+      out.activeWorkoutId = typeof src.activeWorkoutId === 'string' && validWorkoutIds.has(src.activeWorkoutId)
+        ? src.activeWorkoutId
+        : out.workouts[0].id;
+
+      // cycleNumber e completedInCycle
+      const cyc = Number(src.cycleNumber);
+      out.cycleNumber = Number.isFinite(cyc) && cyc >= 1 ? Math.floor(cyc) : 1;
+      out.completedInCycle = Array.isArray(src.completedInCycle)
+        ? Array.from(new Set(src.completedInCycle.filter((id) => typeof id === 'string' && validWorkoutIds.has(id))))
+        : [];
+
+      // Objetos estruturados
+      out.logs = src.logs && typeof src.logs === 'object' && !Array.isArray(src.logs) ? src.logs : {};
+      out.notesByExercise = src.notesByExercise && typeof src.notesByExercise === 'object' && !Array.isArray(src.notesByExercise) ? src.notesByExercise : {};
+      out.historyDates = src.historyDates && typeof src.historyDates === 'object' && !Array.isArray(src.historyDates) ? src.historyDates : {};
+      out.dailyRules = typeof src.dailyRules === 'string' ? src.dailyRules : DEFAULT_DAILY_RULES;
+      out.lastBackupAt = typeof src.lastBackupAt === 'string' && src.lastBackupAt ? src.lastBackupAt : null;
+
+      // timer completo
+      const rawTimer = src.timer && typeof src.timer === 'object' && !Array.isArray(src.timer) ? src.timer : {};
+      const dur = Number(rawTimer.durationSec);
+      const rem = Number(rawTimer.remainingSec);
+      const endT = Number(rawTimer.endTime);
+      out.timer = {
+        ...base.timer,
+        ...rawTimer,
+        durationSec: Number.isFinite(dur) && dur >= 5 ? Math.floor(dur) : 120,
+        remainingSec: Number.isFinite(rem) && rem >= 0 ? Math.floor(rem) : (Number.isFinite(dur) && dur >= 5 ? Math.floor(dur) : 120),
+        running: Boolean(rawTimer.running),
+        endTime: Number.isFinite(endT) && endT > 0 ? endT : null
+      };
+
+      out.schemaVersion = CURRENT_SCHEMA_VERSION;
+      return out;
+    }
+
+    // 3. Backups automáticos (máximo 3 no localStorage)
+    function getAutoBackups() {
+      try {
+        const raw = localStorage.getItem(AUTOBACKUPS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function createAutoBackup(reason, snapshotObj) {
+      try {
+        const dataToSave = snapshotObj || state;
+        if (!dataToSave || typeof dataToSave !== 'object') return false;
+        const list = getAutoBackups();
+        list.unshift({
+          id: 'ab-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          createdAt: new Date().toISOString(),
+          reason: String(reason || 'Backup automático'),
+          data: JSON.parse(JSON.stringify(dataToSave))
+        });
+        const trimmed = list.slice(0, 3);
+        localStorage.setItem(AUTOBACKUPS_KEY, JSON.stringify(trimmed));
+        return true;
+      } catch (e) {
+        console.warn('Falha ao salvar backup automático:', e);
+        return false;
+      }
+    }
+
+    // 4. Validação de backup TreinoPass
+    function validateTreinoPassBackup(parsed) {
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return { valid: false, error: 'O conteúdo não é um objeto JSON válido.' };
+      }
+      const hasWorkouts = Array.isArray(parsed.workouts) && parsed.workouts.length > 0 &&
+        parsed.workouts.every((w) => w && typeof w === 'object' && typeof w.name === 'string' && Array.isArray(w.exercises));
+      const hasGyms = Array.isArray(parsed.gyms) && parsed.gyms.length > 0 && parsed.gyms.every((g) => typeof g === 'string');
+      const hasKnownStructure = hasWorkouts && (hasGyms || typeof parsed.logs === 'object' || typeof parsed.activeGym === 'string');
+
+      if (!hasKnownStructure) {
+        return {
+          valid: false,
+          error: 'Arquivo recusado: este JSON não parece ser um backup válido do TreinoPass (treinos/academias ausentes).'
+        };
+      }
+
+      const gymsCount = hasGyms ? new Set(parsed.gyms.map((g) => g.trim()).filter(Boolean)).size : 0;
+      const workoutsCount = parsed.workouts.length;
+      const backupDateStr = parsed.lastBackupAt
+        ? formatDateTimeBR(parsed.lastBackupAt)
+        : 'não informada no arquivo';
+
+      return {
+        valid: true,
+        summary: `• Academias: ${gymsCount}\n• Treinos: ${workoutsCount}\n• Data do backup: ${backupDateStr}`
+      };
+    }
+
+    function formatDateTimeBR(isoStr) {
+      try {
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return 'data inválida';
+        return d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+      } catch (e) {
+        return isoStr;
+      }
+    }
+
+    // 5. Selo de salvamento real
+    let storageHealthy = true;
+
+    function updateSaveStatusUI(isOk) {
+      storageHealthy = isOk;
+      const pill = document.getElementById('saveStatusPill');
+      const txt = document.getElementById('saveStatusText');
+      const warnBanner = document.getElementById('storageWarnBanner');
+      if (!pill || !txt) return;
+      if (isOk) {
+        pill.classList.remove('unsaved');
+        txt.textContent = 'Salvo';
+        if (warnBanner) warnBanner.classList.remove('show');
+      } else {
+        pill.classList.add('unsaved');
+        txt.textContent = 'Não salvo';
+        if (warnBanner) warnBanner.classList.add('show');
+      }
+    }
+
     let state = loadState();
     let editingWorkoutId = state.activeWorkoutId;
     let confirmCallback = null;
     let timerInterval = null;
     let alarmPlayedForCurrentRun = false;
+    let storagePersistedStatus = 'verificando...';
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return createDefaultState();
+        if (!raw) return normalizeState(createDefaultState());
         const parsed = JSON.parse(raw);
-        const base = createDefaultState();
-        return {
-          ...base,
-          ...parsed,
-          workouts: Array.isArray(parsed.workouts) && parsed.workouts.length ? parsed.workouts : cloneDefaultWorkouts(),
-          gyms: Array.isArray(parsed.gyms) && parsed.gyms.length ? parsed.gyms : base.gyms,
-          logs: parsed.logs || {},
-          notesByExercise: parsed.notesByExercise || {},
-          historyDates: parsed.historyDates || {},
-          dailyRules: typeof parsed.dailyRules === 'string' ? parsed.dailyRules : DEFAULT_DAILY_RULES,
-          completedInCycle: Array.isArray(parsed.completedInCycle) ? parsed.completedInCycle : [],
-          timer: { ...base.timer, ...(parsed.timer || {}) }
-        };
+        if (parsed && typeof parsed === 'object' && parsed.schemaVersion !== CURRENT_SCHEMA_VERSION) {
+          createAutoBackup(`Antes da migração (v${parsed.schemaVersion || 0} → v${CURRENT_SCHEMA_VERSION})`, parsed);
+        }
+        const migrated = migrateState(parsed);
+        return normalizeState(migrated);
       } catch (e) {
-        return createDefaultState();
+        updateSaveStatusUI(false);
+        return normalizeState(createDefaultState());
       }
     }
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const serialized = JSON.stringify(state);
+        localStorage.setItem(STORAGE_KEY, serialized);
+        const verify = localStorage.getItem(STORAGE_KEY);
+        if (verify !== serialized) {
+          throw new Error('Falha na verificação de gravação');
+        }
+        updateSaveStatusUI(true);
+        return true;
       } catch (e) {
         console.warn('Erro ao salvar estado:', e);
+        updateSaveStatusUI(false);
+        return false;
       }
+    }
+
+    // 6. Armazenamento protegido
+    async function initPersistentStorage() {
+      if (!navigator.storage || typeof navigator.storage.persist !== 'function') {
+        storagePersistedStatus = 'indisponível neste navegador';
+        updateBackupMetaUI();
+        return;
+      }
+      try {
+        let persisted = false;
+        if (typeof navigator.storage.persisted === 'function') {
+          persisted = await navigator.storage.persisted();
+        }
+        if (!persisted) {
+          persisted = await navigator.storage.persist();
+        }
+        storagePersistedStatus = persisted ? 'sim' : 'não';
+      } catch (e) {
+        storagePersistedStatus = 'indisponível';
+      }
+      updateBackupMetaUI();
+    }
+
+    // 7. Lembrete de backup
+    function getDaysSinceLastBackup() {
+      if (!state.lastBackupAt) return null;
+      const last = new Date(state.lastBackupAt);
+      if (isNaN(last.getTime())) return null;
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const startOfLast = new Date(last.getFullYear(), last.getMonth(), last.getDate());
+      const diffMs = startOfToday.getTime() - startOfLast.getTime();
+      return Math.max(0, Math.floor(diffMs / 86400000));
+    }
+
+    function updateBackupMetaUI() {
+      const days = getDaysSinceLastBackup();
+      const dot = document.getElementById('backupAlertDot');
+      const lastLabel = document.getElementById('lastBackupLabel');
+      const persistLabel = document.getElementById('storagePersistLabel');
+
+      const needsBackup = days === null || days > 7;
+      if (dot) {
+        dot.classList.toggle('show', needsBackup);
+      }
+
+      if (lastLabel) {
+        if (days === null) {
+          lastLabel.textContent = 'Último backup: nunca realizado';
+        } else if (days === 0) {
+          lastLabel.textContent = 'Último backup: hoje';
+        } else if (days === 1) {
+          lastLabel.textContent = 'Último backup: há 1 dia';
+        } else {
+          lastLabel.textContent = `Último backup: há ${days} dias`;
+        }
+      }
+
+      if (persistLabel) {
+        persistLabel.textContent = `Armazenamento protegido: ${storagePersistedStatus}`;
+      }
+    }
+
+    function renderAutoBackupsList() {
+      const wrap = document.getElementById('autoBackupsList');
+      if (!wrap) return;
+      const list = getAutoBackups();
+      if (!list.length) {
+        wrap.innerHTML = '<div style="font-size:12px;color:var(--muted);">Nenhum backup automático salvo ainda.</div>';
+        return;
+      }
+      wrap.innerHTML = '';
+      list.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'autobackup-item';
+        row.innerHTML = `
+          <div>
+            <strong>${escapeHtml(item.reason || 'Backup automático')}</strong>
+            <div style="color:var(--muted);font-size:11px;">${escapeHtml(formatDateTimeBR(item.createdAt))}</div>
+          </div>
+          <button type="button" class="btn btn-sm" data-ab-idx="${idx}">Restaurar</button>
+        `;
+        row.querySelector('button').addEventListener('click', () => {
+          openConfirm(
+            'Restaurar backup automático?',
+            `Motivo: ${item.reason}\nData: ${formatDateTimeBR(item.createdAt)}\n\nAntes de restaurar, uma cópia do seu estado atual será salva nos backups automáticos.`,
+            () => {
+              createAutoBackup('Antes de restaurar backup automático');
+              state = normalizeState(migrateState(item.data));
+              saveState();
+              renderAll();
+              renderAutoBackupsList();
+              document.getElementById('backupJsonArea').value = JSON.stringify(state, null, 2);
+              showToast('Backup automático restaurado!');
+            }
+          );
+        });
+        wrap.appendChild(row);
+      });
     }
 
     function showToast(msg) {
@@ -1152,7 +1572,7 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
     async function registerServiceWorker() {
@@ -1209,22 +1629,23 @@
           await Promise.all(regs.map((r) => r.unregister()));
         }
       } catch (e) {}
-      localStorage.setItem(VERSION_KEY, APP_VERSION);
+      try { localStorage.setItem(VERSION_KEY, APP_VERSION); } catch (e) {}
       const cleanUrl = window.location.href.split('?')[0];
       window.location.replace(cleanUrl + '?v=' + APP_VERSION + '&t=' + Date.now());
     }
 
     function checkVersionChangeOnBoot() {
       document.getElementById('versionLabel').textContent = 'v' + APP_VERSION;
-      const prevVersion = localStorage.getItem(VERSION_KEY);
+      let prevVersion = null;
+      try { prevVersion = localStorage.getItem(VERSION_KEY); } catch (e) {}
       if (prevVersion && prevVersion !== APP_VERSION) {
-        localStorage.setItem(VERSION_KEY, APP_VERSION);
+        try { localStorage.setItem(VERSION_KEY, APP_VERSION); } catch (e) {}
         if ('caches' in window) {
           caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))));
         }
         showToast('Atualizado para v' + APP_VERSION);
       } else if (!prevVersion) {
-        localStorage.setItem(VERSION_KEY, APP_VERSION);
+        try { localStorage.setItem(VERSION_KEY, APP_VERSION); } catch (e) {}
       }
     }
 
@@ -1435,6 +1856,7 @@
       renderCycleBar();
       renderWorkout();
       syncTimerUI();
+      updateBackupMetaUI();
     }
 
     function renderGyms() {
@@ -1795,6 +2217,86 @@
       openModal('calendarModal');
     }
 
+    function openBackupModal() {
+      document.getElementById('backupJsonArea').value = JSON.stringify(state, null, 2);
+      updateBackupMetaUI();
+      renderAutoBackupsList();
+      openModal('backupModal');
+    }
+
+    // 8. Exportar com compartilhamento nativo (navigator.share) ou download fallback
+    async function exportBackupWithShare() {
+      const nowIso = new Date().toISOString();
+      state.lastBackupAt = nowIso;
+      saveState();
+      updateBackupMetaUI();
+
+      const jsonText = JSON.stringify(state, null, 2);
+      document.getElementById('backupJsonArea').value = jsonText;
+      const filename = `treinopass-backup-${nowIso.slice(0, 10)}.json`;
+
+      try {
+        if (navigator.share && typeof File === 'function') {
+          const file = new File([jsonText], filename, { type: 'application/json' });
+          const shareData = {
+            files: [file],
+            title: 'Backup TreinoPass',
+            text: 'Backup dos treinos e cargas do TreinoPass'
+          };
+          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+            await navigator.share(shareData);
+            showToast('Backup compartilhado!');
+            return;
+          }
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          return;
+        }
+      }
+
+      const blob = new Blob([jsonText], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup baixado!');
+    }
+
+    // Fluxo unificado de validação + confirmação + autobackup antes de importar/aplicar JSON
+    function handleIncomingJsonText(rawText, sourceLabel) {
+      let parsed;
+      try {
+        parsed = JSON.parse(String(rawText || ''));
+      } catch (err) {
+        showToast('Arquivo ou texto JSON inválido.');
+        return;
+      }
+
+      const check = validateTreinoPassBackup(parsed);
+      if (!check.valid) {
+        showToast(check.error);
+        return;
+      }
+
+      openConfirm(
+        'Confirmar importação de backup?',
+        `${check.summary}\n\nUm backup automático dos seus dados atuais será salvo antes da substituição.`,
+        () => {
+          createAutoBackup(`Antes de ${sourceLabel}`);
+          state = normalizeState(migrateState(parsed));
+          saveState();
+          renderAll();
+          renderAutoBackupsList();
+          document.getElementById('backupJsonArea').value = JSON.stringify(state, null, 2);
+          closeModal('backupModal');
+          showToast('Backup importado com sucesso!');
+        }
+      );
+    }
+
     function escapeHtml(str) {
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
@@ -1846,46 +2348,45 @@
       saveState(); renderEditModal();
     });
 
+    // 9. Aviso claro + autobackup ao restaurar ficha padrão
     document.getElementById('restoreDefaultBtn').addEventListener('click', () => {
-      openConfirm('Restaurar ficha padrão?', 'Isso restaurará os treinos e exercícios padrão.', () => {
-        state.workouts = cloneDefaultWorkouts();
-        state.activeWorkoutId = state.workouts[0].id;
-        editingWorkoutId = state.activeWorkoutId;
-        saveState(); renderEditModal(); renderAll(); showToast('Ficha padrão restaurada');
-      });
+      openConfirm(
+        'Restaurar ficha padrão?',
+        'Seus treinos personalizados serão substituídos pela ficha padrão. Um backup automático dos seus dados atuais será salvo antes.',
+        () => {
+          createAutoBackup('Antes de restaurar ficha padrão');
+          state.workouts = cloneDefaultWorkouts();
+          state.activeWorkoutId = state.workouts[0].id;
+          editingWorkoutId = state.activeWorkoutId;
+          saveState();
+          renderEditModal();
+          renderAll();
+          showToast('Ficha padrão restaurada (backup automático salvo)');
+        }
+      );
     });
 
-    document.getElementById('backupBtn').addEventListener('click', () => {
-      document.getElementById('backupJsonArea').value = JSON.stringify(state, null, 2);
-      openModal('backupModal');
-    });
+    document.getElementById('backupBtn').addEventListener('click', openBackupModal);
+    document.getElementById('bannerBackupNowBtn').addEventListener('click', exportBackupWithShare);
+    document.getElementById('exportJsonBtn').addEventListener('click', exportBackupWithShare);
 
-    document.getElementById('exportJsonBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = `treinopass-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click(); URL.revokeObjectURL(url); showToast('Backup baixado!');
+    document.getElementById('importJsonBtn').addEventListener('click', () => {
+      const inp = document.getElementById('importFileInput');
+      inp.value = '';
+      inp.click();
     });
-
-    document.getElementById('importJsonBtn').addEventListener('click', () => document.getElementById('importFileInput').click());
     document.getElementById('importFileInput').addEventListener('change', (e) => {
-      const file = e.target.files?.[0]; if (!file) return;
+      const file = e.target.files?.[0];
+      if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        try {
-          state = { ...createDefaultState(), ...JSON.parse(String(reader.result || '')) };
-          saveState(); renderAll(); closeModal('backupModal'); showToast('Backup importado!');
-        } catch (err) { showToast('Arquivo JSON inválido'); }
+        handleIncomingJsonText(String(reader.result || ''), 'importar arquivo de backup');
       };
       reader.readAsText(file);
     });
 
     document.getElementById('applyJsonTextBtn').addEventListener('click', () => {
-      try {
-        state = { ...createDefaultState(), ...JSON.parse(document.getElementById('backupJsonArea').value) };
-        saveState(); renderAll(); closeModal('backupModal'); showToast('Dados aplicados!');
-      } catch (err) { showToast('JSON inválido'); }
+      handleIncomingJsonText(document.getElementById('backupJsonArea').value, 'aplicar JSON colado');
     });
 
     document.getElementById('toggleTimerBtn').addEventListener('click', () => {
@@ -1922,9 +2423,11 @@
       saveState(); renderAll(); renderGymsModal(); showToast('Academia atualizada para ' + clean);
     }
 
+    // Autobackup antes de excluir academia
     function deleteGym(gymName) {
       if (state.gyms.length <= 1) { showToast('Mantenha pelo menos uma academia'); return; }
-      openConfirm(`Excluir "${gymName}"?`, 'A academia será removida da lista.', () => {
+      openConfirm(`Excluir "${gymName}"?`, 'A academia será removida da lista (um backup automático será salvo antes).', () => {
+        createAutoBackup(`Antes de excluir academia "${gymName}"`);
         state.gyms = state.gyms.filter((g) => g !== gymName);
         if (state.activeGym === gymName) state.activeGym = state.gyms[0];
         saveState(); renderAll(); renderGymsModal(); showToast('Academia removida: ' + gymName);
@@ -1980,6 +2483,7 @@
 
     checkVersionChangeOnBoot();
     registerServiceWorker();
+    initPersistentStorage();
     renderAll();
     timerInterval = setInterval(syncTimerUI, 250);
   </script>

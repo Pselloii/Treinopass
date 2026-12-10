@@ -1019,7 +1019,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.3.1';
+    const APP_VERSION = '2.3.2';
     const STORAGE_KEY = 'treinopass_state_v2';
     const VERSION_KEY = 'treinopass_last_version';
 
@@ -1502,8 +1502,11 @@
         const restLabel = formatRestText(ex.restSec || 120);
         const warmLabel = ex.warmup > 0 ? `${ex.warmup} série(s) de aquecimento` : 'Sem aquecimento';
 
+        const warmupCount = Math.max(0, Number(ex.warmup || 0));
+        const workingCount = Math.max(0, Number(ex.working || 0));
+
         let setsHtml = '';
-        log.warmup.forEach((s, sIdx) => {
+        log.warmup.slice(0, warmupCount).forEach((s, sIdx) => {
           setsHtml += `
             <div class="set-row">
               <div class="set-tag warmup-tag">Aquecimento ${sIdx + 1}</div>
@@ -1519,7 +1522,7 @@
           `;
         });
 
-        log.working.forEach((s, sIdx) => {
+        log.working.slice(0, workingCount).forEach((s, sIdx) => {
           setsHtml += `
             <div class="set-row">
               <div class="set-tag">Série ${sIdx + 1}</div>
@@ -1667,7 +1670,13 @@
     }
 
     function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+      if (id === 'editModal') {
+        saveState();
+        renderAll();
+      }
+    }
 
     function openEditWorkoutsModal() {
       editingWorkoutId = state.activeWorkoutId;
@@ -1795,7 +1804,7 @@
     }
 
     document.querySelectorAll('[data-close]').forEach((btn) => btn.addEventListener('click', () => closeModal(btn.dataset.close)));
-    document.querySelectorAll('.modal-backdrop').forEach((bd) => bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); }));
+    document.querySelectorAll('.modal-backdrop').forEach((bd) => bd.addEventListener('click', (e) => { if (e.target === bd) closeModal(bd.id); }));
     document.getElementById('confirmCancelBtn').addEventListener('click', () => { confirmCallback = null; closeModal('confirmModal'); });
     document.getElementById('confirmOkBtn').addEventListener('click', () => { const fn = confirmCallback; confirmCallback = null; closeModal('confirmModal'); if (typeof fn === 'function') fn(); });
 

@@ -222,6 +222,12 @@
       border-color: #fecaca;
     }
 
+    .btn-block {
+      width: 100%;
+      justify-content: center;
+      text-align: center;
+    }
+
     .alert-dot {
       display: none;
       width: 8px;
@@ -868,6 +874,38 @@
       gap: 4px;
     }
 
+    .pref-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .pref-row strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .pref-row span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .switch-input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     .install-box {
       background: var(--soft);
       border: 1px solid var(--line);
@@ -1105,10 +1143,27 @@
       <div class="modal-head">
         <div>
           <h2 class="modal-title">App &amp; Backup</h2>
-          <div class="modal-sub">Instale no celular, exporte, importe ou restaure cópias de segurança do TreinoPass.</div>
+          <div class="modal-sub">Preferências do cronômetro, instalação, exportação e restauração de dados.</div>
         </div>
         <button type="button" class="close-x" data-close="backupModal">✕</button>
       </div>
+
+      <div class="section-label" style="margin-top:0;">Cronômetro</div>
+      <label class="pref-row" for="keepAwakeToggle">
+        <div>
+          <strong>Manter tela ligada durante o descanso</strong>
+          <span>Evita que a tela apague enquanto o cronômetro está rodando.</span>
+        </div>
+        <input type="checkbox" id="keepAwakeToggle" class="switch-input" />
+      </label>
+
+      <label class="pref-row" for="notifyEndToggle">
+        <div>
+          <strong>Aviso por notificação</strong>
+          <span>Dispara notificação pelo navegador quando o descanso terminar.</span>
+        </div>
+        <input type="checkbox" id="notifyEndToggle" class="switch-input" />
+      </label>
 
       <div id="installSection" class="install-box">
         <div id="installIosHint" style="display:none;color:var(--ink);">
@@ -1168,6 +1223,24 @@
     </div>
   </div>
 
+  <!-- Modal Exclusão de Academia -->
+  <div id="deleteGymModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-head">
+        <div>
+          <h2 id="deleteGymTitle" class="modal-title">Excluir academia</h2>
+          <div id="deleteGymSub" class="modal-sub">Backup automático salvo antes da exclusão. Como deseja prosseguir?</div>
+        </div>
+        <button type="button" class="close-x" data-close="deleteGymModal">✕</button>
+      </div>
+      <div style="display:grid;gap:8px;margin-top:12px;">
+        <button type="button" class="btn btn-block" id="deleteGymListOnlyBtn">Excluir só da lista (manter histórico guardado)</button>
+        <button type="button" class="btn btn-danger-soft btn-block" id="deleteGymAllBtn">Excluir tudo (histórico e cargas dessa academia)</button>
+        <button type="button" class="btn btn-sm btn-block" id="deleteGymCancelBtn">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Confirmação Genérico -->
   <div id="confirmModal" class="modal-backdrop">
     <div class="modal-card" style="max-width:420px;">
@@ -1186,7 +1259,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.6.0';
+    const APP_VERSION = '2.7.0';
     const CURRENT_SCHEMA_VERSION = 2;
     const STORAGE_KEY = 'treinopass_state_v2';
     const AUTOBACKUPS_KEY = 'treinopass_autobackups';
@@ -1258,6 +1331,14 @@
       return JSON.parse(JSON.stringify(DEFAULT_WORKOUTS));
     }
 
+    function normalizeGymNameInput(rawName) {
+      return String(rawName || '').trim().replace(/\s+/g, ' ');
+    }
+
+    function normalizeGymKey(name) {
+      return normalizeGymNameInput(name).toLowerCase();
+    }
+
     function getLocalDateISO(d = new Date()) {
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -1286,6 +1367,8 @@
         historyDates: {},
         dailyRules: DEFAULT_DAILY_RULES,
         lastBackupAt: null,
+        keepScreenAwake: true,
+        notifyOnTimerEnd: false,
         timer: {
           durationSec: 120,
           running: false,
@@ -1433,21 +1516,23 @@
       const out = { ...base, ...src };
 
       const rawGyms = Array.isArray(src.gyms) ? src.gyms : base.gyms;
-      const seenGyms = new Set();
+      const seenGymKeys = new Set();
       const cleanGyms = [];
       for (const g of rawGyms) {
         if (typeof g === 'string') {
-          const trimmed = g.trim();
-          if (trimmed && !seenGyms.has(trimmed)) {
-            seenGyms.add(trimmed);
+          const trimmed = normalizeGymNameInput(g);
+          const gKey = normalizeGymKey(trimmed);
+          if (trimmed && !seenGymKeys.has(gKey)) {
+            seenGymKeys.add(gKey);
             cleanGyms.push(trimmed);
           }
         }
       }
       out.gyms = cleanGyms.length ? cleanGyms : [...base.gyms];
 
-      const candGym = typeof src.activeGym === 'string' ? src.activeGym.trim() : '';
-      out.activeGym = out.gyms.includes(candGym) ? candGym : out.gyms[0];
+      const candGym = typeof src.activeGym === 'string' ? normalizeGymNameInput(src.activeGym) : '';
+      const matchedActive = out.gyms.find((g) => normalizeGymKey(g) === normalizeGymKey(candGym));
+      out.activeGym = matchedActive || out.gyms[0];
 
       const rawWorkouts = Array.isArray(src.workouts) && src.workouts.length ? src.workouts : cloneDefaultWorkouts();
       const seenWorkoutIds = new Set();
@@ -1503,6 +1588,8 @@
       out.historyDates = src.historyDates && typeof src.historyDates === 'object' && !Array.isArray(src.historyDates) ? src.historyDates : {};
       out.dailyRules = typeof src.dailyRules === 'string' ? src.dailyRules : DEFAULT_DAILY_RULES;
       out.lastBackupAt = typeof src.lastBackupAt === 'string' && src.lastBackupAt ? src.lastBackupAt : null;
+      out.keepScreenAwake = typeof src.keepScreenAwake === 'boolean' ? src.keepScreenAwake : true;
+      out.notifyOnTimerEnd = typeof src.notifyOnTimerEnd === 'boolean' ? src.notifyOnTimerEnd : false;
 
       const rawSessions = Array.isArray(src.sessions) ? src.sessions : [];
       out.sessions = rawSessions
@@ -1614,7 +1701,7 @@
         };
       }
 
-      const gymsCount = hasGyms ? new Set(parsed.gyms.map((g) => g.trim()).filter(Boolean)).size : 0;
+      const gymsCount = hasGyms ? new Set(parsed.gyms.map((g) => normalizeGymKey(g)).filter(Boolean)).size : 0;
       const workoutsCount = parsed.workouts.length;
       const sessionsCount = Array.isArray(parsed.sessions) ? parsed.sessions.length : 0;
       const backupDateStr = parsed.lastBackupAt
@@ -1673,6 +1760,7 @@
     let state = loadState();
     let editingWorkoutId = state.activeWorkoutId;
     let confirmCallback = null;
+    let pendingDeleteGymName = null;
     let timerInterval = null;
     let alarmPlayedForCurrentRun = false;
     let storagePersistedStatus = 'verificando...';
@@ -1680,6 +1768,8 @@
     let lastUndoSnapshot = null;
     let deferredInstallPrompt = null;
     let swRegistration = null;
+    let sharedAudioCtx = null;
+    let wakeLockSentinel = null;
 
     function loadState() {
       try {
@@ -1995,23 +2085,45 @@
 
     function getLiveRemainingSec() {
       if (!state.timer.running || !state.timer.endTime) {
-        return Math.max(0, Number(state.timer.remainingSec || state.timer.durationSec || 120));
+        return Math.max(0, Number(state.timer.remainingSec ?? state.timer.durationSec ?? 120));
       }
       return Math.max(0, Math.ceil((state.timer.endTime - Date.now()) / 1000));
     }
 
-    function playAlarmSound() {
+    function getOverdueSec() {
+      if (!state.timer.endTime) return 0;
+      const diffMs = Date.now() - Number(state.timer.endTime);
+      return diffMs > 0 ? Math.floor(diffMs / 1000) : 0;
+    }
+
+    async function ensureAudioContextUnlocked() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
+        if (!AudioCtx) return null;
+        if (!sharedAudioCtx) {
+          sharedAudioCtx = new AudioCtx();
+        }
+        if (sharedAudioCtx.state === 'suspended') {
+          await sharedAudioCtx.resume();
+        }
+        return sharedAudioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function playAlarmSound() {
+      try {
+        const ctx = await ensureAudioContextUnlocked();
+        if (!ctx) return;
         const notes = [880, 1174.66, 880, 1174.66];
+        const baseTime = ctx.currentTime + 0.02;
         notes.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'sine';
           osc.frequency.value = freq;
-          const start = ctx.currentTime + idx * 0.22;
+          const start = baseTime + idx * 0.22;
           gain.gain.setValueAtTime(0.001, start);
           gain.gain.exponentialRampToValueAtTime(0.25, start + 0.03);
           gain.gain.exponentialRampToValueAtTime(0.001, start + 0.19);
@@ -2023,23 +2135,47 @@
       } catch (e) {}
     }
 
+    async function requestWakeLock() {
+      if (!state.keepScreenAwake || !state.timer.running || document.hidden) return;
+      if (!('wakeLock' in navigator) || !navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') {
+        return;
+      }
+      try {
+        if (wakeLockSentinel && !wakeLockSentinel.released) return;
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        wakeLockSentinel.addEventListener('release', () => {
+          wakeLockSentinel = null;
+        });
+      } catch (e) {}
+    }
+
+    async function releaseWakeLock() {
+      if (!wakeLockSentinel) return;
+      try {
+        if (!wakeLockSentinel.released) {
+          await wakeLockSentinel.release();
+        }
+      } catch (e) {}
+      wakeLockSentinel = null;
+    }
+
     async function triggerTimerFinishedAlert() {
       if (alarmPlayedForCurrentRun) return;
       alarmPlayedForCurrentRun = true;
+      await releaseWakeLock();
       playAlarmSound();
       if ('vibrate' in navigator) {
         try { navigator.vibrate([250, 120, 250, 120, 400]); } catch (e) {}
       }
-      if ('Notification' in window && Notification.permission === 'granted') {
+      if (state.notifyOnTimerEnd && 'Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator) {
         try {
-          new Notification('Tempo de descanso concluído!', { body: 'Hora da próxima série no TreinoPass.' });
+          const reg = await navigator.serviceWorker.ready;
+          if (reg && typeof reg.showNotification === 'function') {
+            await reg.showNotification('Tempo de descanso concluído!', {
+              body: 'Hora da próxima série no TreinoPass.'
+            });
+          }
         } catch (e) {}
-      }
-    }
-
-    async function requestNotificationPermissionIfNeeded() {
-      if ('Notification' in window && Notification.permission === 'default') {
-        try { await Notification.requestPermission(); } catch (e) {}
       }
     }
 
@@ -2049,13 +2185,19 @@
       const rem = getLiveRemainingSec();
       display.textContent = formatSec(rem);
       if (state.timer.running && rem <= 0) {
+        const overdue = getOverdueSec();
         state.timer.running = false;
         state.timer.endTime = null;
         state.timer.remainingSec = 0;
         saveState();
         display.classList.add('done');
         toggleBtn.textContent = '▶ Iniciar';
-        triggerTimerFinishedAlert();
+        releaseWakeLock();
+        if (overdue > 30) {
+          alarmPlayedForCurrentRun = true;
+        } else {
+          triggerTimerFinishedAlert();
+        }
       } else if (!state.timer.running && rem === 0) {
         display.classList.add('done');
         toggleBtn.textContent = '▶ Iniciar';
@@ -2065,8 +2207,8 @@
       }
     }
 
-    async function startTimer(seconds) {
-      await requestNotificationPermissionIfNeeded();
+    function startTimer(seconds) {
+      ensureAudioContextUnlocked();
       const sec = Math.max(5, Number(seconds || state.timer.durationSec || 120));
       alarmPlayedForCurrentRun = false;
       state.timer.running = true;
@@ -2074,6 +2216,7 @@
       state.timer.remainingSec = sec;
       saveState();
       syncTimerUI();
+      requestWakeLock();
     }
 
     function pauseTimer() {
@@ -2083,6 +2226,7 @@
       state.timer.remainingSec = rem;
       saveState();
       syncTimerUI();
+      releaseWakeLock();
     }
 
     function resetTimer() {
@@ -2093,15 +2237,22 @@
       state.timer.remainingSec = baseSec;
       saveState();
       syncTimerUI();
+      releaseWakeLock();
       document.getElementById('timerDisplay').classList.remove('done');
     }
 
     function adjustTimer(deltaSec) {
-      const current = getLiveRemainingSec();
-      const next = Math.max(5, current + deltaSec);
-      if (state.timer.running) state.timer.endTime = Date.now() + next * 1000;
-      state.timer.remainingSec = next;
-      state.timer.durationSec = next;
+      if (state.timer.running) {
+        const current = getLiveRemainingSec();
+        const next = Math.max(5, current + deltaSec);
+        state.timer.endTime = Date.now() + next * 1000;
+        state.timer.remainingSec = next;
+      } else {
+        const current = Math.max(5, Number(state.timer.remainingSec ?? state.timer.durationSec ?? 120));
+        const next = Math.max(5, current + deltaSec);
+        state.timer.remainingSec = next;
+        state.timer.durationSec = next;
+      }
       saveState();
       syncTimerUI();
     }
@@ -2377,6 +2528,7 @@
         card.querySelector('.move-up-btn')?.addEventListener('click', () => moveExercise(workout.id, idx, -1));
         card.querySelector('.move-down-btn')?.addEventListener('click', () => moveExercise(workout.id, idx, 1));
         card.querySelector('.start-ex-timer-btn')?.addEventListener('click', (e) => {
+          ensureAudioContextUnlocked();
           const sec = Number(e.currentTarget.dataset.sec || 120);
           state.timer.durationSec = sec;
           state.timer.remainingSec = sec;
@@ -2648,6 +2800,9 @@
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) {
       document.getElementById(id).classList.remove('open');
+      if (id === 'deleteGymModal') {
+        pendingDeleteGymName = null;
+      }
       if (id === 'editModal') {
         saveState();
         renderAll();
@@ -2791,6 +2946,8 @@
     }
 
     function openBackupModal() {
+      document.getElementById('keepAwakeToggle').checked = Boolean(state.keepScreenAwake);
+      document.getElementById('notifyEndToggle').checked = Boolean(state.notifyOnTimerEnd && (!('Notification' in window) || Notification.permission === 'granted'));
       document.getElementById('backupJsonArea').value = JSON.stringify(state, null, 2);
       updateBackupMetaUI();
       updateInstallUI();
@@ -2886,8 +3043,8 @@
     document.getElementById('gymSelect').addEventListener('change', (e) => { state.activeGym = e.target.value; saveState(); renderAll(); });
     document.getElementById('addGymBtn').addEventListener('click', () => {
       const name = prompt('Nome da nova academia:');
-      if (!name || !name.trim()) return;
-      addGym(name.trim());
+      if (name === null) return;
+      addGym(name);
     });
 
     document.getElementById('resetCycleBtn').addEventListener('click', () => {
@@ -2938,6 +3095,62 @@
       );
     });
 
+    document.getElementById('keepAwakeToggle').addEventListener('change', async (e) => {
+      state.keepScreenAwake = Boolean(e.target.checked);
+      saveState();
+      if (state.keepScreenAwake && state.timer.running) {
+        await requestWakeLock();
+      } else {
+        await releaseWakeLock();
+      }
+      showToast(state.keepScreenAwake ? 'Manter tela ligada ativado' : 'Manter tela ligada desativado');
+    });
+
+    document.getElementById('notifyEndToggle').addEventListener('change', async (e) => {
+      const wantOn = Boolean(e.target.checked);
+      if (!wantOn) {
+        state.notifyOnTimerEnd = false;
+        saveState();
+        showToast('Aviso por notificação desativado');
+        return;
+      }
+
+      if (!('Notification' in window) || typeof Notification.requestPermission !== 'function') {
+        e.target.checked = false;
+        state.notifyOnTimerEnd = false;
+        saveState();
+        showToast('Notificações não suportadas neste navegador.');
+        return;
+      }
+
+      if (Notification.permission === 'granted') {
+        state.notifyOnTimerEnd = true;
+        saveState();
+        showToast('Aviso por notificação ativado!');
+        return;
+      }
+
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm === 'granted') {
+          state.notifyOnTimerEnd = true;
+          e.target.checked = true;
+          saveState();
+          showToast('Aviso por notificação ativado!');
+        } else {
+          state.notifyOnTimerEnd = false;
+          e.target.checked = false;
+          saveState();
+          showToast('Permissão de notificação não concedida.');
+        }
+      } catch (err) {
+        state.notifyOnTimerEnd = false;
+        e.target.checked = false;
+        saveState();
+        showToast('Não foi possível solicitar permissão de notificação.');
+      }
+    });
+
     document.getElementById('backupBtn').addEventListener('click', openBackupModal);
     document.getElementById('bannerBackupNowBtn').addEventListener('click', exportBackupWithShare);
     document.getElementById('exportJsonBtn').addEventListener('click', exportBackupWithShare);
@@ -2963,6 +3176,7 @@
     });
 
     document.getElementById('toggleTimerBtn').addEventListener('click', () => {
+      ensureAudioContextUnlocked();
       if (state.timer.running) pauseTimer();
       else { const rem = getLiveRemainingSec(); startTimer(rem > 0 ? rem : state.timer.durationSec || 120); }
     });
@@ -3005,46 +3219,167 @@
         syncTimerUI();
         updateOnlineStatusUI();
         updateInstallUI();
+        if (state.timer.running && state.keepScreenAwake) {
+          requestWakeLock();
+        }
       }
     });
     window.addEventListener('focus', () => {
       syncTimerUI();
       updateOnlineStatusUI();
       updateInstallUI();
+      if (state.timer.running && state.keepScreenAwake) {
+        requestWakeLock();
+      }
     });
 
+    function mergeWorkoutLogs(targetGymObj, sourceGymObj) {
+      if (!sourceGymObj || typeof sourceGymObj !== 'object') return targetGymObj;
+      const dest = targetGymObj && typeof targetGymObj === 'object' ? targetGymObj : {};
+      for (const wId of Object.keys(sourceGymObj)) {
+        if (!dest[wId]) {
+          dest[wId] = sourceGymObj[wId];
+        } else if (sourceGymObj[wId] && typeof sourceGymObj[wId] === 'object') {
+          for (const exId of Object.keys(sourceGymObj[wId])) {
+            if (!dest[wId][exId]) {
+              dest[wId][exId] = sourceGymObj[wId][exId];
+            }
+          }
+        }
+      }
+      return dest;
+    }
+
+    function mergeNotesMap(targetNotesObj, sourceNotesObj) {
+      if (!sourceNotesObj || typeof sourceNotesObj !== 'object') return targetNotesObj;
+      const dest = targetNotesObj && typeof targetNotesObj === 'object' ? targetNotesObj : {};
+      for (const exId of Object.keys(sourceNotesObj)) {
+        if (!dest[exId] && sourceNotesObj[exId]) {
+          dest[exId] = sourceNotesObj[exId];
+        }
+      }
+      return dest;
+    }
+
     function addGym(rawName) {
-      const clean = String(rawName || '').trim();
+      const clean = normalizeGymNameInput(rawName);
       if (!clean) { showToast('Digite o nome da academia'); return false; }
-      if (!state.gyms.includes(clean)) state.gyms.push(clean);
+      const targetKey = normalizeGymKey(clean);
+      const exists = state.gyms.some((g) => normalizeGymKey(g) === targetKey);
+      if (exists) {
+        showToast('Já existe uma academia com esse nome.');
+        return false;
+      }
+      state.gyms.push(clean);
       state.activeGym = clean;
       saveState(); renderAll(); showToast('Academia salva: ' + clean);
       return true;
     }
 
     function renameGym(oldName, newRawName) {
-      const clean = String(newRawName || '').trim();
-      if (!clean || clean === oldName) return;
+      const clean = normalizeGymNameInput(newRawName);
+      if (!clean) {
+        showToast('Digite o nome da academia');
+        renderGymsModal();
+        return;
+      }
+      if (clean === oldName) return;
+
       const idx = state.gyms.indexOf(oldName);
       if (idx === -1) return;
-      state.gyms[idx] = clean;
-      if (state.logs[oldName]) { state.logs[clean] = state.logs[oldName]; delete state.logs[oldName]; }
-      if (state.notesByExercise[oldName]) { state.notesByExercise[clean] = state.notesByExercise[oldName]; delete state.notesByExercise[oldName]; }
-      if (Array.isArray(state.sessions)) {
-        state.sessions.forEach((s) => { if (s && s.gym === oldName) s.gym = clean; });
+
+      const targetKey = normalizeGymKey(clean);
+      const conflict = state.gyms.some((g, i) => i !== idx && normalizeGymKey(g) === targetKey);
+      if (conflict) {
+        showToast('Já existe uma academia com esse nome.');
+        renderGymsModal();
+        return;
       }
+
+      state.gyms[idx] = clean;
+
+      if (state.logs[oldName]) {
+        state.logs[clean] = mergeWorkoutLogs(state.logs[clean], state.logs[oldName]);
+        delete state.logs[oldName];
+      }
+
+      if (state.notesByExercise[oldName]) {
+        state.notesByExercise[clean] = mergeNotesMap(state.notesByExercise[clean], state.notesByExercise[oldName]);
+        delete state.notesByExercise[oldName];
+      }
+
+      if (Array.isArray(state.sessions)) {
+        state.sessions.forEach((s) => {
+          if (s && s.gym === oldName) s.gym = clean;
+        });
+      }
+
+      if (state.historyDates && typeof state.historyDates === 'object') {
+        Object.keys(state.historyDates).forEach((dateKey) => {
+          const entries = state.historyDates[dateKey];
+          if (Array.isArray(entries)) {
+            entries.forEach((it) => {
+              if (it && it.gym === oldName) it.gym = clean;
+            });
+          }
+        });
+      }
+
       if (state.activeGym === oldName) state.activeGym = clean;
       saveState(); renderAll(); renderGymsModal(); showToast('Academia atualizada para ' + clean);
     }
 
     function deleteGym(gymName) {
       if (state.gyms.length <= 1) { showToast('Mantenha pelo menos uma academia'); return; }
-      openConfirm(`Excluir "${gymName}"?`, 'A academia será removida da lista (um backup automático será salvo antes).', () => {
-        createAutoBackup(`Antes de excluir academia "${gymName}"`);
-        state.gyms = state.gyms.filter((g) => g !== gymName);
-        if (state.activeGym === gymName) state.activeGym = state.gyms[0];
-        saveState(); renderAll(); renderGymsModal(); showToast('Academia removida: ' + gymName);
-      });
+      createAutoBackup(`Antes de excluir academia "${gymName}"`);
+      pendingDeleteGymName = gymName;
+      document.getElementById('deleteGymTitle').textContent = `Excluir "${gymName}"?`;
+      document.getElementById('deleteGymSub').textContent = 'Backup automático salvo antes da exclusão. Como deseja prosseguir?';
+      openModal('deleteGymModal');
+    }
+
+    function finishGymDeletion(mode) {
+      const gymName = pendingDeleteGymName;
+      pendingDeleteGymName = null;
+      closeModal('deleteGymModal');
+      if (!gymName || state.gyms.length <= 1) return;
+
+      state.gyms = state.gyms.filter((g) => g !== gymName);
+      if (state.activeGym === gymName) state.activeGym = state.gyms[0];
+
+      if (mode === 'all') {
+        if (state.logs && state.logs[gymName]) {
+          delete state.logs[gymName];
+        }
+        if (state.notesByExercise && state.notesByExercise[gymName]) {
+          delete state.notesByExercise[gymName];
+        }
+        if (Array.isArray(state.sessions)) {
+          state.sessions = state.sessions.filter((s) => !s || s.gym !== gymName);
+        }
+        if (state.historyDates && typeof state.historyDates === 'object') {
+          Object.keys(state.historyDates).forEach((dateKey) => {
+            const entries = state.historyDates[dateKey];
+            if (Array.isArray(entries)) {
+              const filtered = entries.filter((it) => !it || it.gym !== gymName);
+              if (filtered.length > 0) {
+                state.historyDates[dateKey] = filtered;
+              } else {
+                delete state.historyDates[dateKey];
+              }
+            }
+          });
+        }
+        saveState();
+        renderAll();
+        renderGymsModal();
+        showToast(`Academia e histórico excluídos: ${gymName}`);
+      } else {
+        saveState();
+        renderAll();
+        renderGymsModal();
+        showToast(`"${gymName}" removida da lista (histórico guardado)`);
+      }
     }
 
     function openGymsModal() {
@@ -3077,6 +3412,10 @@
       openModal('rulesModal');
     }
 
+    document.getElementById('deleteGymListOnlyBtn').addEventListener('click', () => finishGymDeletion('list'));
+    document.getElementById('deleteGymAllBtn').addEventListener('click', () => finishGymDeletion('all'));
+    document.getElementById('deleteGymCancelBtn').addEventListener('click', () => closeModal('deleteGymModal'));
+
     document.getElementById('manageGymsBtn').addEventListener('click', openGymsModal);
     document.getElementById('modalAddGymBtn').addEventListener('click', () => {
       const inp = document.getElementById('newGymModalInput');
@@ -3098,6 +3437,9 @@
     registerServiceWorker();
     initPersistentStorage();
     renderAll();
+    if (state.timer.running && state.keepScreenAwake) {
+      requestWakeLock();
+    }
     timerInterval = setInterval(syncTimerUI, 250);
   </script>
 </body>

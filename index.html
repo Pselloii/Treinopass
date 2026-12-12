@@ -2904,7 +2904,6 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
         card.className = 'exercise-card';
 
         const restLabel = formatRestText(ex.restSec || 120);
-        const warmLabel = ex.warmup > 0 ? `${ex.warmup} série(s) de aquecimento` : 'Sem aquecimento';
 
         const warmupCount = Math.max(0, Number(ex.warmup || 0));
         const workingCount = Math.max(0, Number(ex.working || 0));
@@ -2970,7 +2969,7 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
               <button type="button" class="icon-btn start-ex-timer-btn" data-sec="${ex.restSec || 120}" title="Iniciar descanso deste exercício">⏱</button>
             </div>
           </div>
-          <div class="ex-meta">${warmLabel} • ${ex.working} séries válidas • ${escapeHtml(ex.reps || '8-12')} reps • Descanso: ${restLabel}</div>
+          <div class="ex-meta">${escapeHtml(ex.reps || '8-12')} reps • Descanso: ${restLabel}</div>
           ${lastHereHtml}
           ${bestOther ? `<div class="best-badge">↑ Maior em: ${escapeHtml(bestOther.gym)} (${bestOther.kg} kg)</div>` : ''}
           <div class="sets-block">${setsHtml}</div>

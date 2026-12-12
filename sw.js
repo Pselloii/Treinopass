@@ -1,4 +1,4 @@
-const CACHE_NAME = 'treinopass-v2.7.0';
+const CACHE_NAME = 'treinopass-v2.8.0';
 const PRECACHE_URLS = [
   './',
   './index.html',

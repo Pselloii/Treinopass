@@ -817,6 +817,109 @@
       background: #fafafa;
     }
 
+    .ex-picker-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ex-picker-dropdown {
+      display: none;
+      margin-top: 6px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #ffffff;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+      max-height: 220px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      z-index: 25;
+    }
+
+    .ex-picker-dropdown.open {
+      display: block;
+    }
+
+    .ex-picker-header {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--line);
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 2;
+    }
+
+    .ex-picker-option {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid #f1f5f9;
+      background: #ffffff;
+      color: var(--ink);
+      padding: 9px 11px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ex-picker-option:last-child {
+      border-bottom: 0;
+    }
+
+    .ex-picker-option:hover,
+    .ex-picker-option.active {
+      background: var(--soft);
+      font-weight: 700;
+    }
+
+    .ex-picker-tag {
+      font-size: 10.5px;
+      color: var(--muted);
+      background: var(--soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ex-picker-add-btn {
+      width: 100%;
+      border: 0;
+      border-top: 1px solid var(--line);
+      background: #f0fdf4;
+      color: #166534;
+      padding: 10px 11px;
+      text-align: left;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ex-picker-add-btn:hover {
+      background: #dcfce7;
+    }
+
+    .ex-picker-empty {
+      padding: 10px 11px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
     .mini-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -1259,7 +1362,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.7.0';
+    const APP_VERSION = '2.8.0';
     const CURRENT_SCHEMA_VERSION = 2;
     const STORAGE_KEY = 'treinopass_state_v2';
     const AUTOBACKUPS_KEY = 'treinopass_autobackups';
@@ -1322,6 +1425,136 @@
       }
     ];
 
+    const EXERCISE_CATALOG_BASE = [
+      { name: 'Supino reto com barra', muscle: 'Peito' },
+      { name: 'Supino reto com halteres', muscle: 'Peito' },
+      { name: 'Supino reto na máquina', muscle: 'Peito' },
+      { name: 'Supino reto no Smith', muscle: 'Peito' },
+      { name: 'Supino inclinado com barra', muscle: 'Peito' },
+      { name: 'Supino inclinado com halteres', muscle: 'Peito' },
+      { name: 'Supino inclinado na máquina', muscle: 'Peito' },
+      { name: 'Supino inclinado no Smith', muscle: 'Peito' },
+      { name: 'Supino declinado com barra', muscle: 'Peito' },
+      { name: 'Supino declinado com halteres', muscle: 'Peito' },
+      { name: 'Supino declinado na máquina', muscle: 'Peito' },
+      { name: 'Crucifixo reto com halteres', muscle: 'Peito' },
+      { name: 'Crucifixo inclinado com halteres', muscle: 'Peito' },
+      { name: 'Crucifixo na máquina (Peck Deck)', muscle: 'Peito' },
+      { name: 'Crucifixo no cabo / polia', muscle: 'Peito' },
+      { name: 'Crossover (polia alta, média e baixa)', muscle: 'Peito' },
+      { name: 'Pullover com halter', muscle: 'Peito' },
+      { name: 'Pullover na máquina / cabo', muscle: 'Peito' },
+      { name: 'Paralelas / Mergulho para peito', muscle: 'Peito' },
+      { name: 'Flexão de braço', muscle: 'Peito' },
+
+      { name: 'Puxada alta aberta (pulley frente)', muscle: 'Costas' },
+      { name: 'Puxada alta fechada / pegada neutra', muscle: 'Costas' },
+      { name: 'Puxada alta supinada', muscle: 'Costas' },
+      { name: 'Puxada alta unilateral na polia', muscle: 'Costas' },
+      { name: 'Barra fixa (pegada pronada)', muscle: 'Costas' },
+      { name: 'Barra fixa (pegada supinada)', muscle: 'Costas' },
+      { name: 'Barra fixa (pegada neutra)', muscle: 'Costas' },
+      { name: 'Remada curvada com barra', muscle: 'Costas' },
+      { name: 'Remada curvada com halteres', muscle: 'Costas' },
+      { name: 'Remada baixa na polia (triângulo / barra)', muscle: 'Costas' },
+      { name: 'Remada unilateral com halter (serrote)', muscle: 'Costas' },
+      { name: 'Remada na máquina articulada', muscle: 'Costas' },
+      { name: 'Remada cavalinho (T-bar)', muscle: 'Costas' },
+      { name: 'Pulldown na polia (braços estendidos)', muscle: 'Costas' },
+      { name: 'Levantamento terra tradicional', muscle: 'Costas' },
+      { name: 'Hiperextensão lombar / Banco romano', muscle: 'Costas' },
+
+      { name: 'Desenvolvimento com barra (militar)', muscle: 'Ombro' },
+      { name: 'Desenvolvimento com halteres', muscle: 'Ombro' },
+      { name: 'Desenvolvimento na máquina', muscle: 'Ombro' },
+      { name: 'Desenvolvimento no Smith', muscle: 'Ombro' },
+      { name: 'Elevação lateral com halteres', muscle: 'Ombro' },
+      { name: 'Elevação lateral na polia / cabo', muscle: 'Ombro' },
+      { name: 'Elevação lateral na máquina', muscle: 'Ombro' },
+      { name: 'Elevação frontal com halteres', muscle: 'Ombro' },
+      { name: 'Elevação frontal na barra / anilha', muscle: 'Ombro' },
+      { name: 'Elevação frontal na polia / cabo', muscle: 'Ombro' },
+      { name: 'Crucifixo inverso na máquina (voador inverso)', muscle: 'Ombro' },
+      { name: 'Crucifixo inverso com halteres', muscle: 'Ombro' },
+      { name: 'Crucifixo inverso na polia / cabo', muscle: 'Ombro' },
+      { name: 'Remada alta com barra', muscle: 'Ombro' },
+      { name: 'Remada alta na polia', muscle: 'Ombro' },
+      { name: 'Encolhimento de ombros com halteres (trapézio)', muscle: 'Ombro' },
+      { name: 'Encolhimento de ombros com barra / Smith', muscle: 'Ombro' },
+
+      { name: 'Rosca direta com barra reta', muscle: 'Bíceps' },
+      { name: 'Rosca direta com barra W', muscle: 'Bíceps' },
+      { name: 'Rosca direta na polia / cabo', muscle: 'Bíceps' },
+      { name: 'Rosca alternada com halteres', muscle: 'Bíceps' },
+      { name: 'Rosca simultânea com halteres', muscle: 'Bíceps' },
+      { name: 'Rosca martelo com halteres', muscle: 'Bíceps' },
+      { name: 'Rosca martelo na corda (polia)', muscle: 'Bíceps' },
+      { name: 'Rosca Scott (barra ou halteres)', muscle: 'Bíceps' },
+      { name: 'Rosca Scott na máquina', muscle: 'Bíceps' },
+      { name: 'Rosca concentrada', muscle: 'Bíceps' },
+      { name: 'Rosca inclinada no banco com halteres', muscle: 'Bíceps' },
+      { name: 'Rosca spider', muscle: 'Bíceps' },
+      { name: 'Rosca inversa (pegada pronada)', muscle: 'Bíceps' },
+
+      { name: 'Tríceps na polia (barra reta)', muscle: 'Tríceps' },
+      { name: 'Tríceps corda na polia', muscle: 'Tríceps' },
+      { name: 'Tríceps na polia (pegada supinada / invertida)', muscle: 'Tríceps' },
+      { name: 'Tríceps francês com halter', muscle: 'Tríceps' },
+      { name: 'Tríceps francês na polia / cabo (overhead)', muscle: 'Tríceps' },
+      { name: 'Tríceps testa com barra W / reta', muscle: 'Tríceps' },
+      { name: 'Tríceps testa com halteres', muscle: 'Tríceps' },
+      { name: 'Tríceps testa na polia', muscle: 'Tríceps' },
+      { name: 'Tríceps coice com halter', muscle: 'Tríceps' },
+      { name: 'Tríceps coice na polia', muscle: 'Tríceps' },
+      { name: 'Mergulho no banco', muscle: 'Tríceps' },
+      { name: 'Mergulho nas paralelas (foco tríceps)', muscle: 'Tríceps' },
+      { name: 'Supino fechado', muscle: 'Tríceps' },
+
+      { name: 'Agachamento livre com barra', muscle: 'Quadríceps' },
+      { name: 'Agachamento no Smith', muscle: 'Quadríceps' },
+      { name: 'Agachamento hack machine', muscle: 'Quadríceps' },
+      { name: 'Agachamento goblet (halter ou kettlebell)', muscle: 'Quadríceps' },
+      { name: 'Agachamento búlgaro', muscle: 'Quadríceps' },
+      { name: 'Agachamento sumô', muscle: 'Quadríceps' },
+      { name: 'Afundo / Passada com halteres ou barra', muscle: 'Quadríceps' },
+      { name: 'Leg press 45°', muscle: 'Quadríceps' },
+      { name: 'Leg press horizontal', muscle: 'Quadríceps' },
+      { name: 'Cadeira extensora', muscle: 'Quadríceps' },
+      { name: 'Cadeira extensora unilateral', muscle: 'Quadríceps' },
+      { name: 'Subida no banco / Step up', muscle: 'Quadríceps' },
+
+      { name: 'Mesa flexora', muscle: 'Posterior' },
+      { name: 'Cadeira flexora', muscle: 'Posterior' },
+      { name: 'Flexora vertical / em pé', muscle: 'Posterior' },
+      { name: 'Stiff com barra', muscle: 'Posterior' },
+      { name: 'Stiff com halteres', muscle: 'Posterior' },
+      { name: 'Levantamento terra romeno (RDL)', muscle: 'Posterior' },
+      { name: 'Elevação pélvica com barra', muscle: 'Glúteos' },
+      { name: 'Elevação pélvica na máquina', muscle: 'Glúteos' },
+      { name: 'Ponte de glúteos', muscle: 'Glúteos' },
+      { name: 'Cadeira abdutora', muscle: 'Glúteos' },
+      { name: 'Abdução de quadril na polia', muscle: 'Glúteos' },
+      { name: 'Coice de glúteo na polia / máquina', muscle: 'Glúteos' },
+      { name: 'Cadeira adutora', muscle: 'Adutores' },
+
+      { name: 'Panturrilha em pé na máquina', muscle: 'Panturrilha' },
+      { name: 'Panturrilha em pé no Smith / livre', muscle: 'Panturrilha' },
+      { name: 'Panturrilha sentado na máquina (gêmeos)', muscle: 'Panturrilha' },
+      { name: 'Panturrilha no leg press', muscle: 'Panturrilha' },
+      { name: 'Panturrilha em pé unilateral', muscle: 'Panturrilha' },
+
+      { name: 'Abdominal supra no solo / colchonete', muscle: 'Abdômen' },
+      { name: 'Abdominal supra na máquina', muscle: 'Abdômen' },
+      { name: 'Abdominal infra (elevação de pernas)', muscle: 'Abdômen' },
+      { name: 'Abdominal infra nas paralelas / barra fixa', muscle: 'Abdômen' },
+      { name: 'Abdominal remador', muscle: 'Abdômen' },
+      { name: 'Abdominal oblíquo / bicicleta', muscle: 'Abdômen' },
+      { name: 'Abdominal na polia / cabo (crunch)', muscle: 'Abdômen' },
+      { name: 'Prancha abdominal isométrica', muscle: 'Core' },
+      { name: 'Prancha lateral', muscle: 'Core' },
+      { name: 'Roda abdominal (ab wheel)', muscle: 'Core' }
+    ];
+
     const DEFAULT_DAILY_RULES = [
       '• A última série de trabalho vai até a falha técnica; nas demais, deixe 1 a 3 repetições na reserva.',
       '• Registre carga e repetições em cada série e use o cronômetro para respeitar o descanso.'
@@ -1329,6 +1562,15 @@
 
     function cloneDefaultWorkouts() {
       return JSON.parse(JSON.stringify(DEFAULT_WORKOUTS));
+    }
+
+    function normalizeSearchText(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/\s+/g, ' ')
+        .trim();
     }
 
     function normalizeGymNameInput(rawName) {
@@ -1358,6 +1600,7 @@
         gyms: ['Alpha Fitness', 'Selfit'],
         activeGym: 'Alpha Fitness',
         workouts: cloneDefaultWorkouts(),
+        customExercises: [],
         activeWorkoutId: 'push',
         cycleNumber: 1,
         completedInCycle: [],
@@ -1534,6 +1777,32 @@
       const matchedActive = out.gyms.find((g) => normalizeGymKey(g) === normalizeGymKey(candGym));
       out.activeGym = matchedActive || out.gyms[0];
 
+      const rawCustomEx = Array.isArray(src.customExercises) ? src.customExercises : [];
+      const seenCustomKeys = new Set();
+      const cleanCustomEx = [];
+      rawCustomEx.forEach((item) => {
+        if (typeof item === 'string') {
+          const nm = item.trim().replace(/\s+/g, ' ');
+          const k = normalizeSearchText(nm);
+          if (nm && !seenCustomKeys.has(k)) {
+            seenCustomKeys.add(k);
+            cleanCustomEx.push({ name: nm, muscle: 'Personalizado', custom: true });
+          }
+        } else if (item && typeof item === 'object' && typeof item.name === 'string') {
+          const nm = item.name.trim().replace(/\s+/g, ' ');
+          const k = normalizeSearchText(nm);
+          if (nm && !seenCustomKeys.has(k)) {
+            seenCustomKeys.add(k);
+            cleanCustomEx.push({
+              name: nm,
+              muscle: typeof item.muscle === 'string' && item.muscle.trim() ? item.muscle.trim() : 'Personalizado',
+              custom: true
+            });
+          }
+        }
+      });
+      out.customExercises = cleanCustomEx;
+
       const rawWorkouts = Array.isArray(src.workouts) && src.workouts.length ? src.workouts : cloneDefaultWorkouts();
       const seenWorkoutIds = new Set();
       const cleanWorkouts = [];
@@ -1653,6 +1922,60 @@
       return out;
     }
 
+    function getFullExerciseCatalog() {
+      const merged = [];
+      const seen = new Set();
+
+      const customList = Array.isArray(state.customExercises) ? state.customExercises : [];
+      customList.forEach((item) => {
+        if (!item || typeof item.name !== 'string') return;
+        const cleanName = item.name.trim().replace(/\s+/g, ' ');
+        const key = normalizeSearchText(cleanName);
+        if (!cleanName || seen.has(key)) return;
+        seen.add(key);
+        merged.push({
+          name: cleanName,
+          muscle: item.muscle || 'Personalizado',
+          custom: true
+        });
+      });
+
+      EXERCISE_CATALOG_BASE.forEach((item) => {
+        const cleanName = String(item.name || '').trim().replace(/\s+/g, ' ');
+        const key = normalizeSearchText(cleanName);
+        if (!cleanName || seen.has(key)) return;
+        seen.add(key);
+        merged.push({
+          name: cleanName,
+          muscle: item.muscle || '',
+          custom: false
+        });
+      });
+
+      return merged;
+    }
+
+    function registerCustomExerciseInCatalog(rawName, muscleHint = '') {
+      const cleanName = String(rawName || '').trim().replace(/\s+/g, ' ');
+      if (!cleanName) return false;
+      const targetKey = normalizeSearchText(cleanName);
+      const existsInBase = EXERCISE_CATALOG_BASE.some((item) => normalizeSearchText(item.name) === targetKey);
+      if (!Array.isArray(state.customExercises)) state.customExercises = [];
+      const existsInCustom = state.customExercises.some((item) => item && normalizeSearchText(item.name) === targetKey);
+
+      if (existsInBase || existsInCustom) {
+        return false;
+      }
+
+      state.customExercises.unshift({
+        name: cleanName,
+        muscle: muscleHint && muscleHint.trim() ? muscleHint.trim() : 'Personalizado',
+        custom: true
+      });
+      saveState();
+      return true;
+    }
+
     function getAutoBackups() {
       try {
         const raw = localStorage.getItem(AUTOBACKUPS_KEY);
@@ -1710,7 +2033,10 @@
 
       return {
         valid: true,
-        summary: `• Academias: ${gymsCount}\n• Treinos: ${workoutsCount}\n• Sessões no histórico: ${sessionsCount}\n• Data do backup: ${backupDateStr}`
+        summary: `• Academias: ${gymsCount}
+• Treinos: ${workoutsCount}
+• Sessões no histórico: ${sessionsCount}
+• Data do backup: ${backupDateStr}`
       };
     }
 
@@ -1759,6 +2085,7 @@
 
     let state = loadState();
     let editingWorkoutId = state.activeWorkoutId;
+    let activePickerExIdx = null;
     let confirmCallback = null;
     let pendingDeleteGymName = null;
     let timerInterval = null;
@@ -1945,7 +2272,10 @@
         row.querySelector('button').addEventListener('click', () => {
           openConfirm(
             'Restaurar backup automático?',
-            `Motivo: ${item.reason}\nData: ${formatDateTimeBR(item.createdAt)}\n\nAntes de restaurar, uma cópia do seu estado atual será salva nos backups automáticos.`,
+            `Motivo: ${item.reason}
+Data: ${formatDateTimeBR(item.createdAt)}
+
+Antes de restaurar, uma cópia do seu estado atual será salva nos backups automáticos.`,
             () => {
               createAutoBackup('Antes de restaurar backup automático');
               state = normalizeState(migrateState(item.data));
@@ -2652,11 +2982,17 @@
 
       let msg = '';
       if (setsWithLoadCount > 0) {
-        msg = `Serão salvas ${setsWithLoadCount} série(s) com carga no histórico de ${gym}.\n\nOs campos de kg e reps deste treino nesta academia serão limpos para a próxima sessão (suas observações permanecem).`;
+        msg = `Serão salvas ${setsWithLoadCount} série(s) com carga no histórico de ${gym}.
+
+Os campos de kg e reps deste treino nesta academia serão limpos para a próxima sessão (suas observações permanecem).`;
       } else if (anyFilledSetsCount > 0) {
-        msg = `Nenhuma série tem carga (kg) preenchida (apenas repetições).\n\nDeseja concluir ${workout.name} em ${gym} mesmo assim?`;
+        msg = `Nenhuma série tem carga (kg) preenchida (apenas repetições).
+
+Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
       } else {
-        msg = `Nenhuma série com carga foi preenchida neste treino.\n\nDeseja concluir ${workout.name} em ${gym} mesmo assim?`;
+        msg = `Nenhuma série com carga foi preenchida neste treino.
+
+Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
       }
 
       openConfirm(`Concluir ${workout.name}?`, msg, () => {
@@ -2804,6 +3140,7 @@
         pendingDeleteGymName = null;
       }
       if (id === 'editModal') {
+        activePickerExIdx = null;
         saveState();
         renderAll();
       }
@@ -2811,8 +3148,84 @@
 
     function openEditWorkoutsModal() {
       editingWorkoutId = state.activeWorkoutId;
+      activePickerExIdx = null;
       renderEditModal();
       openModal('editModal');
+    }
+
+    function renderExercisePickerDropdown(dropdownEl, currentEdit, ex, exIdx, queryText) {
+      if (!dropdownEl) return;
+      const catalog = getFullExerciseCatalog();
+      const q = normalizeSearchText(queryText);
+      const filtered = q
+        ? catalog.filter((item) => normalizeSearchText(item.name).includes(q) || normalizeSearchText(item.muscle).includes(q))
+        : catalog;
+
+      const trimmedTyped = String(queryText || '').trim().replace(/\s+/g, ' ');
+      const exactMatch = trimmedTyped
+        ? catalog.some((item) => normalizeSearchText(item.name) === normalizeSearchText(trimmedTyped))
+        : false;
+
+      dropdownEl.innerHTML = '';
+
+      const header = document.createElement('div');
+      header.className = 'ex-picker-header';
+      header.innerHTML = `
+        <span>${q ? `Filtrados: ${filtered.length}` : `Todos os exercícios (${filtered.length})`}</span>
+        <span>Role para escolher</span>
+      `;
+      dropdownEl.appendChild(header);
+
+      if (!filtered.length) {
+        const empty = document.createElement('div');
+        empty.className = 'ex-picker-empty';
+        empty.textContent = 'Nenhum exercício encontrado com esse filtro.';
+        dropdownEl.appendChild(empty);
+      } else {
+        filtered.forEach((item) => {
+          const optBtn = document.createElement('button');
+          optBtn.type = 'button';
+          const isCurrent = normalizeSearchText(ex.name) === normalizeSearchText(item.name);
+          optBtn.className = 'ex-picker-option' + (isCurrent ? ' active' : '');
+          optBtn.innerHTML = `
+            <span>${escapeHtml(item.name)}</span>
+            <span class="ex-picker-tag">${escapeHtml(item.custom ? 'Salvo' : (item.muscle || 'Exercício'))}</span>
+          `;
+          optBtn.addEventListener('mousedown', (ev) => ev.preventDefault());
+          optBtn.addEventListener('click', () => {
+            ex.name = item.name;
+            if (item.muscle && item.muscle !== 'Personalizado') {
+              ex.muscle = item.muscle;
+            }
+            activePickerExIdx = null;
+            saveState();
+            renderEditModal();
+          });
+          dropdownEl.appendChild(optBtn);
+        });
+      }
+
+      if (trimmedTyped && !exactMatch) {
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'ex-picker-add-btn';
+        addBtn.innerHTML = `
+          <span>+ Adicionar "${escapeHtml(trimmedTyped)}" à lista</span>
+          <span>Cadastrar</span>
+        `;
+        addBtn.addEventListener('mousedown', (ev) => ev.preventDefault());
+        addBtn.addEventListener('click', () => {
+          registerCustomExerciseInCatalog(trimmedTyped, ex.muscle || 'Personalizado');
+          ex.name = trimmedTyped;
+          activePickerExIdx = null;
+          saveState();
+          renderEditModal();
+          showToast('Exercício adicionado à lista!');
+        });
+        dropdownEl.appendChild(addBtn);
+      }
+
+      dropdownEl.classList.add('open');
     }
 
     function renderEditModal() {
@@ -2829,7 +3242,7 @@
             <button type="button" class="icon-btn" ${state.workouts.length <= 1 ? 'disabled' : ''}>✕</button>
           </div>
         `;
-        row.addEventListener('click', () => { editingWorkoutId = w.id; renderEditModal(); });
+        row.addEventListener('click', () => { editingWorkoutId = w.id; activePickerExIdx = null; renderEditModal(); });
         const [upBtn, downBtn, delBtn] = row.querySelectorAll('button');
         upBtn.addEventListener('click', () => {
           const t = state.workouts[idx - 1]; state.workouts[idx - 1] = state.workouts[idx]; state.workouts[idx] = t;
@@ -2844,6 +3257,7 @@
           state.workouts.splice(idx, 1);
           if (editingWorkoutId === w.id) editingWorkoutId = state.workouts[0].id;
           if (state.activeWorkoutId === w.id) state.activeWorkoutId = state.workouts[0].id;
+          activePickerExIdx = null;
           saveState(); renderEditModal();
         });
         seqList.appendChild(row);
@@ -2865,12 +3279,15 @@
         const card = document.createElement('div');
         card.className = 'edit-ex-card';
         card.innerHTML = `
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span style="font-size:12px;font-weight:700;color:var(--muted);">${idx + 1}.</span>
-            <input type="text" class="text-input ex-name-inp" value="${escapeAttr(ex.name)}" />
-            <button type="button" class="icon-btn ex-up" ${idx === 0 ? 'disabled' : ''}>▲</button>
-            <button type="button" class="icon-btn ex-down" ${idx === currentEdit.exercises.length - 1 ? 'disabled' : ''}>▼</button>
-            <button type="button" class="icon-btn ex-del">✕</button>
+          <div style="display:flex;align-items:flex-start;gap:6px;">
+            <span style="font-size:12px;font-weight:700;color:var(--muted);padding-top:10px;">${idx + 1}.</span>
+            <div class="ex-picker-wrap">
+              <input type="text" class="text-input ex-name-inp" value="${escapeAttr(ex.name)}" placeholder="Toque para escolher ou digite para filtrar..." autocomplete="off" />
+              <div class="ex-picker-dropdown"></div>
+            </div>
+            <button type="button" class="icon-btn ex-up" style="margin-top:5px;" ${idx === 0 ? 'disabled' : ''}>▲</button>
+            <button type="button" class="icon-btn ex-down" style="margin-top:5px;" ${idx === currentEdit.exercises.length - 1 ? 'disabled' : ''}>▼</button>
+            <button type="button" class="icon-btn ex-del" style="margin-top:5px;">✕</button>
           </div>
           <div class="mini-grid">
             <div><label>Aquec.</label><input type="number" min="0" max="10" class="text-input ex-warm" value="${Number(ex.warmup || 0)}" /></div>
@@ -2879,7 +3296,30 @@
             <div><label>Descanso (s)</label><input type="number" min="15" max="600" step="15" class="text-input ex-rest" value="${Number(ex.restSec || 120)}" /></div>
           </div>
         `;
-        card.querySelector('.ex-name-inp').addEventListener('input', (e) => { ex.name = e.target.value; saveState(); });
+
+        const nameInputEl = card.querySelector('.ex-name-inp');
+        const dropdownEl = card.querySelector('.ex-picker-dropdown');
+
+        const openThisPicker = () => {
+          activePickerExIdx = idx;
+          exWrap.querySelectorAll('.ex-picker-dropdown').forEach((dd, dIdx) => {
+            if (dIdx !== idx) dd.classList.remove('open');
+          });
+          renderExercisePickerDropdown(dropdownEl, currentEdit, ex, idx, nameInputEl.value);
+        };
+
+        nameInputEl.addEventListener('focus', openThisPicker);
+        nameInputEl.addEventListener('click', openThisPicker);
+        nameInputEl.addEventListener('input', (e) => {
+          ex.name = e.target.value;
+          saveState();
+          renderExercisePickerDropdown(dropdownEl, currentEdit, ex, idx, e.target.value);
+        });
+
+        if (activePickerExIdx === idx) {
+          renderExercisePickerDropdown(dropdownEl, currentEdit, ex, idx, ex.name);
+        }
+
         card.querySelector('.ex-warm').addEventListener('input', (e) => { ex.warmup = Math.max(0, Number(e.target.value || 0)); saveState(); });
         card.querySelector('.ex-work').addEventListener('input', (e) => { ex.working = Math.max(1, Number(e.target.value || 1)); saveState(); });
         card.querySelector('.ex-reps').addEventListener('input', (e) => { ex.reps = e.target.value; saveState(); });
@@ -2887,19 +3327,30 @@
         card.querySelector('.ex-up').addEventListener('click', () => {
           if (idx === 0) return;
           const tmp = currentEdit.exercises[idx - 1]; currentEdit.exercises[idx - 1] = currentEdit.exercises[idx]; currentEdit.exercises[idx] = tmp;
+          activePickerExIdx = idx - 1;
           saveState(); renderEditModal();
         });
         card.querySelector('.ex-down').addEventListener('click', () => {
           if (idx >= currentEdit.exercises.length - 1) return;
           const tmp = currentEdit.exercises[idx + 1]; currentEdit.exercises[idx + 1] = currentEdit.exercises[idx]; currentEdit.exercises[idx] = tmp;
+          activePickerExIdx = idx + 1;
           saveState(); renderEditModal();
         });
         card.querySelector('.ex-del').addEventListener('click', () => {
-          currentEdit.exercises.splice(idx, 1); saveState(); renderEditModal();
+          currentEdit.exercises.splice(idx, 1);
+          activePickerExIdx = null;
+          saveState(); renderEditModal();
         });
         exWrap.appendChild(card);
       });
     }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.ex-picker-wrap')) {
+        activePickerExIdx = null;
+        document.querySelectorAll('.ex-picker-dropdown.open').forEach((dd) => dd.classList.remove('open'));
+      }
+    });
 
     function openCalendarModal() {
       const now = new Date();
@@ -3013,7 +3464,9 @@
 
       openConfirm(
         'Confirmar importação de backup?',
-        `${check.summary}\n\nUm backup automático dos seus dados atuais será salvo antes da substituição.`,
+        `${check.summary}
+
+Um backup automático dos seus dados atuais será salvo antes da substituição.`,
         () => {
           createAutoBackup(`Antes de ${sourceLabel}`);
           state = normalizeState(migrateState(parsed));
@@ -3074,7 +3527,8 @@
     document.getElementById('addExerciseBtn').addEventListener('click', () => {
       const currentEdit = state.workouts.find((w) => w.id === editingWorkoutId) || state.workouts[0];
       if (!currentEdit) return;
-      currentEdit.exercises.push({ id: 'ex-' + Date.now(), name: 'Novo exercício', muscle: '', warmup: 0, working: 3, reps: '8-12', restSec: 120 });
+      currentEdit.exercises.push({ id: 'ex-' + Date.now(), name: '', muscle: '', warmup: 0, working: 3, reps: '8-12', restSec: 120 });
+      activePickerExIdx = currentEdit.exercises.length - 1;
       saveState(); renderEditModal();
     });
 
@@ -3087,6 +3541,7 @@
           state.workouts = cloneDefaultWorkouts();
           state.activeWorkoutId = state.workouts[0].id;
           editingWorkoutId = state.activeWorkoutId;
+          activePickerExIdx = null;
           saveState();
           renderEditModal();
           renderAll();

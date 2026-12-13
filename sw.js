@@ -1,10 +1,11 @@
-const CACHE_NAME = 'treinopass-v2.9.0';
+const CACHE_NAME = 'treinopass-v2.9.1';
 const PRECACHE_URLS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './icon-maskable-512.png'
 ];
 
 self.addEventListener('install', (event) => {

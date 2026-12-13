@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#020a2a" />
+  <meta name="theme-color" content="#0b0f17" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Haltera" />
@@ -12,29 +12,32 @@
   <title>Haltera</title>
   <style>
     :root {
-      --bg: #020a2a;
-      --surface: #050f33;
-      --surface-elevated: #0b1d5c;
-      --primary: #1d4ed8;
+      --bg: #0b0f17;
+      --card: #131a26;
+      --surface: #182030;
+      --input: #0b0f17;
+      --border: #2a3447;
+      --text: #e8ecf2;
+      --text-muted: #8b97aa;
+      --action: #ff8a00;
+      --action-hover: #ffa31f;
+      --on-action: #0b0f17;
+      --accent: #3b6fe0;
       --glow: #22d3ee;
-      --accent: #ff8a00;
-      --accent-hover: #ffb020;
-      --text: #e5e9f0;
-      --text-muted: #94a3b8;
+      --warmup-bg: #2a1f14;
+      --warmup-border: #8a5a1f;
+      --warmup-text: #ffd9a0;
+      --secondary-btn: #1c2536;
       --ok: #16a34a;
       --danger: #dc2626;
-      --border: rgba(148, 163, 184, 0.24);
-      --border-strong: rgba(148, 163, 184, 0.38);
-      --glow-border: rgba(34, 211, 238, 0.45);
-      --glow-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
-      --backdrop: rgba(2, 10, 42, 0.78);
-      --dock-bg: rgba(5, 15, 51, 0.96);
+      --focus-ring: 0 0 0 2px rgba(59, 111, 224, 0.35);
+      --keyboard-ring: 0 0 0 2px rgba(34, 211, 238, 0.35);
+      --backdrop: rgba(11, 15, 23, 0.82);
+      --dock-bg: #131a26;
       --ok-bg: rgba(22, 163, 74, 0.18);
-      --ok-border: rgba(22, 163, 74, 0.48);
+      --ok-border: rgba(22, 163, 74, 0.5);
       --danger-bg: rgba(220, 38, 38, 0.18);
-      --danger-border: rgba(220, 38, 38, 0.48);
-      --accent-bg: rgba(255, 138, 0, 0.16);
-      --accent-border: rgba(255, 138, 0, 0.48);
+      --danger-border: rgba(220, 38, 38, 0.5);
       --radius: 16px;
     }
 
@@ -63,9 +66,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: var(--surface-elevated);
+      background: var(--surface);
       color: var(--text);
-      border: 1px solid var(--glow-border);
+      border: 1px solid var(--border);
       padding: 10px 14px;
       border-radius: 14px;
       margin-bottom: 12px;
@@ -77,8 +80,8 @@
     }
 
     .update-banner button {
-      background: var(--accent);
-      color: var(--bg);
+      background: var(--action);
+      color: var(--on-action);
       border: 0;
       border-radius: 999px;
       padding: 6px 12px;
@@ -90,7 +93,7 @@
 
     .update-banner button:hover,
     .update-banner button:active {
-      background: var(--accent-hover);
+      background: var(--action-hover);
     }
 
     .storage-warn-banner {
@@ -152,7 +155,7 @@
       gap: 6px;
       font-size: 12px;
       color: var(--text-muted);
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--border);
       padding: 4px 10px;
       border-radius: 999px;
@@ -167,9 +170,9 @@
 
     .status-pill.offline-pill {
       display: none;
-      background: var(--accent-bg);
-      color: var(--text);
-      border-color: var(--accent-border);
+      background: var(--warmup-bg);
+      color: var(--warmup-text);
+      border-color: var(--warmup-border);
       font-weight: 700;
     }
 
@@ -189,7 +192,7 @@
     }
 
     .status-pill.offline-pill .dot {
-      background: var(--accent);
+      background: var(--action);
     }
 
     .ver-badge {
@@ -206,7 +209,7 @@
 
     .btn {
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--secondary-btn);
       color: var(--text);
       border-radius: 12px;
       padding: 8px 12px;
@@ -220,31 +223,27 @@
     }
 
     .btn:hover {
-      border-color: var(--primary);
+      border-color: var(--text-muted);
     }
 
     .btn:focus-visible {
       outline: none;
       border-color: var(--glow);
-      box-shadow: var(--glow-shadow);
-    }
-
-    .btn:active {
-      transform: scale(0.99);
+      box-shadow: var(--keyboard-ring);
     }
 
     .btn-primary {
-      background: var(--accent);
-      color: var(--bg);
-      border-color: var(--accent);
+      background: var(--action);
+      color: var(--on-action);
+      border-color: var(--action);
       font-weight: 700;
     }
 
     .btn-primary:hover,
     .btn-primary:active {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-      color: var(--bg);
+      background: var(--action-hover);
+      border-color: var(--action-hover);
+      color: var(--on-action);
     }
 
     .btn-sm {
@@ -270,8 +269,7 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 0 2px var(--surface);
+      background: var(--action);
     }
 
     .alert-dot.show {
@@ -289,8 +287,8 @@
       flex: 1;
       height: 44px;
       border-radius: 12px;
-      border: 1.5px solid var(--border-strong);
-      background: var(--surface);
+      border: 1px solid var(--border);
+      background: var(--card);
       color: var(--text);
       padding: 0 14px;
       font-size: 14.5px;
@@ -303,22 +301,18 @@
     }
 
     .gym-picker-btn:hover {
-      border-color: var(--primary);
+      border-color: var(--text-muted);
     }
 
     .gym-picker-btn:focus-visible {
       outline: none;
       border-color: var(--glow);
-      box-shadow: var(--glow-shadow);
-    }
-
-    .gym-picker-btn:active {
-      transform: scale(0.99);
+      box-shadow: var(--keyboard-ring);
     }
 
     .gym-picker-chevron {
       font-size: 12px;
-      color: var(--glow);
+      color: var(--text-muted);
     }
 
     .gym-option-list {
@@ -329,8 +323,8 @@
 
     .gym-option-btn {
       width: 100%;
-      border: 1.5px solid var(--border);
-      background: var(--surface);
+      border: 1px solid var(--border);
+      background: var(--card);
       color: var(--text);
       border-radius: 13px;
       padding: 12px 14px;
@@ -345,19 +339,19 @@
     }
 
     .gym-option-btn:hover {
-      border-color: var(--primary);
+      border-color: var(--text-muted);
     }
 
     .gym-option-btn.selected {
-      background: var(--primary);
+      background: var(--secondary-btn);
       color: var(--text);
-      border-color: var(--glow);
+      border-color: var(--accent);
     }
 
     .gym-option-check {
       font-size: 13px;
       font-weight: 800;
-      color: var(--glow);
+      color: var(--accent);
     }
 
     .tabs-scroll {
@@ -375,7 +369,7 @@
 
     .tab-btn {
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--card);
       color: var(--text);
       border-radius: 999px;
       padding: 7px 13px;
@@ -389,13 +383,13 @@
     }
 
     .tab-btn:hover {
-      border-color: var(--primary);
+      border-color: var(--text-muted);
     }
 
     .tab-btn.active {
-      background: var(--primary);
+      background: var(--secondary-btn);
       color: var(--text);
-      border-color: var(--glow);
+      border-color: var(--accent);
     }
 
     .tab-done-dot {
@@ -406,7 +400,7 @@
     }
 
     .tab-btn.active .tab-done-dot {
-      background: var(--glow);
+      background: var(--ok);
     }
 
     .cycle-bar {
@@ -415,7 +409,7 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 10px 12px;
@@ -434,8 +428,9 @@
       background: none;
       border: 0;
       padding: 0;
-      color: var(--glow);
+      color: var(--text);
       text-decoration: underline;
+      text-underline-offset: 3px;
       font-size: 12px;
       cursor: pointer;
     }
@@ -453,7 +448,9 @@
       padding: 0;
       font-size: 13px;
       font-weight: 600;
-      color: var(--glow);
+      color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
       cursor: pointer;
     }
 
@@ -474,8 +471,8 @@
     }
 
     .exercise-card {
-      background: var(--surface);
-      border: 1.5px solid var(--border-strong);
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 18px;
       padding: 16px;
       margin-bottom: 16px;
@@ -508,7 +505,7 @@
       height: 30px;
       border-radius: 9px;
       border: 1px solid var(--border);
-      background: var(--surface-elevated);
+      background: var(--secondary-btn);
       color: var(--text);
       font-size: 12px;
       font-weight: 700;
@@ -519,22 +516,28 @@
     }
 
     .icon-btn:hover:not(:disabled) {
-      border-color: var(--primary);
+      border-color: var(--text-muted);
+    }
+
+    .icon-btn:focus-visible {
+      outline: none;
+      border-color: var(--glow);
+      box-shadow: var(--keyboard-ring);
     }
 
     .ex-controls .icon-btn {
       width: 36px;
       height: 36px;
       border-radius: 10px;
-      border-color: var(--border-strong);
-      background: var(--surface-elevated);
+      border-color: var(--border);
+      background: var(--secondary-btn);
       font-size: 14px;
     }
 
     .ex-controls .start-ex-timer-btn {
       font-size: 17px;
-      border-color: var(--primary);
-      color: var(--glow);
+      border-color: var(--border);
+      color: var(--text);
     }
 
     .icon-btn:disabled {
@@ -547,9 +550,9 @@
       font-size: 13px;
       font-weight: 700;
       color: var(--text);
-      background: var(--surface-elevated);
+      background: var(--card);
       border: 1px solid var(--border);
-      border-left: 4px solid var(--primary);
+      border-left: 3px solid var(--accent);
       border-radius: 10px;
       padding: 8px 11px;
       margin-bottom: 10px;
@@ -566,8 +569,8 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      background: var(--accent);
-      color: var(--bg);
+      background: var(--action);
+      color: var(--on-action);
       font-size: 12px;
       font-weight: 700;
       padding: 4px 10px;
@@ -581,7 +584,7 @@
 
     .obs-box {
       margin-top: 12px;
-      background: var(--bg);
+      background: var(--input);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 9px 11px;
@@ -602,7 +605,7 @@
     .obs-input {
       width: 100%;
       border: 1px solid var(--border);
-      background: var(--surface-elevated);
+      background: var(--input);
       border-radius: 9px;
       padding: 8px 10px;
       font-size: 13px;
@@ -615,13 +618,13 @@
 
     .obs-input:focus {
       outline: none;
-      border-color: var(--glow);
-      box-shadow: var(--glow-shadow);
+      border-color: var(--accent);
+      box-shadow: var(--focus-ring);
     }
 
     .set-row {
       display: grid;
-      grid-template-columns: 112px 1fr 1fr;
+      grid-template-columns: 116px 1fr 1fr;
       gap: 8px;
       align-items: center;
       margin-bottom: 8px;
@@ -632,10 +635,10 @@
     }
 
     .set-tag {
-      background: var(--surface-elevated);
+      background: var(--secondary-btn);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 8px 8px;
       font-size: 12px;
       font-weight: 700;
       color: var(--text);
@@ -643,9 +646,9 @@
     }
 
     .set-tag.warmup-tag {
-      background: var(--accent-bg);
-      color: var(--text);
-      border: 1px solid var(--accent-border);
+      background: var(--warmup-bg);
+      color: var(--warmup-text);
+      border: 1px solid var(--warmup-border);
     }
 
     .input-wrap {
@@ -659,11 +662,11 @@
       height: 38px;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 0 38px 0 10px;
+      padding: 0 58px 0 10px;
       font-size: 14px;
       font-weight: 600;
       color: var(--text);
-      background: var(--bg);
+      background: var(--input);
     }
 
     .num-input::placeholder {
@@ -673,20 +676,21 @@
 
     .num-input:focus {
       outline: none;
-      border-color: var(--glow);
-      box-shadow: var(--glow-shadow);
+      border-color: var(--accent);
+      box-shadow: var(--focus-ring);
     }
 
     .unit-suffix {
       position: absolute;
-      right: 10px;
-      font-size: 12px;
+      right: 8px;
+      font-size: 11px;
       color: var(--text-muted);
       pointer-events: none;
+      white-space: nowrap;
     }
 
     .workout-summary-card {
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 15px;
@@ -717,7 +721,7 @@
     }
 
     .summary-box {
-      background: var(--surface-elevated);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
@@ -736,7 +740,7 @@
     }
 
     .summary-muscles {
-      background: var(--surface-elevated);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
@@ -763,8 +767,8 @@
       height: 48px;
       border-radius: 14px;
       border: 0;
-      background: var(--accent);
-      color: var(--bg);
+      background: var(--action);
+      color: var(--on-action);
       font-size: 15px;
       font-weight: 800;
       cursor: pointer;
@@ -772,7 +776,7 @@
 
     .finish-btn:hover:not(:disabled),
     .finish-btn:active:not(:disabled) {
-      background: var(--accent-hover);
+      background: var(--action-hover);
     }
 
     .finish-btn:disabled {
@@ -792,8 +796,7 @@
       right: 0;
       bottom: 0;
       background: var(--dock-bg);
-      backdrop-filter: blur(10px);
-      border-top: 1px solid var(--border-strong);
+      border-top: 1px solid var(--border);
       padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
       z-index: 40;
     }
@@ -815,7 +818,7 @@
 
     .adj-btn {
       border: 1px solid var(--border);
-      background: var(--surface-elevated);
+      background: var(--secondary-btn);
       color: var(--text);
       border-radius: 10px;
       padding: 7px 9px;
@@ -825,7 +828,13 @@
     }
 
     .adj-btn:hover {
-      border-color: var(--primary);
+      border-color: var(--text-muted);
+    }
+
+    .adj-btn:focus-visible {
+      outline: none;
+      border-color: var(--glow);
+      box-shadow: var(--keyboard-ring);
     }
 
     .timer-display {
@@ -836,8 +845,8 @@
       font-variant-numeric: tabular-nums;
       padding: 5px 10px;
       border-radius: 10px;
-      background: var(--surface-elevated);
-      border: 1px solid var(--glow-border);
+      background: var(--input);
+      border: 1px solid var(--border);
       color: var(--glow);
     }
 
@@ -855,8 +864,8 @@
 
     .timer-start {
       border: 0;
-      background: var(--accent);
-      color: var(--bg);
+      background: var(--action);
+      color: var(--on-action);
       border-radius: 11px;
       padding: 9px 14px;
       font-size: 13px;
@@ -866,7 +875,7 @@
 
     .timer-start:hover,
     .timer-start:active {
-      background: var(--accent-hover);
+      background: var(--action-hover);
     }
 
     .modal-backdrop {
@@ -889,8 +898,8 @@
       max-width: 560px;
       max-height: 88vh;
       overflow-y: auto;
-      background: var(--surface-elevated);
-      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 20px;
       padding: 18px;
     }
@@ -918,7 +927,7 @@
 
     .close-x {
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--secondary-btn);
       color: var(--text);
       width: 32px;
       height: 32px;
@@ -959,7 +968,7 @@
       padding: 0 10px;
       font-size: 13px;
       color: var(--text);
-      background: var(--bg);
+      background: var(--input);
     }
 
     .text-input::placeholder {
@@ -968,8 +977,8 @@
 
     .text-input:focus {
       outline: none;
-      border-color: var(--glow);
-      box-shadow: var(--glow-shadow);
+      border-color: var(--accent);
+      box-shadow: var(--focus-ring);
     }
 
     .seq-item {
@@ -981,15 +990,15 @@
       border-radius: 12px;
       padding: 9px 11px;
       margin-bottom: 7px;
-      background: var(--surface);
+      background: var(--card);
       color: var(--text);
       cursor: pointer;
     }
 
     .seq-item.selected {
-      background: var(--primary);
+      background: var(--secondary-btn);
       color: var(--text);
-      border-color: var(--glow);
+      border-color: var(--accent);
     }
 
     .edit-ex-card {
@@ -997,7 +1006,7 @@
       border-radius: 14px;
       padding: 12px;
       margin-bottom: 10px;
-      background: var(--surface);
+      background: var(--card);
     }
 
     .ex-picker-wrap {
@@ -1009,9 +1018,9 @@
     .ex-picker-dropdown {
       display: none;
       margin-top: 6px;
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--border);
       border-radius: 12px;
-      background: var(--surface-elevated);
+      background: var(--surface);
       max-height: 220px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
@@ -1042,7 +1051,7 @@
       width: 100%;
       border: 0;
       border-bottom: 1px solid var(--border);
-      background: var(--surface-elevated);
+      background: var(--surface);
       color: var(--text);
       padding: 9px 11px;
       text-align: left;
@@ -1061,14 +1070,15 @@
 
     .ex-picker-option:hover,
     .ex-picker-option.active {
-      background: var(--primary);
+      background: var(--secondary-btn);
+      color: var(--text);
       font-weight: 700;
     }
 
     .ex-picker-tag {
       font-size: 10.5px;
       color: var(--text-muted);
-      background: var(--surface);
+      background: var(--card);
       padding: 2px 7px;
       border-radius: 999px;
       white-space: nowrap;
@@ -1104,16 +1114,19 @@
 
     .mini-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 6px;
       margin-top: 8px;
     }
 
     .mini-grid label {
-      font-size: 11px;
+      font-size: 10px;
+      line-height: 1.2;
       color: var(--text-muted);
       display: block;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .modal-footer {
@@ -1139,7 +1152,7 @@
       padding: 8px 4px;
       text-align: center;
       font-size: 12px;
-      background: var(--surface);
+      background: var(--card);
       color: var(--text);
     }
 
@@ -1150,7 +1163,7 @@
     }
 
     .backup-meta-box {
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
@@ -1165,7 +1178,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
@@ -1188,13 +1201,13 @@
     .switch-input {
       width: 20px;
       height: 20px;
-      accent-color: var(--accent);
+      accent-color: var(--action);
       cursor: pointer;
       flex-shrink: 0;
     }
 
     .install-box {
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
@@ -1217,7 +1230,7 @@
       border-radius: 11px;
       padding: 8px 10px;
       margin-bottom: 6px;
-      background: var(--surface);
+      background: var(--card);
       font-size: 12px;
     }
 
@@ -1226,16 +1239,15 @@
       top: 14px;
       left: 50%;
       transform: translateX(-50%) translateY(-20px);
-      background: var(--surface-elevated);
+      background: var(--surface);
       color: var(--text);
-      border: 1px solid var(--glow-border);
+      border: 1px solid var(--border);
       padding: 9px 14px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
       opacity: 0;
       pointer-events: none;
-      transition: all 0.22s ease;
       z-index: 120;
       display: inline-flex;
       align-items: center;
@@ -1250,8 +1262,8 @@
     }
 
     .toast-undo-btn {
-      background: var(--accent);
-      color: var(--bg);
+      background: var(--action);
+      color: var(--on-action);
       border: 0;
       border-radius: 999px;
       padding: 4px 10px;
@@ -1262,7 +1274,7 @@
     }
 
     .toast-undo-btn:hover {
-      background: var(--accent-hover);
+      background: var(--action-hover);
     }
   </style>
 </head>
@@ -1568,7 +1580,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.9.2';
+    const APP_VERSION = '2.9.3';
     const CURRENT_SCHEMA_VERSION = 2;
     const STORAGE_KEY = 'treinopass_state_v2'; // mantida por compatibilidade, não renomear
     const AUTOBACKUPS_KEY = 'treinopass_autobackups'; // mantida por compatibilidade, não renomear
@@ -3038,7 +3050,7 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
         log.warmup.slice(0, warmupCount).forEach((s, sIdx) => {
           const prevWarm = lastHere?.warmup?.[sIdx];
           const phKg = prevWarm && prevWarm.kg ? prevWarm.kg : 'kg';
-          const phReps = prevWarm && prevWarm.reps ? prevWarm.reps : 'reps';
+          const phReps = prevWarm && prevWarm.reps ? prevWarm.reps : 'repetições';
           setsHtml += `
             <div class="set-row">
               <div class="set-tag warmup-tag">Aquecimento ${sIdx + 1}</div>
@@ -3048,7 +3060,7 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
               </div>
               <div class="input-wrap">
                 <input type="text" inputmode="numeric" class="num-input" data-type="warmup" data-ex="${ex.id}" data-idx="${sIdx}" data-field="reps" value="${escapeAttr(s.reps)}" placeholder="${escapeAttr(phReps)}" />
-                <span class="unit-suffix">reps</span>
+                <span class="unit-suffix">repetições</span>
               </div>
             </div>
           `;
@@ -3057,7 +3069,7 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
         log.working.slice(0, workingCount).forEach((s, sIdx) => {
           const prevWork = lastHere?.working?.[sIdx];
           const phKg = prevWork && prevWork.kg ? prevWork.kg : 'kg';
-          const phReps = prevWork && prevWork.reps ? prevWork.reps : 'reps';
+          const phReps = prevWork && prevWork.reps ? prevWork.reps : 'repetições';
           setsHtml += `
             <div class="set-row">
               <div class="set-tag">Série ${sIdx + 1}</div>
@@ -3067,7 +3079,7 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
               </div>
               <div class="input-wrap">
                 <input type="text" inputmode="numeric" class="num-input" data-type="working" data-ex="${ex.id}" data-idx="${sIdx}" data-field="reps" value="${escapeAttr(s.reps)}" placeholder="${escapeAttr(phReps)}" />
-                <span class="unit-suffix">reps</span>
+                <span class="unit-suffix">repetições</span>
               </div>
             </div>
           `;
@@ -3082,7 +3094,7 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
               <button type="button" class="icon-btn start-ex-timer-btn" data-sec="${ex.restSec || 120}" title="Iniciar descanso deste exercício">⏱</button>
             </div>
           </div>
-          <div class="ex-meta">${escapeHtml(ex.reps || '8-12')} reps • Descanso: ${restLabel}</div>
+          <div class="ex-meta">${escapeHtml(ex.reps || '8-12')} repetições • Descanso: ${restLabel}</div>
           ${lastHereHtml}
           ${bestOther ? `<div class="best-badge">↑ Maior em: ${escapeHtml(bestOther.gym)} (${bestOther.kg} kg)</div>` : ''}
           <div class="sets-block">${setsHtml}</div>
@@ -3527,9 +3539,9 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
             <button type="button" class="icon-btn ex-del" style="margin-top:5px;">✕</button>
           </div>
           <div class="mini-grid">
-            <div><label>Aquec.</label><input type="number" min="0" max="10" class="text-input ex-warm" value="${Number(ex.warmup || 0)}" /></div>
+            <div><label>Aquecimento</label><input type="number" min="0" max="10" class="text-input ex-warm" value="${Number(ex.warmup || 0)}" /></div>
             <div><label>Válidas</label><input type="number" min="1" max="15" class="text-input ex-work" value="${Number(ex.working || 3)}" /></div>
-            <div><label>Reps</label><input type="text" class="text-input ex-reps" value="${escapeAttr(ex.reps || '8-12')}" /></div>
+            <div><label>Repetições</label><input type="text" class="text-input ex-reps" value="${escapeAttr(ex.reps || '8-12')}" /></div>
             <div><label>Descanso (s)</label><input type="number" min="15" max="600" step="15" class="text-input ex-rest" value="${Number(ex.restSec || 120)}" /></div>
           </div>
         `;

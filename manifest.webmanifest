@@ -1,6 +1,7 @@
 {
-  "name": "TreinoPass",
-  "short_name": "TreinoPass",
+  "name": "Haltera",
+  "short_name": "Haltera",
+  "description": "Seu caderno de cargas de academia",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -27,4 +28,3 @@
     }
   ]
 }
-```[cite: 6, 7, 8]

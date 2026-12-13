@@ -6,9 +6,10 @@
   <meta name="theme-color" content="#020a2a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Haltera" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>TreinoPass</title>
+  <title>Haltera</title>
   <style>
     :root {
       --bg: #020a2a;
@@ -1270,7 +1271,7 @@
 
   <div class="container">
     <div id="updateBanner" class="update-banner">
-      <span id="updateBannerText">Nova versão do TreinoPass disponível!</span>
+      <span id="updateBannerText">Nova versão do Haltera disponível!</span>
       <button type="button" id="bannerUpdateBtn">Atualizar agora</button>
     </div>
 
@@ -1281,7 +1282,7 @@
 
     <header class="topbar">
       <div class="brand-row">
-        <span class="brand">TreinoPass</span>
+        <span class="brand">Haltera</span>
         <span id="saveStatusPill" class="status-pill"><span class="dot"></span><span id="saveStatusText">Salvo</span></span>
         <span id="offlineStatusPill" class="status-pill offline-pill"><span class="dot"></span><span>Offline</span></span>
         <span id="versionLabel" class="ver-badge"></span>
@@ -1478,7 +1479,7 @@
           <strong>Instalar no iPhone / Safari:</strong> toque em <strong>Compartilhar → Adicionar à Tela de Início</strong>.
         </div>
         <div id="installAndroidRow" style="display:none;align-items:center;justify-content:space-between;gap:8px;">
-          <span><strong>Instalar no aparelho:</strong> adicione o TreinoPass à tela inicial para acesso rápido.</span>
+          <span><strong>Instalar no aparelho:</strong> adicione o Haltera à tela inicial para acesso rápido.</span>
           <button type="button" class="btn btn-primary btn-sm" id="installAppBtn">Instalar app</button>
         </div>
       </div>
@@ -1567,11 +1568,11 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.9.1';
+    const APP_VERSION = '2.9.2';
     const CURRENT_SCHEMA_VERSION = 2;
-    const STORAGE_KEY = 'treinopass_state_v2';
-    const AUTOBACKUPS_KEY = 'treinopass_autobackups';
-    const VERSION_KEY = 'treinopass_last_version';
+    const STORAGE_KEY = 'treinopass_state_v2'; // mantida por compatibilidade, não renomear
+    const AUTOBACKUPS_KEY = 'treinopass_autobackups'; // mantida por compatibilidade, não renomear
+    const VERSION_KEY = 'treinopass_last_version'; // mantida por compatibilidade, não renomear
 
     const DEFAULT_WORKOUTS = [
       {
@@ -2225,7 +2226,7 @@
       if (!hasKnownStructure) {
         return {
           valid: false,
-          error: 'Arquivo recusado: este JSON não parece ser um backup válido do TreinoPass (treinos/academias ausentes).'
+          error: 'Arquivo recusado: este JSON não parece ser um backup válido do Haltera (treinos/academias ausentes).'
         };
       }
 
@@ -2448,7 +2449,7 @@
         deferredInstallPrompt = null;
         updateInstallUI();
         if (choice && choice.outcome === 'accepted') {
-          showToast('TreinoPass instalado!');
+          showToast('Haltera instalado!');
         }
       } catch (err) {
         console.error('Erro ao acionar instalação do app:', err);
@@ -2707,7 +2708,7 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
           const reg = await navigator.serviceWorker.ready;
           if (reg && typeof reg.showNotification === 'function') {
             await reg.showNotification('Tempo de descanso concluído!', {
-              body: 'Hora da próxima série no TreinoPass.'
+              body: 'Hora da próxima série no Haltera.'
             });
           }
         } catch (e) {}
@@ -3650,15 +3651,15 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
 
       const jsonText = JSON.stringify(state, null, 2);
       document.getElementById('backupJsonArea').value = jsonText;
-      const filename = `treinopass-backup-${getLocalDateISO()}.json`;
+      const filename = `haltera-backup-${getLocalDateISO()}.json`;
 
       try {
         if (navigator.share && typeof File === 'function') {
           const file = new File([jsonText], filename, { type: 'application/json' });
           const shareData = {
             files: [file],
-            title: 'Backup TreinoPass',
-            text: 'Backup dos treinos e cargas do TreinoPass'
+            title: 'Backup Haltera',
+            text: 'Backup dos treinos e cargas do Haltera'
           };
           if (!navigator.canShare || navigator.canShare({ files: [file] })) {
             await navigator.share(shareData);

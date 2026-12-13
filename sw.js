@@ -1,4 +1,4 @@
-const CACHE_NAME = 'treinopass-v2.9.1';
+const CACHE_NAME = 'haltera-cache-v2.9.2';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -22,7 +22,7 @@ self.addEventListener('activate', (event) => {
     caches.keys()
       .then((keys) => Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME)
+          .filter((key) => key !== CACHE_NAME && (key.startsWith('haltera-cache-') || key.startsWith('treinopass-cache-') || key.startsWith('treinopass-')))
           .map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())

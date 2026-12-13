@@ -4,8 +4,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "theme_color": "#0f172a",
-  "background_color": "#0f172a",
+  "theme_color": "#020a2a",
+  "background_color": "#020a2a",
   "icons": [
     {
       "src": "./icon-192.png",
@@ -27,3 +27,4 @@
     }
   ]
 }
+```[cite: 6, 7, 8]

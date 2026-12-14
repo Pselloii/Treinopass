@@ -133,6 +133,7 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 12px;
+      position: relative;
     }
 
     .brand-row {
@@ -195,16 +196,89 @@
       background: var(--action);
     }
 
-    .ver-badge {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
     .top-actions {
       display: flex;
       align-items: center;
       gap: 8px;
+      position: relative;
+    }
+
+    .menu-trigger-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--secondary-btn);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .menu-trigger-btn:hover {
+      border-color: var(--text-muted);
+    }
+
+    .menu-trigger-btn:focus-visible {
+      outline: none;
+      border-color: var(--glow);
+      box-shadow: var(--keyboard-ring);
+    }
+
+    .main-menu-panel {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      width: 256px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 6px;
+      z-index: 60;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+
+    .main-menu-panel.open {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .main-menu-item {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid var(--border);
+      background: var(--secondary-btn);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .main-menu-item:hover {
+      border-color: var(--text-muted);
+    }
+
+    .main-menu-item:focus-visible {
+      outline: none;
+      border-color: var(--glow);
+      box-shadow: var(--keyboard-ring);
     }
 
     .btn {
@@ -416,17 +490,80 @@
       color: var(--action);
     }
 
+    .tabs-row {
+      display: flex;
+      align-items: stretch;
+      margin-bottom: 14px;
+      min-height: 40px;
+    }
+
+    .tabs-scroll-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .tabs-scroll-wrap.has-overflow-right::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 4px;
+      width: 28px;
+      background: linear-gradient(to right, rgba(11, 15, 23, 0), var(--bg));
+      pointer-events: none;
+    }
+
     .tabs-scroll {
       display: flex;
       gap: 7px;
       overflow-x: auto;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
       padding-bottom: 4px;
-      margin-bottom: 10px;
+      padding-right: 12px;
       scrollbar-width: none;
+      width: 100%;
     }
 
     .tabs-scroll::-webkit-scrollbar {
       display: none;
+    }
+
+    .tabs-history-divider {
+      width: 1px;
+      background: var(--border);
+      margin: 2px 8px 6px;
+      flex-shrink: 0;
+    }
+
+    .tabs-history-btn {
+      border: 1px solid var(--border);
+      background: var(--secondary-btn);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 7px 11px;
+      margin-bottom: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .tabs-history-btn:hover {
+      border-color: var(--text-muted);
+    }
+
+    .tabs-history-btn:focus-visible {
+      outline: none;
+      border-color: var(--glow);
+      box-shadow: var(--keyboard-ring);
     }
 
     .tab-btn {
@@ -442,6 +579,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .tab-btn:hover {
@@ -459,39 +597,6 @@
       height: 7px;
       border-radius: 50%;
       background: var(--accent);
-    }
-
-    .subnav-bar {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      flex-wrap: wrap;
-      gap: 8px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 14px;
-      font-size: 13px;
-    }
-
-    .sub-nav {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    .sub-nav button {
-      background: none;
-      border: 0;
-      padding: 0;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      cursor: pointer;
     }
 
     .empty-state-card {
@@ -513,11 +618,43 @@
       margin-bottom: 12px;
     }
 
+    .workout-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     .workout-title {
       font-size: 22px;
       font-weight: 800;
       margin: 0 0 2px;
       color: var(--text);
+    }
+
+    .edit-workout-pencil-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--secondary-btn);
+      color: var(--text);
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .edit-workout-pencil-btn:hover {
+      border-color: var(--text-muted);
+    }
+
+    .edit-workout-pencil-btn:focus-visible {
+      outline: none;
+      border-color: var(--glow);
+      box-shadow: var(--keyboard-ring);
     }
 
     .workout-muscles {
@@ -1339,11 +1476,18 @@
         <span class="brand">Haltera</span>
         <span id="saveStatusPill" class="status-pill"><span class="dot"></span><span id="saveStatusText">Salvo</span></span>
         <span id="offlineStatusPill" class="status-pill offline-pill"><span class="dot"></span><span>Offline</span></span>
-        <span id="versionLabel" class="ver-badge"></span>
       </div>
       <div class="top-actions">
-        <button type="button" class="btn btn-sm" id="manualUpdateBtn" title="Buscar atualização">Atualizar</button>
-        <button type="button" class="btn btn-sm" id="backupBtn">App / Backup <span id="backupAlertDot" class="alert-dot" title="Backup pendente"></span></button>
+        <button type="button" id="mainMenuBtn" class="menu-trigger-btn" aria-label="Menu principal" aria-expanded="false" aria-controls="mainMenuPanel">☰</button>
+        <div id="mainMenuPanel" class="main-menu-panel" role="menu" aria-label="Menu principal">
+          <button type="button" id="menuEditWorkoutsBtn" class="main-menu-item" role="menuitem">Meus treinos</button>
+          <button type="button" id="menuRulesBtn" class="main-menu-item" role="menuitem">Anotações</button>
+          <button type="button" id="menuBackupBtn" class="main-menu-item" role="menuitem">
+            <span>Backup e restauração</span>
+            <span id="backupAlertDot" class="alert-dot" title="Backup pendente"></span>
+          </button>
+          <button type="button" id="menuUpdateAppBtn" class="main-menu-item" role="menuitem">Atualizar app · v2.9.7</button>
+        </div>
       </div>
     </header>
 
@@ -1354,14 +1498,12 @@
       </button>
     </div>
 
-    <div id="workoutTabs" class="tabs-scroll"></div>
-
-    <div class="subnav-bar">
-      <div class="sub-nav">
-        <button type="button" id="openCalendarBtn">Histórico</button>
-        <button type="button" id="openEditBtn">Meus treinos</button>
-        <button type="button" id="openRulesBtn">Anotações</button>
+    <div class="tabs-row">
+      <div id="workoutTabsWrap" class="tabs-scroll-wrap">
+        <div id="workoutTabs" class="tabs-scroll"></div>
       </div>
+      <div class="tabs-history-divider" aria-hidden="true"></div>
+      <button type="button" id="openCalendarBtn" class="tabs-history-btn">📅 Histórico</button>
     </div>
 
     <div id="emptyWorkoutsState" class="empty-state-card" style="display:none;">
@@ -1371,7 +1513,10 @@
 
     <div id="activeWorkoutContent">
       <div class="workout-header">
-        <h1 id="workoutTitle" class="workout-title"></h1>
+        <div class="workout-title-row">
+          <h1 id="workoutTitle" class="workout-title"></h1>
+          <button type="button" id="editCurrentWorkoutBtn" class="edit-workout-pencil-btn" aria-label="Editar este treino" title="Editar este treino">✏️</button>
+        </div>
         <div id="workoutMuscles" class="workout-muscles"></div>
       </div>
 
@@ -1621,7 +1766,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.9.6';
+    const APP_VERSION = '2.9.7';
     const CURRENT_SCHEMA_VERSION = 2;
     const STORAGE_KEY = 'treinopass_state_v2'; // mantida por compatibilidade, não renomear
     const AUTOBACKUPS_KEY = 'treinopass_autobackups'; // mantida por compatibilidade, não renomear
@@ -2375,6 +2520,11 @@
       const dot = document.getElementById('backupAlertDot');
       const lastLabel = document.getElementById('lastBackupLabel');
       const persistLabel = document.getElementById('storagePersistLabel');
+      const menuUpdateBtn = document.getElementById('menuUpdateAppBtn');
+
+      if (menuUpdateBtn) {
+        menuUpdateBtn.textContent = `Atualizar app · v${APP_VERSION}`;
+      }
 
       const needsBackup = days === null || days > 7;
       if (dot) {
@@ -2396,6 +2546,26 @@
       if (persistLabel) {
         persistLabel.textContent = `Armazenamento protegido: ${storagePersistedStatus}`;
       }
+    }
+
+    function toggleMainMenu() {
+      const panel = document.getElementById('mainMenuPanel');
+      const btn = document.getElementById('mainMenuBtn');
+      if (!panel || !btn) return;
+      const isOpen = panel.classList.contains('open');
+      if (isOpen) {
+        closeMainMenu();
+      } else {
+        panel.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    }
+
+    function closeMainMenu() {
+      const panel = document.getElementById('mainMenuPanel');
+      const btn = document.getElementById('mainMenuBtn');
+      if (panel) panel.classList.remove('open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
     }
 
     function isAppInstalled() {
@@ -2585,7 +2755,6 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
     }
 
     function checkVersionChangeOnBoot() {
-      document.getElementById('versionLabel').textContent = 'v' + APP_VERSION;
       let prevVersion = null;
       try { prevVersion = localStorage.getItem(VERSION_KEY); } catch (e) {
         console.warn('Erro ao ler versão anterior:', e);
@@ -3155,10 +3324,31 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
       }
     }
 
+    function updateTabsOverflowFade() {
+      const wrap = document.getElementById('workoutTabsWrap');
+      const scroller = document.getElementById('workoutTabs');
+      if (!wrap || !scroller) return;
+      const hasRight = (scroller.scrollLeft + scroller.clientWidth) < (scroller.scrollWidth - 2);
+      wrap.classList.toggle('has-overflow-right', hasRight);
+    }
+
+    function scrollActiveTabIntoView() {
+      const scroller = document.getElementById('workoutTabs');
+      if (!scroller) return;
+      const activeBtn = scroller.querySelector('.tab-btn.active');
+      if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+        activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+      requestAnimationFrame(updateTabsOverflowFade);
+    }
+
     function renderTabs() {
       const wrap = document.getElementById('workoutTabs');
       wrap.innerHTML = '';
-      if (!Array.isArray(state.workouts) || state.workouts.length === 0) return;
+      if (!Array.isArray(state.workouts) || state.workouts.length === 0) {
+        updateTabsOverflowFade();
+        return;
+      }
 
       const nextSuggestedId = getNextSuggestedWorkoutId();
 
@@ -3175,6 +3365,8 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
         });
         wrap.appendChild(btn);
       });
+
+      scrollActiveTabIntoView();
     }
 
     function formatRestText(sec) {
@@ -3542,7 +3734,11 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
       document.getElementById('confirmModal').classList.add('open');
     }
 
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function openModal(id) {
+      closeMainMenu();
+      document.getElementById(id).classList.add('open');
+    }
+
     function closeModal(id) {
       document.getElementById(id).classList.remove('open');
       if (id === 'editModal') {
@@ -3557,6 +3753,20 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
       activePickerExIdx = null;
       renderEditModal();
       openModal('editModal');
+    }
+
+    function openEditCurrentWorkoutModal() {
+      const currentWorkout = getActiveWorkout();
+      editingWorkoutId = currentWorkout ? currentWorkout.id : (state.workouts[0]?.id || null);
+      activePickerExIdx = null;
+      renderEditModal();
+      openModal('editModal');
+      setTimeout(() => {
+        const detailsEl = document.getElementById('editWorkoutDetailsSection');
+        if (detailsEl && typeof detailsEl.scrollIntoView === 'function') {
+          detailsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 60);
     }
 
     function renderExercisePickerDropdown(dropdownEl, currentEdit, ex, exIdx, queryText) {
@@ -3767,9 +3977,18 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
     }
 
     document.addEventListener('click', (e) => {
+      if (!e.target.closest('.top-actions')) {
+        closeMainMenu();
+      }
       if (!e.target.closest('.ex-picker-wrap')) {
         activePickerExIdx = null;
         document.querySelectorAll('.ex-picker-dropdown.open').forEach((dd) => dd.classList.remove('open'));
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeMainMenu();
       }
     });
 
@@ -3944,7 +4163,21 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
       if (e.target.id === 'gymDeleteConfirmModal') closeGymDeleteConfirmModal();
     });
 
+    document.getElementById('mainMenuBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMainMenu();
+    });
+    document.getElementById('menuEditWorkoutsBtn').addEventListener('click', openEditWorkoutsModal);
+    document.getElementById('menuRulesBtn').addEventListener('click', openDailyRulesModal);
+    document.getElementById('menuBackupBtn').addEventListener('click', openBackupModal);
+    document.getElementById('menuUpdateAppBtn').addEventListener('click', () => {
+      closeMainMenu();
+      forceAppUpdate();
+    });
+
     document.getElementById('gymPickerBtn').addEventListener('click', openGymPickerModal);
+    document.getElementById('workoutTabs').addEventListener('scroll', updateTabsOverflowFade, { passive: true });
+    document.getElementById('editCurrentWorkoutBtn').addEventListener('click', openEditCurrentWorkoutModal);
 
     document.getElementById('emptyCreateWorkoutBtn').addEventListener('click', () => {
       openEditWorkoutsModal();
@@ -3954,7 +4187,6 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
     });
 
     document.getElementById('finishWorkoutBtn').addEventListener('click', requestFinishCurrentWorkout);
-    document.getElementById('openEditBtn').addEventListener('click', openEditWorkoutsModal);
     document.getElementById('openCalendarBtn').addEventListener('click', openCalendarModal);
 
     document.getElementById('saveEditModalBtn').addEventListener('click', () => { saveState(); closeModal('editModal'); renderAll(); showToast('Treinos salvos!'); });
@@ -4034,7 +4266,6 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
       }
     });
 
-    document.getElementById('backupBtn').addEventListener('click', openBackupModal);
     document.getElementById('bannerBackupNowBtn').addEventListener('click', exportBackupWithShare);
     document.getElementById('exportJsonBtn').addEventListener('click', exportBackupWithShare);
     document.getElementById('installAppBtn').addEventListener('click', triggerInstallApp);
@@ -4066,7 +4297,6 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
     document.getElementById('resetTimerBtn').addEventListener('click', resetTimer);
     document.getElementById('minus15Btn').addEventListener('click', () => adjustTimer(-15));
     document.getElementById('plus15Btn').addEventListener('click', () => adjustTimer(15));
-    document.getElementById('manualUpdateBtn').addEventListener('click', forceAppUpdate);
     document.getElementById('bannerUpdateBtn').addEventListener('click', () => {
       if (swRegistration && swRegistration.waiting) {
         swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
@@ -4102,6 +4332,7 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
         syncTimerUI();
         updateOnlineStatusUI();
         updateInstallUI();
+        updateTabsOverflowFade();
         if (state.timer.running && state.keepScreenAwake) {
           requestWakeLock();
         }
@@ -4111,10 +4342,12 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
       syncTimerUI();
       updateOnlineStatusUI();
       updateInstallUI();
+      updateTabsOverflowFade();
       if (state.timer.running && state.keepScreenAwake) {
         requestWakeLock();
       }
     });
+    window.addEventListener('resize', updateTabsOverflowFade, { passive: true });
 
     function mergeWorkoutLogs(targetGymObj, sourceGymObj) {
       if (!sourceGymObj || typeof sourceGymObj !== 'object') return targetGymObj;
@@ -4235,7 +4468,6 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
       openModal('rulesModal');
     }
 
-    document.getElementById('openRulesBtn').addEventListener('click', openDailyRulesModal);
     document.getElementById('saveDailyRulesBtn').addEventListener('click', () => {
       state.dailyRules = document.getElementById('dailyRulesTextarea').value;
       saveState(); closeModal('rulesModal'); showToast('Anotações salvas!');

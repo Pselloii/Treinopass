@@ -726,6 +726,7 @@
 
     .num-input::placeholder {
       color: var(--text-muted);
+      font-size: 14px;
       font-weight: 500;
     }
 
@@ -772,7 +773,6 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
-      margin-bottom: 12px;
     }
 
     .summary-box {
@@ -792,24 +792,6 @@
       font-size: 12px;
       color: var(--text-muted);
       font-weight: 600;
-    }
-
-    .summary-muscles {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13px;
-      color: var(--text);
-    }
-
-    .summary-muscles strong {
-      display: block;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-      margin-bottom: 4px;
     }
 
     .finish-box {
@@ -1376,14 +1358,14 @@
 
     <div class="subnav-bar">
       <div class="sub-nav">
-        <button type="button" id="openCalendarBtn">Calendário</button>
-        <button type="button" id="openEditBtn">Editar Treinos</button>
-        <button type="button" id="openRulesBtn">Regras diárias</button>
+        <button type="button" id="openCalendarBtn">Histórico</button>
+        <button type="button" id="openEditBtn">Meus treinos</button>
+        <button type="button" id="openRulesBtn">Anotações</button>
       </div>
     </div>
 
     <div id="emptyWorkoutsState" class="empty-state-card" style="display:none;">
-      <p class="empty-state-text">Nenhum treino ainda. Toque em Editar Treinos para criar o primeiro.</p>
+      <p class="empty-state-text">Nenhum treino ainda. Toque em Meus treinos para criar o primeiro.</p>
       <button type="button" class="btn btn-primary" id="emptyCreateWorkoutBtn">Criar treino</button>
     </div>
 
@@ -1472,12 +1454,12 @@
     </div>
   </div>
 
-  <!-- Modal Editar Treinos -->
+  <!-- Modal Meus treinos -->
   <div id="editModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-head">
         <div>
-          <h2 class="modal-title">Editar Treinos</h2>
+          <h2 class="modal-title">Meus treinos</h2>
           <div class="modal-sub">Organize a ordem dos treinos e os exercícios de cada dia.</div>
         </div>
         <button type="button" class="close-x" data-close="editModal">✕</button>
@@ -1524,12 +1506,12 @@
     </div>
   </div>
 
-  <!-- Modal Calendário -->
+  <!-- Modal Histórico de Treinos -->
   <div id="calendarModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-head">
         <div>
-          <h2 class="modal-title">Calendário de Treinos</h2>
+          <h2 class="modal-title">Histórico de Treinos</h2>
           <div id="calendarMonthLabel" class="modal-sub"></div>
         </div>
         <button type="button" class="close-x" data-close="calendarModal">✕</button>
@@ -1539,23 +1521,23 @@
     </div>
   </div>
 
-  <!-- Modal Regras diárias -->
+  <!-- Modal Anotações -->
   <div id="rulesModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-head">
         <div>
-          <h2 class="modal-title">Regras diárias</h2>
-          <div class="modal-sub">Suas regras para os treinos do dia a dia (salvas automaticamente).</div>
+          <h2 class="modal-title">Anotações</h2>
+          <div class="modal-sub">Escreva o que quiser lembrar sobre seus treinos (salvo automaticamente).</div>
         </div>
         <button type="button" class="close-x" data-close="rulesModal">✕</button>
       </div>
       <div class="field-col">
-        <label for="dailyRulesTextarea">Regras diárias</label>
-        <textarea id="dailyRulesTextarea" rows="10" class="text-input" style="height:auto;padding:10px;font-size:13px;line-height:1.5;" placeholder="Escreva aqui suas regras diárias de treino..."></textarea>
+        <label for="dailyRulesTextarea">Anotações</label>
+        <textarea id="dailyRulesTextarea" rows="10" class="text-input" style="height:auto;padding:10px;font-size:13px;line-height:1.5;" placeholder="Escreva aqui suas anotações..."></textarea>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-sm" id="resetDefaultRulesBtn">Limpar / redefinir regras</button>
-        <button type="button" class="btn btn-primary btn-sm" id="saveDailyRulesBtn">Salvar regras</button>
+        <span></span>
+        <button type="button" class="btn btn-primary btn-sm" id="saveDailyRulesBtn">Salvar</button>
       </div>
     </div>
   </div>
@@ -1639,7 +1621,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.9.5';
+    const APP_VERSION = '2.9.6';
     const CURRENT_SCHEMA_VERSION = 2;
     const STORAGE_KEY = 'treinopass_state_v2'; // mantida por compatibilidade, não renomear
     const AUTOBACKUPS_KEY = 'treinopass_autobackups'; // mantida por compatibilidade, não renomear
@@ -1775,11 +1757,6 @@
       { name: 'Roda abdominal (ab wheel)', muscle: 'Core' }
     ];
 
-    const DEFAULT_DAILY_RULES = [
-      '• A última série de trabalho vai até a falha técnica; nas demais, deixe 1 a 3 repetições na reserva.',
-      '• Registre carga e repetições em cada série e use o cronômetro para respeitar o descanso.'
-    ].join('\n');
-
     function normalizeSearchText(str) {
       return String(str || '')
         .normalize('NFD')
@@ -1829,7 +1806,7 @@
         sessions: [],
         notesByExercise: {},
         historyDates: {},
-        dailyRules: DEFAULT_DAILY_RULES,
+        dailyRules: '',
         lastBackupAt: null,
         keepScreenAwake: true,
         notifyOnTimerEnd: false,
@@ -2074,7 +2051,7 @@
       out.logs = src.logs && typeof src.logs === 'object' && !Array.isArray(src.logs) ? src.logs : {};
       out.notesByExercise = src.notesByExercise && typeof src.notesByExercise === 'object' && !Array.isArray(src.notesByExercise) ? src.notesByExercise : {};
       out.historyDates = src.historyDates && typeof src.historyDates === 'object' && !Array.isArray(src.historyDates) ? src.historyDates : {};
-      out.dailyRules = typeof src.dailyRules === 'string' ? src.dailyRules : DEFAULT_DAILY_RULES;
+      out.dailyRules = typeof src.dailyRules === 'string' ? src.dailyRules : '';
       out.lastBackupAt = typeof src.lastBackupAt === 'string' && src.lastBackupAt ? src.lastBackupAt : null;
       out.keepScreenAwake = typeof src.keepScreenAwake === 'boolean' ? src.keepScreenAwake : true;
       out.notifyOnTimerEnd = typeof src.notifyOnTimerEnd === 'boolean' ? src.notifyOnTimerEnd : false;
@@ -3258,18 +3235,15 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
 
         let setsHtml = '';
         log.warmup.slice(0, warmupCount).forEach((s, sIdx) => {
-          const prevWarm = lastHere?.warmup?.[sIdx];
-          const phKg = prevWarm && prevWarm.kg ? prevWarm.kg : 'kg';
-          const phReps = prevWarm && prevWarm.reps ? prevWarm.reps : 'repetições';
           setsHtml += `
             <div class="set-row">
               <div class="set-tag warmup-tag">Aquecimento ${sIdx + 1}</div>
               <div class="input-wrap">
-                <input type="text" inputmode="decimal" class="num-input" data-type="warmup" data-ex="${ex.id}" data-idx="${sIdx}" data-field="kg" value="${escapeAttr(s.kg)}" placeholder="${escapeAttr(phKg)}" />
+                <input type="text" inputmode="decimal" class="num-input" data-type="warmup" data-ex="${ex.id}" data-idx="${sIdx}" data-field="kg" value="${escapeAttr(s.kg)}" placeholder="0" />
                 <span class="unit-suffix">kg</span>
               </div>
               <div class="input-wrap">
-                <input type="text" inputmode="numeric" class="num-input" data-type="warmup" data-ex="${ex.id}" data-idx="${sIdx}" data-field="reps" value="${escapeAttr(s.reps)}" placeholder="${escapeAttr(phReps)}" />
+                <input type="text" inputmode="numeric" class="num-input" data-type="warmup" data-ex="${ex.id}" data-idx="${sIdx}" data-field="reps" value="${escapeAttr(s.reps)}" placeholder="0" />
                 <span class="unit-suffix">repetições</span>
               </div>
             </div>
@@ -3277,18 +3251,15 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
         });
 
         log.working.slice(0, workingCount).forEach((s, sIdx) => {
-          const prevWork = lastHere?.working?.[sIdx];
-          const phKg = prevWork && prevWork.kg ? prevWork.kg : 'kg';
-          const phReps = prevWork && prevWork.reps ? prevWork.reps : 'repetições';
           setsHtml += `
             <div class="set-row">
               <div class="set-tag">Série ${sIdx + 1}</div>
               <div class="input-wrap">
-                <input type="text" inputmode="decimal" class="num-input" data-type="working" data-ex="${ex.id}" data-idx="${sIdx}" data-field="kg" value="${escapeAttr(s.kg)}" placeholder="${escapeAttr(phKg)}" />
+                <input type="text" inputmode="decimal" class="num-input" data-type="working" data-ex="${ex.id}" data-idx="${sIdx}" data-field="kg" value="${escapeAttr(s.kg)}" placeholder="0" />
                 <span class="unit-suffix">kg</span>
               </div>
               <div class="input-wrap">
-                <input type="text" inputmode="numeric" class="num-input" data-type="working" data-ex="${ex.id}" data-idx="${sIdx}" data-field="reps" value="${escapeAttr(s.reps)}" placeholder="${escapeAttr(phReps)}" />
+                <input type="text" inputmode="numeric" class="num-input" data-type="working" data-ex="${ex.id}" data-idx="${sIdx}" data-field="reps" value="${escapeAttr(s.reps)}" placeholder="0" />
                 <span class="unit-suffix">repetições</span>
               </div>
             </div>
@@ -3352,9 +3323,6 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
 
     function renderWorkoutSummary(workout) {
       const totals = computeWorkoutTotals(workout);
-      const musclesText = totals.muscles.length
-        ? totals.muscles.map((m) => escapeHtml(m)).join(' • ')
-        : escapeHtml(workout.muscles || 'Não informado');
 
       document.getElementById('workoutSummaryCard').innerHTML = `
         <div class="summary-header">
@@ -3370,10 +3338,6 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
             <div class="num">${totals.warmupSets}</div>
             <div class="lbl">Total de séries de aquecimento</div>
           </div>
-        </div>
-        <div class="summary-muscles">
-          <strong>Músculos treinados</strong>
-          <span>${musclesText}</span>
         </div>
       `;
     }
@@ -4267,19 +4231,14 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
     }
 
     function openDailyRulesModal() {
-      document.getElementById('dailyRulesTextarea').value = state.dailyRules || DEFAULT_DAILY_RULES;
+      document.getElementById('dailyRulesTextarea').value = typeof state.dailyRules === 'string' ? state.dailyRules : '';
       openModal('rulesModal');
     }
 
     document.getElementById('openRulesBtn').addEventListener('click', openDailyRulesModal);
     document.getElementById('saveDailyRulesBtn').addEventListener('click', () => {
       state.dailyRules = document.getElementById('dailyRulesTextarea').value;
-      saveState(); closeModal('rulesModal'); showToast('Regras diárias salvas!');
-    });
-    document.getElementById('resetDefaultRulesBtn').addEventListener('click', () => {
-      document.getElementById('dailyRulesTextarea').value = DEFAULT_DAILY_RULES;
-      state.dailyRules = DEFAULT_DAILY_RULES;
-      saveState(); showToast('Regras redefinidas');
+      saveState(); closeModal('rulesModal'); showToast('Anotações salvas!');
     });
 
     checkVersionChangeOnBoot();

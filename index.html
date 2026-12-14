@@ -285,12 +285,12 @@
 
     .gym-picker-btn {
       flex: 1;
-      height: 44px;
+      min-height: 44px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      padding: 0 14px;
+      padding: 10px 14px;
       font-size: 14.5px;
       font-weight: 700;
       display: inline-flex;
@@ -321,13 +321,21 @@
       margin-top: 6px;
     }
 
+    .gym-menu-row {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+    }
+
     .gym-option-btn {
-      width: 100%;
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
       border-radius: 13px;
-      padding: 12px 14px;
+      padding: 10px 14px;
       font-size: 14.5px;
       font-weight: 700;
       display: flex;
@@ -349,9 +357,63 @@
     }
 
     .gym-option-check {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 800;
       color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .gym-row-action-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .gym-row-action-btn:hover:not(:disabled) {
+      border-color: var(--text-muted);
+      background: var(--secondary-btn);
+    }
+
+    .gym-row-action-btn.delete-btn:hover:not(:disabled) {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+    }
+
+    .gym-row-action-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .gym-add-item-btn {
+      width: 100%;
+      min-height: 44px;
+      border: 1px dashed var(--border);
+      background: var(--secondary-btn);
+      color: var(--text);
+      border-radius: 13px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      margin-top: 2px;
+    }
+
+    .gym-add-item-btn:hover {
+      border-color: var(--action);
+      color: var(--action);
     }
 
     .tabs-scroll {
@@ -886,6 +948,11 @@
       display: flex;
     }
 
+    #gymNamePromptModal,
+    #gymDeleteConfirmModal {
+      z-index: 95;
+    }
+
     .modal-card {
       width: 100%;
       max-width: 560px;
@@ -1303,8 +1370,6 @@
         <span id="gymPickerLabel">Alpha Fitness</span>
         <span class="gym-picker-chevron" aria-hidden="true">▼</span>
       </button>
-      <button type="button" class="btn" id="addGymBtn" title="Nova academia">+</button>
-      <button type="button" class="btn btn-sm" id="manageGymsBtn" title="Editar ou excluir academias">Gerenciar</button>
     </div>
 
     <div id="workoutTabs" class="tabs-scroll"></div>
@@ -1339,17 +1404,56 @@
     </div>
   </div>
 
-  <!-- Modal Selecionar Academia -->
+  <!-- Menu / Modal de Academias -->
   <div id="gymPickerModal" class="modal-backdrop">
     <div class="modal-card" style="max-width:440px;">
       <div class="modal-head">
         <div>
-          <h2 class="modal-title">Selecionar academia</h2>
-          <div class="modal-sub">Escolha onde você vai treinar hoje.</div>
+          <h2 class="modal-title">Academias</h2>
+          <div class="modal-sub">Escolha onde você vai treinar ou gerencie suas academias.</div>
         </div>
         <button type="button" class="close-x" data-close="gymPickerModal">✕</button>
       </div>
       <div id="gymPickerList" class="gym-option-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal Nova / Renomear Academia -->
+  <div id="gymNamePromptModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-head">
+        <div>
+          <h2 id="gymNamePromptTitle" class="modal-title">Nova academia</h2>
+          <div id="gymNamePromptSub" class="modal-sub">Digite o nome da academia.</div>
+        </div>
+        <button type="button" class="close-x" id="gymNamePromptCloseX">✕</button>
+      </div>
+      <div class="field-col">
+        <label for="gymNamePromptInput">Nome da academia</label>
+        <input type="text" id="gymNamePromptInput" class="text-input" placeholder="Ex: Alpha Fitness" />
+        <div id="gymNamePromptError" style="display:none;color:#fca5a5;font-size:12px;font-weight:600;margin-top:6px;"></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <button type="button" class="btn btn-sm" id="gymNamePromptCancelBtn">Cancelar</button>
+        <button type="button" class="btn btn-primary btn-sm" id="gymNamePromptSaveBtn">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Confirmação Excluir Academia -->
+  <div id="gymDeleteConfirmModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title">Excluir academia</h2>
+          <div id="gymDeleteConfirmText" class="modal-sub" style="white-space:pre-line;color:var(--text);margin-top:6px;"></div>
+        </div>
+        <button type="button" class="close-x" id="gymDeleteConfirmCloseX">✕</button>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <button type="button" class="btn btn-sm" id="gymDeleteConfirmCancelBtn">Cancelar</button>
+        <button type="button" class="btn btn-danger-soft btn-sm" id="gymDeleteConfirmOkBtn">Excluir</button>
+      </div>
     </div>
   </div>
 
@@ -1517,49 +1621,6 @@
     </div>
   </div>
 
-  <!-- Modal Gerenciar Academias -->
-  <div id="gymsModal" class="modal-backdrop">
-    <div class="modal-card" style="max-width:460px;">
-      <div class="modal-head">
-        <div>
-          <h2 class="modal-title">Gerenciar Academias</h2>
-          <div class="modal-sub">Adicione, renomeie ou exclua academias mantendo os dados salvos.</div>
-        </div>
-        <button type="button" class="close-x" data-close="gymsModal">✕</button>
-      </div>
-
-      <div style="display:flex;gap:8px;margin-bottom:12px;">
-        <input type="text" id="newGymModalInput" class="text-input" placeholder="Nome da academia (ex: Alpha Fitness)" />
-        <button type="button" class="btn btn-primary btn-sm" id="modalAddGymBtn">+ Adicionar</button>
-      </div>
-
-      <div id="gymsManageList"></div>
-
-      <div class="modal-footer">
-        <span style="font-size:12px;color:var(--text-muted);">Alterações salvas automaticamente.</span>
-        <button type="button" class="btn btn-primary btn-sm" data-close="gymsModal">Concluir</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Exclusão de Academia -->
-  <div id="deleteGymModal" class="modal-backdrop">
-    <div class="modal-card" style="max-width:440px;">
-      <div class="modal-head">
-        <div>
-          <h2 id="deleteGymTitle" class="modal-title">Excluir academia</h2>
-          <div id="deleteGymSub" class="modal-sub">Backup automático salvo antes da exclusão. Como deseja prosseguir?</div>
-        </div>
-        <button type="button" class="close-x" data-close="deleteGymModal">✕</button>
-      </div>
-      <div style="display:grid;gap:8px;margin-top:12px;">
-        <button type="button" class="btn btn-block" id="deleteGymListOnlyBtn">Excluir só da lista (manter histórico guardado)</button>
-        <button type="button" class="btn btn-danger-soft btn-block" id="deleteGymAllBtn">Excluir tudo (histórico e cargas dessa academia)</button>
-        <button type="button" class="btn btn-sm btn-block" id="deleteGymCancelBtn">Cancelar</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Modal Confirmação Genérico -->
   <div id="confirmModal" class="modal-backdrop">
     <div class="modal-card" style="max-width:420px;">
@@ -1578,7 +1639,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.9.4';
+    const APP_VERSION = '2.9.5';
     const CURRENT_SCHEMA_VERSION = 2;
     const STORAGE_KEY = 'treinopass_state_v2'; // mantida por compatibilidade, não renomear
     const AUTOBACKUPS_KEY = 'treinopass_autobackups'; // mantida por compatibilidade, não renomear
@@ -1734,6 +1795,13 @@
 
     function normalizeGymKey(name) {
       return normalizeGymNameInput(name).toLowerCase();
+    }
+
+    function normalizeGymAccentKey(name) {
+      return normalizeGymNameInput(name)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
     }
 
     function getLocalDateISO(d = new Date()) {
@@ -1917,7 +1985,7 @@
       for (const g of rawGyms) {
         if (typeof g === 'string') {
           const trimmed = normalizeGymNameInput(g);
-          const gKey = normalizeGymKey(trimmed);
+          const gKey = normalizeGymAccentKey(trimmed);
           if (trimmed && !seenGymKeys.has(gKey)) {
             seenGymKeys.add(gKey);
             cleanGyms.push(trimmed);
@@ -1927,7 +1995,7 @@
       out.gyms = cleanGyms.length ? cleanGyms : [...base.gyms];
 
       const candGym = typeof src.activeGym === 'string' ? normalizeGymNameInput(src.activeGym) : '';
-      const matchedActive = out.gyms.find((g) => normalizeGymKey(g) === normalizeGymKey(candGym));
+      const matchedActive = out.gyms.find((g) => normalizeGymAccentKey(g) === normalizeGymAccentKey(candGym));
       out.activeGym = matchedActive || out.gyms[0];
 
       const rawCustomEx = Array.isArray(src.customExercises) ? src.customExercises : [];
@@ -2175,7 +2243,7 @@
         };
       }
 
-      const gymsCount = hasGyms ? new Set(parsed.gyms.map((g) => normalizeGymKey(g)).filter(Boolean)).size : 0;
+      const gymsCount = hasGyms ? new Set(parsed.gyms.map((g) => normalizeGymAccentKey(g)).filter(Boolean)).size : 0;
       const workoutsCount = parsed.workouts.length;
       const sessionsCount = Array.isArray(parsed.sessions) ? parsed.sessions.length : 0;
       const backupDateStr = parsed.lastBackupAt
@@ -2238,7 +2306,8 @@
     let editingWorkoutId = state.activeWorkoutId;
     let activePickerExIdx = null;
     let confirmCallback = null;
-    let pendingDeleteGymName = null;
+    let gymNamePromptCallback = null;
+    let gymDeleteConfirmCallback = null;
     let timerInterval = null;
     let alarmPlayedForCurrentRun = false;
     let storagePersistedStatus = 'verificando...';
@@ -2911,34 +2980,195 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
       renderAll();
     }
 
+    function openGymNamePromptModal({ title, subtitle, initialValue, onSubmit }) {
+      const modal = document.getElementById('gymNamePromptModal');
+      const titleEl = document.getElementById('gymNamePromptTitle');
+      const subEl = document.getElementById('gymNamePromptSub');
+      const inputEl = document.getElementById('gymNamePromptInput');
+      const errEl = document.getElementById('gymNamePromptError');
+
+      titleEl.textContent = title;
+      subEl.textContent = subtitle || 'Digite o nome da academia.';
+      inputEl.value = initialValue || '';
+      errEl.style.display = 'none';
+      errEl.textContent = '';
+      gymNamePromptCallback = onSubmit;
+
+      modal.classList.add('open');
+      setTimeout(() => {
+        inputEl.focus();
+        inputEl.select();
+      }, 40);
+    }
+
+    function closeGymNamePromptModal() {
+      gymNamePromptCallback = null;
+      const errEl = document.getElementById('gymNamePromptError');
+      if (errEl) {
+        errEl.style.display = 'none';
+        errEl.textContent = '';
+      }
+      document.getElementById('gymNamePromptModal').classList.remove('open');
+    }
+
+    function submitGymNamePrompt() {
+      const inputEl = document.getElementById('gymNamePromptInput');
+      const errEl = document.getElementById('gymNamePromptError');
+      const rawVal = inputEl.value;
+      const clean = normalizeGymNameInput(rawVal);
+
+      if (!clean) {
+        errEl.textContent = 'Digite um nome para a academia.';
+        errEl.style.display = 'block';
+        inputEl.focus();
+        return;
+      }
+
+      if (typeof gymNamePromptCallback === 'function') {
+        const result = gymNamePromptCallback(clean);
+        if (result && result.error) {
+          errEl.textContent = result.error;
+          errEl.style.display = 'block';
+          inputEl.focus();
+          return;
+        }
+      }
+
+      closeGymNamePromptModal();
+    }
+
+    function openGymDeleteConfirmModal(gymName) {
+      const modal = document.getElementById('gymDeleteConfirmModal');
+      const textEl = document.getElementById('gymDeleteConfirmText');
+      textEl.textContent = `Excluir a academia ${gymName}? O histórico dela será mantido e volta se você criar uma academia com o mesmo nome.`;
+      gymDeleteConfirmCallback = () => {
+        if (state.gyms.length <= 1) {
+          showToast('Mantenha pelo menos uma academia.');
+          return;
+        }
+        createAutoBackup(`Antes de excluir academia "${gymName}"`);
+        state.gyms = state.gyms.filter((g) => g !== gymName);
+        if (state.activeGym === gymName) {
+          state.activeGym = state.gyms[0];
+        }
+        saveState();
+        renderAll();
+        renderGymPickerList();
+        showToast(`Academia "${gymName}" removida.`);
+      };
+      modal.classList.add('open');
+    }
+
+    function closeGymDeleteConfirmModal() {
+      gymDeleteConfirmCallback = null;
+      document.getElementById('gymDeleteConfirmModal').classList.remove('open');
+    }
+
     function renderGymPickerList() {
       const list = document.getElementById('gymPickerList');
       if (!list) return;
       list.innerHTML = '';
+
+      const singleGym = state.gyms.length <= 1;
+
       state.gyms.forEach((g) => {
         const isSelected = g === state.activeGym;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'gym-option-btn' + (isSelected ? ' selected' : '');
-        btn.setAttribute('aria-selected', String(isSelected));
-        btn.innerHTML = `
+
+        const row = document.createElement('div');
+        row.className = 'gym-menu-row';
+
+        const selectBtn = document.createElement('button');
+        selectBtn.type = 'button';
+        selectBtn.className = 'gym-option-btn' + (isSelected ? ' selected' : '');
+        selectBtn.setAttribute('aria-selected', String(isSelected));
+        selectBtn.innerHTML = `
           <span>${escapeHtml(g)}</span>
-          <span class="gym-option-check">${isSelected ? '●' : '○'}</span>
+          <span class="gym-option-check">${isSelected ? '✓' : ''}</span>
         `;
-        btn.addEventListener('click', () => {
+        selectBtn.addEventListener('click', () => {
           selectGym(g);
           closeModal('gymPickerModal');
         });
-        list.appendChild(btn);
+
+        const renameBtn = document.createElement('button');
+        renameBtn.type = 'button';
+        renameBtn.className = 'gym-row-action-btn';
+        renameBtn.title = `Renomear ${g}`;
+        renameBtn.setAttribute('aria-label', `Renomear ${g}`);
+        renameBtn.textContent = '✏️';
+        renameBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openGymNamePromptModal({
+            title: 'Renomear academia',
+            subtitle: `Atual: ${g}. O histórico, as cargas e o calendário serão mantidos.`,
+            initialValue: g,
+            onSubmit: (newName) => {
+              const res = renameGym(g, newName);
+              if (!res.ok) return { error: res.error };
+              renderGymPickerList();
+              return { ok: true };
+            }
+          });
+        });
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'gym-row-action-btn delete-btn';
+        deleteBtn.disabled = singleGym;
+        deleteBtn.title = singleGym ? 'É preciso manter pelo menos uma academia' : `Excluir ${g}`;
+        deleteBtn.setAttribute('aria-label', `Excluir ${g}`);
+        deleteBtn.textContent = '🗑️';
+        deleteBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (singleGym) {
+            showToast('Mantenha pelo menos uma academia.');
+            return;
+          }
+          openGymDeleteConfirmModal(g);
+        });
+
+        row.appendChild(selectBtn);
+        row.appendChild(renameBtn);
+        row.appendChild(deleteBtn);
+        list.appendChild(row);
       });
+
+      const addItemBtn = document.createElement('button');
+      addItemBtn.type = 'button';
+      addItemBtn.className = 'gym-add-item-btn';
+      addItemBtn.textContent = '+ Nova academia';
+      addItemBtn.addEventListener('click', () => {
+        openGymNamePromptModal({
+          title: 'Nova academia',
+          subtitle: 'Digite o nome da nova academia.',
+          initialValue: '',
+          onSubmit: (newName) => {
+            const res = addGym(newName);
+            if (!res.ok) return { error: res.error };
+            renderGymPickerList();
+            return { ok: true };
+          }
+        });
+      });
+      list.appendChild(addItemBtn);
     }
 
     function openGymPickerModal() {
+      if (!state.activeGym && Array.isArray(state.gyms) && state.gyms.length > 0) {
+        state.activeGym = state.gyms[0];
+        saveState();
+      }
       renderGymPickerList();
       openModal('gymPickerModal');
     }
 
     function renderGyms() {
+      if (!Array.isArray(state.gyms) || state.gyms.length === 0) {
+        state.gyms = ['Alpha Fitness'];
+      }
+      if (!state.activeGym || !state.gyms.includes(state.activeGym)) {
+        state.activeGym = state.gyms[0];
+      }
       const label = document.getElementById('gymPickerLabel');
       if (label) {
         label.textContent = state.activeGym || '';
@@ -3351,9 +3581,6 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) {
       document.getElementById(id).classList.remove('open');
-      if (id === 'deleteGymModal') {
-        pendingDeleteGymName = null;
-      }
       if (id === 'editModal') {
         activePickerExIdx = null;
         saveState();
@@ -3719,16 +3946,41 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
     }
 
     document.querySelectorAll('[data-close]').forEach((btn) => btn.addEventListener('click', () => closeModal(btn.dataset.close)));
-    document.querySelectorAll('.modal-backdrop').forEach((bd) => bd.addEventListener('click', (e) => { if (e.target === bd) closeModal(bd.id); }));
+    document.querySelectorAll('.modal-backdrop').forEach((bd) => {
+      if (bd.id === 'gymNamePromptModal' || bd.id === 'gymDeleteConfirmModal') return;
+      bd.addEventListener('click', (e) => { if (e.target === bd) closeModal(bd.id); });
+    });
     document.getElementById('confirmCancelBtn').addEventListener('click', () => { confirmCallback = null; closeModal('confirmModal'); });
     document.getElementById('confirmOkBtn').addEventListener('click', () => { const fn = confirmCallback; confirmCallback = null; closeModal('confirmModal'); if (typeof fn === 'function') fn(); });
 
-    document.getElementById('gymPickerBtn').addEventListener('click', openGymPickerModal);
-    document.getElementById('addGymBtn').addEventListener('click', () => {
-      const name = prompt('Nome da nova academia:');
-      if (name === null) return;
-      addGym(name);
+    document.getElementById('gymNamePromptCloseX').addEventListener('click', closeGymNamePromptModal);
+    document.getElementById('gymNamePromptCancelBtn').addEventListener('click', closeGymNamePromptModal);
+    document.getElementById('gymNamePromptSaveBtn').addEventListener('click', submitGymNamePrompt);
+    document.getElementById('gymNamePromptInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitGymNamePrompt();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeGymNamePromptModal();
+      }
     });
+    document.getElementById('gymNamePromptModal').addEventListener('click', (e) => {
+      if (e.target.id === 'gymNamePromptModal') closeGymNamePromptModal();
+    });
+
+    document.getElementById('gymDeleteConfirmCloseX').addEventListener('click', closeGymDeleteConfirmModal);
+    document.getElementById('gymDeleteConfirmCancelBtn').addEventListener('click', closeGymDeleteConfirmModal);
+    document.getElementById('gymDeleteConfirmOkBtn').addEventListener('click', () => {
+      const fn = gymDeleteConfirmCallback;
+      closeGymDeleteConfirmModal();
+      if (typeof fn === 'function') fn();
+    });
+    document.getElementById('gymDeleteConfirmModal').addEventListener('click', (e) => {
+      if (e.target.id === 'gymDeleteConfirmModal') closeGymDeleteConfirmModal();
+    });
+
+    document.getElementById('gymPickerBtn').addEventListener('click', openGymPickerModal);
 
     document.getElementById('emptyCreateWorkoutBtn').addEventListener('click', () => {
       openEditWorkoutsModal();
@@ -3930,47 +4182,51 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
 
     function addGym(rawName) {
       const clean = normalizeGymNameInput(rawName);
-      if (!clean) { showToast('Digite o nome da academia'); return false; }
-      const targetKey = normalizeGymKey(clean);
-      const exists = state.gyms.some((g) => normalizeGymKey(g) === targetKey);
+      if (!clean) {
+        return { ok: false, error: 'Digite o nome da academia.' };
+      }
+      const targetKey = normalizeGymAccentKey(clean);
+      const exists = state.gyms.some((g) => normalizeGymAccentKey(g) === targetKey);
       if (exists) {
-        showToast('Já existe uma academia com esse nome.');
-        return false;
+        return { ok: false, error: 'Já existe uma academia com esse nome.' };
       }
       state.gyms.push(clean);
       state.activeGym = clean;
-      saveState(); renderAll(); showToast('Academia salva: ' + clean);
-      return true;
+      saveState();
+      renderAll();
+      showToast('Academia salva: ' + clean);
+      return { ok: true };
     }
 
     function renameGym(oldName, newRawName) {
       const clean = normalizeGymNameInput(newRawName);
       if (!clean) {
-        showToast('Digite o nome da academia');
-        renderGymsModal();
-        return;
+        return { ok: false, error: 'Digite o nome da academia.' };
       }
-      if (clean === oldName) return;
 
       const idx = state.gyms.indexOf(oldName);
-      if (idx === -1) return;
+      if (idx === -1) {
+        return { ok: false, error: 'Academia não encontrada.' };
+      }
 
-      const targetKey = normalizeGymKey(clean);
-      const conflict = state.gyms.some((g, i) => i !== idx && normalizeGymKey(g) === targetKey);
+      const targetKey = normalizeGymAccentKey(clean);
+      const conflict = state.gyms.some((g, i) => i !== idx && normalizeGymAccentKey(g) === targetKey);
       if (conflict) {
-        showToast('Já existe uma academia com esse nome.');
-        renderGymsModal();
-        return;
+        return { ok: false, error: 'Já existe outra academia com esse nome.' };
+      }
+
+      if (clean === oldName) {
+        return { ok: true };
       }
 
       state.gyms[idx] = clean;
 
-      if (state.logs[oldName]) {
+      if (state.logs && state.logs[oldName]) {
         state.logs[clean] = mergeWorkoutLogs(state.logs[clean], state.logs[oldName]);
         delete state.logs[oldName];
       }
 
-      if (state.notesByExercise[oldName]) {
+      if (state.notesByExercise && state.notesByExercise[oldName]) {
         state.notesByExercise[clean] = mergeNotesMap(state.notesByExercise[clean], state.notesByExercise[oldName]);
         delete state.notesByExercise[oldName];
       }
@@ -3992,102 +4248,28 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
         });
       }
 
-      if (state.activeGym === oldName) state.activeGym = clean;
-      saveState(); renderAll(); renderGymsModal(); showToast('Academia atualizada para ' + clean);
+      if (state.activeGym === oldName) {
+        state.activeGym = clean;
+      }
+
+      saveState();
+      renderAll();
+      showToast('Academia atualizada para ' + clean);
+      return { ok: true };
     }
 
     function deleteGym(gymName) {
-      if (state.gyms.length <= 1) { showToast('Mantenha pelo menos uma academia'); return; }
-      createAutoBackup(`Antes de excluir academia "${gymName}"`);
-      pendingDeleteGymName = gymName;
-      document.getElementById('deleteGymTitle').textContent = `Excluir "${gymName}"?`;
-      document.getElementById('deleteGymSub').textContent = 'Backup automático salvo antes da exclusão. Como deseja prosseguir?';
-      openModal('deleteGymModal');
-    }
-
-    function finishGymDeletion(mode) {
-      const gymName = pendingDeleteGymName;
-      pendingDeleteGymName = null;
-      closeModal('deleteGymModal');
-      if (!gymName || state.gyms.length <= 1) return;
-
-      state.gyms = state.gyms.filter((g) => g !== gymName);
-      if (state.activeGym === gymName) state.activeGym = state.gyms[0];
-
-      if (mode === 'all') {
-        if (state.logs && state.logs[gymName]) {
-          delete state.logs[gymName];
-        }
-        if (state.notesByExercise && state.notesByExercise[gymName]) {
-          delete state.notesByExercise[gymName];
-        }
-        if (Array.isArray(state.sessions)) {
-          state.sessions = state.sessions.filter((s) => !s || s.gym !== gymName);
-        }
-        if (state.historyDates && typeof state.historyDates === 'object') {
-          Object.keys(state.historyDates).forEach((dateKey) => {
-            const entries = state.historyDates[dateKey];
-            if (Array.isArray(entries)) {
-              const filtered = entries.filter((it) => !it || it.gym !== gymName);
-              if (filtered.length > 0) {
-                state.historyDates[dateKey] = filtered;
-              } else {
-                delete state.historyDates[dateKey];
-              }
-            }
-          });
-        }
-        saveState();
-        renderAll();
-        renderGymsModal();
-        showToast(`Academia e histórico excluídos: ${gymName}`);
-      } else {
-        saveState();
-        renderAll();
-        renderGymsModal();
-        showToast(`"${gymName}" removida da lista (histórico guardado)`);
+      if (state.gyms.length <= 1) {
+        showToast('Mantenha pelo menos uma academia.');
+        return;
       }
-    }
-
-    function openGymsModal() {
-      document.getElementById('newGymModalInput').value = '';
-      renderGymsModal(); openModal('gymsModal');
-    }
-
-    function renderGymsModal() {
-      const wrap = document.getElementById('gymsManageList');
-      wrap.innerHTML = '';
-      state.gyms.forEach((gymName) => {
-        const row = document.createElement('div');
-        row.className = 'edit-ex-card';
-        row.innerHTML = `
-          <div style="display:flex;align-items:center;gap:6px;">
-            <input type="text" class="text-input gym-rename-inp" value="${escapeAttr(gymName)}" />
-            <button type="button" class="btn btn-sm gym-save-btn">Salvar</button>
-            <button type="button" class="btn btn-sm btn-danger-soft gym-del-btn" ${state.gyms.length <= 1 ? 'disabled' : ''}>Excluir</button>
-          </div>
-        `;
-        const inp = row.querySelector('.gym-rename-inp');
-        row.querySelector('.gym-save-btn').addEventListener('click', () => renameGym(gymName, inp.value));
-        row.querySelector('.gym-del-btn').addEventListener('click', () => deleteGym(gymName));
-        wrap.appendChild(row);
-      });
+      openGymDeleteConfirmModal(gymName);
     }
 
     function openDailyRulesModal() {
       document.getElementById('dailyRulesTextarea').value = state.dailyRules || DEFAULT_DAILY_RULES;
       openModal('rulesModal');
     }
-
-    document.getElementById('deleteGymListOnlyBtn').addEventListener('click', () => finishGymDeletion('list'));
-    document.getElementById('deleteGymAllBtn').addEventListener('click', () => finishGymDeletion('all'));
-    document.getElementById('deleteGymCancelBtn').addEventListener('click', () => closeModal('deleteGymModal'));
-
-    document.getElementById('manageGymsBtn').addEventListener('click', openGymsModal);
-    document.getElementById('modalAddGymBtn').addEventListener('click', () => {
-      const inp = document.getElementById('newGymModalInput');
-      if (addGym(inp.value)) { inp.value = ''; renderGymsModal(); }
-    });
 
     document.getElementById('openRulesBtn').addEventListener('click', openDailyRulesModal);
     document.getElementById('saveDailyRulesBtn').addEventListener('click', () => {

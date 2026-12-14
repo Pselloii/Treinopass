@@ -392,21 +392,17 @@
       border-color: var(--accent);
     }
 
-    .tab-done-dot {
-      width: 6px;
-      height: 6px;
+    .tab-next-dot {
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background: var(--ok);
+      background: var(--accent);
     }
 
-    .tab-btn.active .tab-done-dot {
-      background: var(--ok);
-    }
-
-    .cycle-bar {
+    .subnav-bar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       flex-wrap: wrap;
       gap: 8px;
       background: var(--card);
@@ -417,28 +413,10 @@
       font-size: 13px;
     }
 
-    .cycle-meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .link-btn {
-      background: none;
-      border: 0;
-      padding: 0;
-      color: var(--text);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
     .sub-nav {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       flex-wrap: wrap;
     }
 
@@ -452,6 +430,21 @@
       text-decoration: underline;
       text-underline-offset: 3px;
       cursor: pointer;
+    }
+
+    .empty-state-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 18px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .empty-state-text {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: var(--text);
     }
 
     .workout-header {
@@ -1316,11 +1309,7 @@
 
     <div id="workoutTabs" class="tabs-scroll"></div>
 
-    <div class="cycle-bar">
-      <div class="cycle-meta">
-        <span id="cycleProgress">Ciclo 1: 0/5 concluídos</span>
-        <button type="button" class="link-btn" id="resetCycleBtn">Resetar Ciclo</button>
-      </div>
+    <div class="subnav-bar">
       <div class="sub-nav">
         <button type="button" id="openCalendarBtn">Calendário</button>
         <button type="button" id="openEditBtn">Editar Treinos</button>
@@ -1328,18 +1317,25 @@
       </div>
     </div>
 
-    <div class="workout-header">
-      <h1 id="workoutTitle" class="workout-title"></h1>
-      <div id="workoutMuscles" class="workout-muscles"></div>
+    <div id="emptyWorkoutsState" class="empty-state-card" style="display:none;">
+      <p class="empty-state-text">Nenhum treino ainda. Toque em Editar Treinos para criar o primeiro.</p>
+      <button type="button" class="btn btn-primary" id="emptyCreateWorkoutBtn">Criar treino</button>
     </div>
 
-    <div id="exercisesList"></div>
+    <div id="activeWorkoutContent">
+      <div class="workout-header">
+        <h1 id="workoutTitle" class="workout-title"></h1>
+        <div id="workoutMuscles" class="workout-muscles"></div>
+      </div>
 
-    <section id="workoutSummaryCard" class="workout-summary-card"></section>
+      <div id="exercisesList"></div>
 
-    <div class="finish-box">
-      <button type="button" class="finish-btn" id="finishWorkoutBtn">✓ Concluir Treino</button>
-      <div id="finishHint" class="finish-hint"></div>
+      <section id="workoutSummaryCard" class="workout-summary-card"></section>
+
+      <div class="finish-box">
+        <button type="button" class="finish-btn" id="finishWorkoutBtn">✓ Concluir Treino</button>
+        <div id="finishHint" class="finish-hint"></div>
+      </div>
     </div>
   </div>
 
@@ -1378,12 +1374,12 @@
       <div class="modal-head">
         <div>
           <h2 class="modal-title">Editar Treinos</h2>
-          <div class="modal-sub">Organize a sequência do ciclo e os exercícios de cada dia.</div>
+          <div class="modal-sub">Organize a ordem dos treinos e os exercícios de cada dia.</div>
         </div>
         <button type="button" class="close-x" data-close="editModal">✕</button>
       </div>
 
-      <div class="section-label">Sequência do ciclo</div>
+      <div class="section-label">ORDEM DOS TREINOS</div>
       <div class="field-grid" style="grid-template-columns: 1fr 1fr auto;">
         <div class="field-col" style="margin:0;">
           <input type="text" id="newWorkoutName" class="text-input" placeholder="Novo treino (ex: Push)" />
@@ -1396,27 +1392,29 @@
 
       <div id="sequenceList"></div>
 
-      <div class="section-label">Detalhes &amp; exercícios</div>
-      <div class="field-grid">
-        <div class="field-col">
-          <label for="editWorkoutName">Nome do Treino</label>
-          <input type="text" id="editWorkoutName" class="text-input" />
+      <div id="editWorkoutDetailsSection">
+        <div class="section-label">Detalhes &amp; exercícios</div>
+        <div class="field-grid">
+          <div class="field-col">
+            <label for="editWorkoutName">Nome do Treino</label>
+            <input type="text" id="editWorkoutName" class="text-input" />
+          </div>
+          <div class="field-col">
+            <label for="editWorkoutMuscles">Músculos do dia</label>
+            <input type="text" id="editWorkoutMuscles" class="text-input" />
+          </div>
         </div>
-        <div class="field-col">
-          <label for="editWorkoutMuscles">Músculos do dia</label>
-          <input type="text" id="editWorkoutMuscles" class="text-input" />
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0 8px;">
+          <span style="font-size:13px;font-weight:700;">Exercícios (use ▲/▼ para ordenar)</span>
+          <button type="button" class="btn btn-sm" id="addExerciseBtn">+ Adicionar Exercício</button>
         </div>
-      </div>
 
-      <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0 8px;">
-        <span style="font-size:13px;font-weight:700;">Exercícios (use ▲/▼ para ordenar)</span>
-        <button type="button" class="btn btn-sm" id="addExerciseBtn">+ Adicionar Exercício</button>
+        <div id="editExercisesList"></div>
       </div>
-
-      <div id="editExercisesList"></div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-sm btn-danger-soft" id="restoreDefaultBtn">Restaurar ficha padrão</button>
+        <span style="font-size:12px;color:var(--text-muted);">Alterações salvas automaticamente.</span>
         <button type="button" class="btn btn-primary" id="saveEditModalBtn">Pronto</button>
       </div>
     </div>
@@ -1452,7 +1450,7 @@
         <textarea id="dailyRulesTextarea" rows="10" class="text-input" style="height:auto;padding:10px;font-size:13px;line-height:1.5;" placeholder="Escreva aqui suas regras diárias de treino..."></textarea>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-sm" id="resetDefaultRulesBtn">Restaurar padrão</button>
+        <button type="button" class="btn btn-sm" id="resetDefaultRulesBtn">Limpar / redefinir regras</button>
         <button type="button" class="btn btn-primary btn-sm" id="saveDailyRulesBtn">Salvar regras</button>
       </div>
     </div>
@@ -1580,68 +1578,11 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.9.3';
+    const APP_VERSION = '2.9.4';
     const CURRENT_SCHEMA_VERSION = 2;
     const STORAGE_KEY = 'treinopass_state_v2'; // mantida por compatibilidade, não renomear
     const AUTOBACKUPS_KEY = 'treinopass_autobackups'; // mantida por compatibilidade, não renomear
     const VERSION_KEY = 'treinopass_last_version'; // mantida por compatibilidade, não renomear
-
-    const DEFAULT_WORKOUTS = [
-      {
-        id: 'push',
-        name: 'Push',
-        muscles: 'Peito, ombro e tríceps',
-        exercises: [
-          { id: 'supino-reto', name: 'Supino reto (máquina ou barra)', muscle: 'Peito', warmup: 1, working: 3, reps: '8-12', restSec: 120 },
-          { id: 'supino-inclinado-halteres', name: 'Supino inclinado com halteres', muscle: 'Peito', warmup: 0, working: 3, reps: '6-10', restSec: 180 },
-          { id: 'crucifixo-cabo-peck', name: 'Crucifixo no cabo ou peck deck', muscle: 'Peito', warmup: 0, working: 3, reps: '8-12', restSec: 120 },
-          { id: 'desenvolvimento-halteres-maquina', name: 'Desenvolvimento (halteres ou máquina)', muscle: 'Ombro', warmup: 0, working: 3, reps: '6-10', restSec: 180 },
-          { id: 'elevacao-lateral-cabo', name: 'Elevação lateral no cabo', muscle: 'Ombro', warmup: 0, working: 3, reps: '12-20', restSec: 120 },
-          { id: 'triceps-frances-polia', name: 'Tríceps francês (overhead) na polia', muscle: 'Tríceps', warmup: 0, working: 3, reps: '8-12', restSec: 120 },
-          { id: 'triceps-corda', name: 'Tríceps corda', muscle: 'Tríceps', warmup: 0, working: 2, reps: '10-15', restSec: 120 }
-        ]
-      },
-      {
-        id: 'pull',
-        name: 'Pull',
-        muscles: 'Costas, posterior de ombro e bíceps',
-        exercises: [
-          { id: 'puxada-alta', name: 'Puxada alta', muscle: 'Costas', warmup: 1, working: 4, reps: '8-12', restSec: 120 },
-          { id: 'remada-curvada', name: 'Remada curvada ou máquina', muscle: 'Costas', warmup: 0, working: 3, reps: '8-12', restSec: 120 },
-          { id: 'rosca-direta', name: 'Rosca direta', muscle: 'Bíceps', warmup: 0, working: 3, reps: '10-12', restSec: 75 }
-        ]
-      },
-      {
-        id: 'legs',
-        name: 'Legs',
-        muscles: 'Quadríceps, posterior e panturrilha',
-        exercises: [
-          { id: 'agachamento', name: 'Agachamento (livre, hack ou Smith)', muscle: 'Quadríceps', warmup: 1, working: 4, reps: '6-10', restSec: 150 },
-          { id: 'leg-press', name: 'Leg press', muscle: 'Quadríceps', warmup: 0, working: 3, reps: '8-12', restSec: 150 },
-          { id: 'cadeira-extensora', name: 'Cadeira extensora', muscle: 'Quadríceps', warmup: 0, working: 3, reps: '10-15', restSec: 90 },
-          { id: 'mesa-flexora', name: 'Mesa ou cadeira flexora', muscle: 'Posterior', warmup: 0, working: 3, reps: '10-15', restSec: 90 },
-          { id: 'panturrilha', name: 'Panturrilha em pé ou sentada', muscle: 'Panturrilha', warmup: 0, working: 3, reps: '10-15', restSec: 90 }
-        ]
-      },
-      {
-        id: 'upper',
-        name: 'Upper',
-        muscles: 'Tronco completo',
-        exercises: [
-          { id: 'supino-inclinado', name: 'Supino inclinado', muscle: 'Peito', warmup: 1, working: 3, reps: '8-12', restSec: 120 },
-          { id: 'remada-baixa', name: 'Remada baixa', muscle: 'Costas', warmup: 0, working: 3, reps: '8-12', restSec: 120 }
-        ]
-      },
-      {
-        id: 'lower',
-        name: 'Lower',
-        muscles: 'Membros inferiores',
-        exercises: [
-          { id: 'stiff-romeno', name: 'Stiff ou levantamento terra romeno', muscle: 'Posterior', warmup: 1, working: 3, reps: '8-10', restSec: 150 },
-          { id: 'cadeira-abdutora', name: 'Cadeira abdutora', muscle: 'Glúteos', warmup: 0, working: 3, reps: '12-15', restSec: 75 }
-        ]
-      }
-    ];
 
     const EXERCISE_CATALOG_BASE = [
       { name: 'Supino reto com barra', muscle: 'Peito' },
@@ -1778,10 +1719,6 @@
       '• Registre carga e repetições em cada série e use o cronômetro para respeitar o descanso.'
     ].join('\n');
 
-    function cloneDefaultWorkouts() {
-      return JSON.parse(JSON.stringify(DEFAULT_WORKOUTS));
-    }
-
     function normalizeSearchText(str) {
       return String(str || '')
         .normalize('NFD')
@@ -1817,11 +1754,9 @@
         schemaVersion: CURRENT_SCHEMA_VERSION,
         gyms: ['Alpha Fitness', 'Selfit'],
         activeGym: 'Alpha Fitness',
-        workouts: cloneDefaultWorkouts(),
+        workouts: [],
         customExercises: [],
-        activeWorkoutId: 'push',
-        cycleNumber: 1,
-        completedInCycle: [],
+        activeWorkoutId: null,
         logs: {},
         sessions: [],
         notesByExercise: {},
@@ -2021,7 +1956,7 @@
       });
       out.customExercises = cleanCustomEx;
 
-      const rawWorkouts = Array.isArray(src.workouts) && src.workouts.length ? src.workouts : cloneDefaultWorkouts();
+      const rawWorkouts = Array.isArray(src.workouts) ? src.workouts : [];
       const seenWorkoutIds = new Set();
       const cleanWorkouts = [];
       rawWorkouts.forEach((w, wIdx) => {
@@ -2057,18 +1992,16 @@
           exercises: cleanExs
         });
       });
-      out.workouts = cleanWorkouts.length ? cleanWorkouts : cloneDefaultWorkouts();
+      out.workouts = cleanWorkouts;
 
-      const validWorkoutIds = new Set(out.workouts.map((w) => w.id));
-      out.activeWorkoutId = typeof src.activeWorkoutId === 'string' && validWorkoutIds.has(src.activeWorkoutId)
-        ? src.activeWorkoutId
-        : out.workouts[0].id;
-
-      const cyc = Number(src.cycleNumber);
-      out.cycleNumber = Number.isFinite(cyc) && cyc >= 1 ? Math.floor(cyc) : 1;
-      out.completedInCycle = Array.isArray(src.completedInCycle)
-        ? Array.from(new Set(src.completedInCycle.filter((id) => typeof id === 'string' && validWorkoutIds.has(id))))
-        : [];
+      if (out.workouts.length > 0) {
+        const validWorkoutIds = new Set(out.workouts.map((w) => w.id));
+        out.activeWorkoutId = typeof src.activeWorkoutId === 'string' && validWorkoutIds.has(src.activeWorkoutId)
+          ? src.activeWorkoutId
+          : out.workouts[0].id;
+      } else {
+        out.activeWorkoutId = null;
+      }
 
       out.logs = src.logs && typeof src.logs === 'object' && !Array.isArray(src.logs) ? src.logs : {};
       out.notesByExercise = src.notesByExercise && typeof src.notesByExercise === 'object' && !Array.isArray(src.notesByExercise) ? src.notesByExercise : {};
@@ -2230,7 +2163,7 @@
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
         return { valid: false, error: 'O conteúdo não é um objeto JSON válido.' };
       }
-      const hasWorkouts = Array.isArray(parsed.workouts) && parsed.workouts.length > 0 &&
+      const hasWorkouts = Array.isArray(parsed.workouts) &&
         parsed.workouts.every((w) => w && typeof w === 'object' && typeof w.name === 'string' && Array.isArray(w.exercises));
       const hasGyms = Array.isArray(parsed.gyms) && parsed.gyms.length > 0 && parsed.gyms.every((g) => typeof g === 'string');
       const hasKnownStructure = hasWorkouts && (hasGyms || typeof parsed.logs === 'object' || typeof parsed.activeGym === 'string');
@@ -2806,7 +2739,46 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
     }
 
     function getActiveWorkout() {
+      if (!Array.isArray(state.workouts) || state.workouts.length === 0) return null;
       return state.workouts.find((w) => w.id === state.activeWorkoutId) || state.workouts[0];
+    }
+
+    function getNextWorkoutByOrder(currentWorkoutId) {
+      if (!Array.isArray(state.workouts) || state.workouts.length === 0) return null;
+      if (state.workouts.length === 1) return state.workouts[0];
+      const idx = state.workouts.findIndex((w) => w.id === currentWorkoutId);
+      if (idx === -1) return state.workouts[0];
+      return state.workouts[(idx + 1) % state.workouts.length];
+    }
+
+    function getLastCompletedWorkoutForGym(gymName) {
+      const sessions = Array.isArray(state.sessions) ? state.sessions : [];
+      const validWorkoutIds = new Set((state.workouts || []).map((w) => w.id));
+      for (let i = sessions.length - 1; i >= 0; i--) {
+        const sess = sessions[i];
+        if (!sess || sess.imported) continue;
+        if (gymName && sess.gym && sess.gym !== gymName) continue;
+        if (sess.workoutId && validWorkoutIds.has(sess.workoutId)) {
+          return sess.workoutId;
+        }
+        if (sess.workoutName) {
+          const byName = (state.workouts || []).find((w) => w.name === sess.workoutName);
+          if (byName) return byName.id;
+        }
+      }
+      return null;
+    }
+
+    function getNextSuggestedWorkoutId() {
+      if (!Array.isArray(state.workouts) || state.workouts.length === 0) return null;
+      if (state.workouts.length === 1) return state.workouts[0].id;
+      const lastCompletedId = getLastCompletedWorkoutForGym(state.activeGym);
+      if (lastCompletedId) {
+        const nextAfterCompleted = getNextWorkoutByOrder(lastCompletedId);
+        if (nextAfterCompleted) return nextAfterCompleted.id;
+      }
+      const active = getActiveWorkout();
+      return active ? active.id : state.workouts[0].id;
     }
 
     function ensureExerciseLog(gym, workoutId, exerciseId, exDef) {
@@ -2925,7 +2897,6 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
     function renderAll() {
       renderGyms();
       renderTabs();
-      renderCycleBar();
       renderWorkout();
       syncTimerUI();
       updateBackupMetaUI();
@@ -2980,12 +2951,16 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
     function renderTabs() {
       const wrap = document.getElementById('workoutTabs');
       wrap.innerHTML = '';
+      if (!Array.isArray(state.workouts) || state.workouts.length === 0) return;
+
+      const nextSuggestedId = getNextSuggestedWorkoutId();
+
       state.workouts.forEach((w) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'tab-btn' + (w.id === state.activeWorkoutId ? ' active' : '');
-        const isDone = state.completedInCycle.includes(w.id);
-        btn.innerHTML = `<span>${escapeHtml(w.name)}</span>${isDone ? '<span class="tab-done-dot"></span>' : ''}`;
+        const isNext = w.id === nextSuggestedId;
+        btn.innerHTML = `<span>${escapeHtml(w.name)}</span>${isNext ? '<span class="tab-next-dot" aria-hidden="true"></span>' : ''}`;
         btn.addEventListener('click', () => {
           state.activeWorkoutId = w.id;
           saveState();
@@ -2993,12 +2968,6 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
         });
         wrap.appendChild(btn);
       });
-    }
-
-    function renderCycleBar() {
-      const total = state.workouts.length;
-      const doneCount = state.completedInCycle.filter((id) => state.workouts.some((w) => w.id === id)).length;
-      document.getElementById('cycleProgress').textContent = `Ciclo ${state.cycleNumber}: ${doneCount}/${total} concluídos`;
     }
 
     function formatRestText(sec) {
@@ -3010,8 +2979,19 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
     }
 
     function renderWorkout() {
+      const emptyCard = document.getElementById('emptyWorkoutsState');
+      const activeContent = document.getElementById('activeWorkoutContent');
       const workout = getActiveWorkout();
-      if (!workout) return;
+
+      if (!workout) {
+        if (emptyCard) emptyCard.style.display = 'block';
+        if (activeContent) activeContent.style.display = 'none';
+        return;
+      }
+
+      if (emptyCard) emptyCard.style.display = 'none';
+      if (activeContent) activeContent.style.display = 'block';
+      state.activeWorkoutId = workout.id;
 
       document.getElementById('workoutTitle').textContent = workout.name;
       document.getElementById('workoutMuscles').textContent = workout.muscles || '';
@@ -3134,10 +3114,9 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
       renderWorkoutSummary(workout);
 
       document.getElementById('finishWorkoutBtn').textContent = `✓ Concluir ${workout.name}`;
-      const currentIdx = state.workouts.findIndex((w) => w.id === workout.id);
-      const nextWorkout = state.workouts[(currentIdx + 1) % state.workouts.length];
-      document.getElementById('finishHint').textContent = nextWorkout
-        ? `Ao concluir, o próximo treino sugerido será ${nextWorkout.name}.`
+      const nextWorkout = getNextWorkoutByOrder(workout.id);
+      document.getElementById('finishHint').textContent = nextWorkout && state.workouts.length > 1
+        ? `Ao concluir, o próximo treino será ${nextWorkout.name}.`
         : '';
     }
 
@@ -3233,7 +3212,7 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
       if (setsWithLoadCount > 0) {
         msg = `Serão salvas ${setsWithLoadCount} série(s) com carga no histórico de ${gym}.
 
-Os campos de kg e reps deste treino nesta academia serão limpos para a próxima sessão (suas observações permanecem).`;
+Os campos de kg e repetições deste treino nesta academia serão limpos para a próxima sessão (suas observações permanecem).`;
       } else if (anyFilledSetsCount > 0) {
         msg = `Nenhuma série tem carga (kg) preenchida (apenas repetições).
 
@@ -3261,8 +3240,6 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
 
         const snapshotBeforeFinish = {
           logsForWorkout: JSON.parse(JSON.stringify(state.logs?.[gym]?.[workout.id] || {})),
-          cycleNumber: state.cycleNumber,
-          completedInCycle: [...state.completedInCycle],
           activeWorkoutId: state.activeWorkoutId,
           activeGym: state.activeGym
         };
@@ -3301,18 +3278,9 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
           log.working = log.working.map(() => ({ kg: '', reps: '' }));
         }
 
-        if (!state.completedInCycle.includes(workout.id)) state.completedInCycle.push(workout.id);
-        const currentIdx = state.workouts.findIndex((w) => w.id === workout.id);
-        const allDone = state.workouts.every((w) => state.completedInCycle.includes(w.id));
-        let toastText = '';
-
-        if (allDone) {
-          state.cycleNumber += 1;
-          state.completedInCycle = [];
-          state.activeWorkoutId = state.workouts[0].id;
-          toastText = `Ciclo concluído! Iniciando Ciclo ${state.cycleNumber}`;
-        } else {
-          const nextWorkout = state.workouts[(currentIdx + 1) % state.workouts.length];
+        const nextWorkout = getNextWorkoutByOrder(workout.id);
+        let toastText = `${workout.name} concluído!`;
+        if (nextWorkout && state.workouts.length > 1) {
           state.activeWorkoutId = nextWorkout.id;
           toastText = `${workout.name} concluído! Próximo: ${nextWorkout.name}`;
         }
@@ -3365,8 +3333,6 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
 
       if (!state.logs[snap.gym]) state.logs[snap.gym] = {};
       state.logs[snap.gym][snap.workoutId] = snap.snapshotBeforeFinish.logsForWorkout;
-      state.cycleNumber = snap.snapshotBeforeFinish.cycleNumber;
-      state.completedInCycle = snap.snapshotBeforeFinish.completedInCycle;
       state.activeWorkoutId = snap.snapshotBeforeFinish.activeWorkoutId;
       state.activeGym = snap.snapshotBeforeFinish.activeGym;
 
@@ -3396,7 +3362,7 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
     }
 
     function openEditWorkoutsModal() {
-      editingWorkoutId = state.activeWorkoutId;
+      editingWorkoutId = state.activeWorkoutId || state.workouts[0]?.id || null;
       activePickerExIdx = null;
       renderEditModal();
       openModal('editModal');
@@ -3479,7 +3445,17 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
 
     function renderEditModal() {
       const seqList = document.getElementById('sequenceList');
+      const detailsSection = document.getElementById('editWorkoutDetailsSection');
       seqList.innerHTML = '';
+
+      if (!Array.isArray(state.workouts) || state.workouts.length === 0) {
+        seqList.innerHTML = '<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Nenhum treino criado ainda. Crie o primeiro acima.</div>';
+        if (detailsSection) detailsSection.style.display = 'none';
+        return;
+      }
+
+      if (detailsSection) detailsSection.style.display = 'block';
+
       state.workouts.forEach((w, idx) => {
         const row = document.createElement('div');
         row.className = 'seq-item' + (w.id === editingWorkoutId ? ' selected' : '');
@@ -3488,7 +3464,7 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
           <div style="display:flex;gap:4px;" onclick="event.stopPropagation()">
             <button type="button" class="icon-btn" ${idx === 0 ? 'disabled' : ''}>▲</button>
             <button type="button" class="icon-btn" ${idx === state.workouts.length - 1 ? 'disabled' : ''}>▼</button>
-            <button type="button" class="icon-btn" ${state.workouts.length <= 1 ? 'disabled' : ''}>✕</button>
+            <button type="button" class="icon-btn">✕</button>
           </div>
         `;
         row.addEventListener('click', () => { editingWorkoutId = w.id; activePickerExIdx = null; renderEditModal(); });
@@ -3502,10 +3478,14 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
           saveState(); renderEditModal();
         });
         delBtn.addEventListener('click', () => {
-          if (state.workouts.length <= 1) return;
           state.workouts.splice(idx, 1);
-          if (editingWorkoutId === w.id) editingWorkoutId = state.workouts[0].id;
-          if (state.activeWorkoutId === w.id) state.activeWorkoutId = state.workouts[0].id;
+          if (state.workouts.length === 0) {
+            editingWorkoutId = null;
+            state.activeWorkoutId = null;
+          } else {
+            if (editingWorkoutId === w.id) editingWorkoutId = state.workouts[0].id;
+            if (state.activeWorkoutId === w.id) state.activeWorkoutId = state.workouts[0].id;
+          }
           activePickerExIdx = null;
           saveState(); renderEditModal();
         });
@@ -3513,6 +3493,7 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
       });
 
       const currentEdit = state.workouts.find((w) => w.id === editingWorkoutId) || state.workouts[0];
+      if (!currentEdit) return;
       editingWorkoutId = currentEdit.id;
 
       const nameInp = document.getElementById('editWorkoutName');
@@ -3749,12 +3730,11 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
       addGym(name);
     });
 
-    document.getElementById('resetCycleBtn').addEventListener('click', () => {
-      openConfirm('Resetar ciclo atual?', 'As marcas de concluído do ciclo atual serão limpas e o ciclo voltará ao início.', () => {
-        state.completedInCycle = [];
-        state.activeWorkoutId = state.workouts[0]?.id || 'push';
-        saveState(); renderAll(); showToast('Ciclo resetado!');
-      });
+    document.getElementById('emptyCreateWorkoutBtn').addEventListener('click', () => {
+      openEditWorkoutsModal();
+      setTimeout(() => {
+        document.getElementById('newWorkoutName')?.focus();
+      }, 60);
     });
 
     document.getElementById('finishWorkoutBtn').addEventListener('click', requestFinishCurrentWorkout);
@@ -3769,6 +3749,7 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
       if (!name) { showToast('Digite o nome do treino'); return; }
       const id = 'w-' + Date.now();
       state.workouts.push({ id, name, muscles: muscEl.value.trim(), exercises: [] });
+      if (!state.activeWorkoutId) state.activeWorkoutId = id;
       editingWorkoutId = id; nameEl.value = ''; muscEl.value = '';
       saveState(); renderEditModal();
     });
@@ -3779,24 +3760,6 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
       currentEdit.exercises.push({ id: 'ex-' + Date.now(), name: '', muscle: '', warmup: 0, working: 3, reps: '8-12', restSec: 120 });
       activePickerExIdx = currentEdit.exercises.length - 1;
       saveState(); renderEditModal();
-    });
-
-    document.getElementById('restoreDefaultBtn').addEventListener('click', () => {
-      openConfirm(
-        'Restaurar ficha padrão?',
-        'Seus treinos personalizados serão substituídos pela ficha padrão. Um backup automático dos seus dados atuais será salvo antes.',
-        () => {
-          createAutoBackup('Antes de restaurar ficha padrão');
-          state.workouts = cloneDefaultWorkouts();
-          state.activeWorkoutId = state.workouts[0].id;
-          editingWorkoutId = state.activeWorkoutId;
-          activePickerExIdx = null;
-          saveState();
-          renderEditModal();
-          renderAll();
-          showToast('Ficha padrão restaurada (backup automático salvo)');
-        }
-      );
     });
 
     document.getElementById('keepAwakeToggle').addEventListener('change', async (e) => {
@@ -4134,7 +4097,7 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
     document.getElementById('resetDefaultRulesBtn').addEventListener('click', () => {
       document.getElementById('dailyRulesTextarea').value = DEFAULT_DAILY_RULES;
       state.dailyRules = DEFAULT_DAILY_RULES;
-      saveState(); showToast('Regras padrão restauradas');
+      saveState(); showToast('Regras redefinidas');
     });
 
     checkVersionChangeOnBoot();

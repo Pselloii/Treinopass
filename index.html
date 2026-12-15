@@ -1468,6 +1468,119 @@
       font-size: 12px;
     }
 
+
+    .menu-alert-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--action);
+      display: none;
+      pointer-events: none;
+    }
+
+    .menu-alert-dot.show {
+      display: block;
+    }
+
+    .unfinished-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .unfinished-banner.show {
+      display: flex;
+    }
+
+    .unfinished-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .unfinished-banner .btn-finish-now {
+      background: var(--action);
+      color: var(--on-action);
+      border: 0;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .unfinished-banner .btn-finish-now:hover,
+    .unfinished-banner .btn-finish-now:active {
+      background: var(--action-hover);
+    }
+
+    .unfinished-banner .btn-dismiss-later {
+      background: var(--secondary-btn);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .unfinished-banner .btn-dismiss-later:hover {
+      border-color: var(--text-muted);
+    }
+
+    .welcome-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 18px;
+      margin-bottom: 16px;
+    }
+
+    .welcome-title {
+      margin: 0 0 12px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .welcome-steps {
+      margin: 0 0 16px;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 6px;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .welcome-form {
+      display: grid;
+      gap: 10px;
+    }
+
+    .welcome-error {
+      display: none;
+      color: #fca5a5;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
     .toast {
       position: fixed;
       top: 14px;
@@ -1526,6 +1639,14 @@
       <button type="button" id="bannerBackupNowBtn">Baixar backup</button>
     </div>
 
+    <div id="unfinishedWorkoutBanner" class="unfinished-banner" role="region" aria-label="Treino em andamento">
+      <span id="unfinishedWorkoutBannerText"></span>
+      <div class="unfinished-banner-actions">
+        <button type="button" id="unfinishedFinishNowBtn" class="btn-finish-now">Concluir agora</button>
+        <button type="button" id="unfinishedDismissBtn" class="btn-dismiss-later">Agora não</button>
+      </div>
+    </div>
+
     <header class="topbar">
       <div class="brand-row">
         <span class="brand">Haltera</span>
@@ -1533,10 +1654,11 @@
         <span id="offlineStatusPill" class="status-pill offline-pill"><span class="dot"></span><span>Offline</span></span>
       </div>
       <div class="top-actions">
-        <button type="button" id="mainMenuBtn" class="menu-trigger-btn" aria-label="Menu principal" aria-expanded="false" aria-controls="mainMenuPanel">☰</button>
+        <button type="button" id="mainMenuBtn" class="menu-trigger-btn" aria-label="Menu principal" aria-expanded="false" aria-controls="mainMenuPanel">☰<span id="menuBackupAlertDot" class="menu-alert-dot" aria-hidden="true"></span></button>
         <div id="mainMenuPanel" class="main-menu-panel" role="menu" aria-label="Menu principal">
           <button type="button" id="menuEditWorkoutsBtn" class="main-menu-item" role="menuitem">Meus treinos</button>
           <button type="button" id="menuRulesBtn" class="main-menu-item" role="menuitem">Anotações</button>
+          <button type="button" id="menuSettingsBtn" class="main-menu-item" role="menuitem">Configurações</button>
           <button type="button" id="menuBackupBtn" class="main-menu-item" role="menuitem">
             <span>Backup e restauração</span>
             <span id="backupAlertDot" class="alert-dot" title="Backup pendente"></span>
@@ -1546,9 +1668,26 @@
       </div>
     </header>
 
+    <section id="welcomeStateCard" class="welcome-card" style="display:none;" aria-label="Boas-vindas">
+      <h1 class="welcome-title">Bem-vindo ao Haltera</h1>
+      <ul class="welcome-steps">
+        <li>1. Cadastre sua academia.</li>
+        <li>2. Monte seus treinos em Meus treinos.</li>
+        <li>3. Anote as cargas e toque em Concluir: da próxima vez elas aparecem como sombra nos campos.</li>
+      </ul>
+      <div class="welcome-form">
+        <div class="field-col" style="margin:0;">
+          <label for="welcomeGymNameInput">Nome da academia</label>
+          <input type="text" id="welcomeGymNameInput" class="text-input" placeholder="Ex: Minha academia" />
+          <div id="welcomeGymNameError" class="welcome-error"></div>
+        </div>
+        <button type="button" id="welcomeStartBtn" class="finish-btn">Começar</button>
+      </div>
+    </section>
+
     <div class="gym-bar">
       <button type="button" id="gymPickerBtn" class="gym-picker-btn" aria-label="Selecionar academia" aria-haspopup="dialog">
-        <span id="gymPickerLabel">Alpha Fitness</span>
+        <span id="gymPickerLabel"></span>
         <span class="gym-picker-chevron" aria-hidden="true">▼</span>
       </button>
     </div>
@@ -1612,7 +1751,7 @@
       </div>
       <div class="field-col">
         <label for="gymNamePromptInput">Nome da academia</label>
-        <input type="text" id="gymNamePromptInput" class="text-input" placeholder="Ex: Alpha Fitness" />
+        <input type="text" id="gymNamePromptInput" class="text-input" placeholder="Ex: Minha academia" />
         <div id="gymNamePromptError" style="display:none;color:#fca5a5;font-size:12px;font-weight:600;margin-top:6px;"></div>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
@@ -1742,15 +1881,15 @@
     </div>
   </div>
 
-  <!-- Modal App / Backup -->
-  <div id="backupModal" class="modal-backdrop">
+  <!-- Modal Configurações -->
+  <div id="settingsModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-head">
         <div>
-          <h2 class="modal-title">App &amp; Backup</h2>
-          <div class="modal-sub">Preferências do cronômetro, instalação, exportação e restauração de dados.</div>
+          <h2 class="modal-title">Configurações</h2>
+          <div class="modal-sub">Preferências do cronômetro e avisos durante o treino.</div>
         </div>
-        <button type="button" class="close-x" data-close="backupModal">✕</button>
+        <button type="button" class="close-x" data-close="settingsModal">✕</button>
       </div>
 
       <div class="section-label" style="margin-top:0;">Cronômetro</div>
@@ -1769,6 +1908,24 @@
         </div>
         <input type="checkbox" id="notifyEndToggle" class="switch-input" />
       </label>
+
+      <div class="modal-footer">
+        <span></span>
+        <button type="button" class="btn btn-primary btn-sm" data-close="settingsModal">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Backup e restauração -->
+  <div id="backupModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title">Backup e restauração</h2>
+          <div class="modal-sub">Instalação, exportação, backups automáticos e restauração de dados.</div>
+        </div>
+        <button type="button" class="close-x" data-close="backupModal">✕</button>
+      </div>
 
       <div id="installSection" class="install-box">
         <div id="installIosHint" style="display:none;color:var(--text);">
@@ -1821,7 +1978,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.9.9';
+    const APP_VERSION = '2.9.10';
     const CURRENT_SCHEMA_VERSION = 2;
     const STORAGE_KEY = 'treinopass_state_v2'; // mantida por compatibilidade, não renomear
     const AUTOBACKUPS_KEY = 'treinopass_autobackups'; // mantida por compatibilidade, não renomear
@@ -1997,8 +2154,8 @@
     function createDefaultState() {
       return {
         schemaVersion: CURRENT_SCHEMA_VERSION,
-        gyms: ['Alpha Fitness', 'Selfit'],
-        activeGym: 'Alpha Fitness',
+        gyms: [],
+        activeGym: null,
         workouts: [],
         customExercises: [],
         activeWorkoutId: null,
@@ -2008,6 +2165,7 @@
         historyDates: {},
         dailyRules: '',
         lastBackupAt: null,
+        lastLogInputAt: null,
         keepScreenAwake: true,
         notifyOnTimerEnd: false,
         timer: {
@@ -2156,7 +2314,7 @@
       const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
       const out = { ...base, ...src };
 
-      const rawGyms = Array.isArray(src.gyms) ? src.gyms : base.gyms;
+      const rawGyms = Array.isArray(src.gyms) ? src.gyms : [];
       const seenGymKeys = new Set();
       const cleanGyms = [];
       for (const g of rawGyms) {
@@ -2169,11 +2327,11 @@
           }
         }
       }
-      out.gyms = cleanGyms.length ? cleanGyms : [...base.gyms];
+      out.gyms = cleanGyms;
 
       const candGym = typeof src.activeGym === 'string' ? normalizeGymNameInput(src.activeGym) : '';
       const matchedActive = out.gyms.find((g) => normalizeGymAccentKey(g) === normalizeGymAccentKey(candGym));
-      out.activeGym = matchedActive || out.gyms[0];
+      out.activeGym = matchedActive || (out.gyms.length > 0 ? out.gyms[0] : null);
 
       const rawCustomEx = Array.isArray(src.customExercises) ? src.customExercises : [];
       const seenCustomKeys = new Set();
@@ -2253,6 +2411,7 @@
       out.historyDates = src.historyDates && typeof src.historyDates === 'object' && !Array.isArray(src.historyDates) ? src.historyDates : {};
       out.dailyRules = typeof src.dailyRules === 'string' ? src.dailyRules : '';
       out.lastBackupAt = typeof src.lastBackupAt === 'string' && src.lastBackupAt ? src.lastBackupAt : null;
+      out.lastLogInputAt = typeof src.lastLogInputAt === 'string' && src.lastLogInputAt ? src.lastLogInputAt : null;
       out.keepScreenAwake = typeof src.keepScreenAwake === 'boolean' ? src.keepScreenAwake : true;
       out.notifyOnTimerEnd = typeof src.notifyOnTimerEnd === 'boolean' ? src.notifyOnTimerEnd : false;
 
@@ -2410,7 +2569,7 @@
       }
       const hasWorkouts = Array.isArray(parsed.workouts) &&
         parsed.workouts.every((w) => w && typeof w === 'object' && typeof w.name === 'string' && Array.isArray(w.exercises));
-      const hasGyms = Array.isArray(parsed.gyms) && parsed.gyms.length > 0 && parsed.gyms.every((g) => typeof g === 'string');
+      const hasGyms = Array.isArray(parsed.gyms) && parsed.gyms.every((g) => typeof g === 'string');
       const hasKnownStructure = hasWorkouts && (hasGyms || typeof parsed.logs === 'object' || typeof parsed.activeGym === 'string');
 
       if (!hasKnownStructure) {
@@ -2436,11 +2595,24 @@
       };
     }
 
+    function formatDateISOBR(dateStr) {
+      if (!dateStr || typeof dateStr !== 'string') return '';
+      const clean = dateStr.trim().slice(0, 10);
+      const parts = clean.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2].padStart(2, '0')}/${parts[1].padStart(2, '0')}/${parts[0]}`;
+    }
+
     function formatDateTimeBR(isoStr) {
       try {
         const d = new Date(isoStr);
         if (isNaN(d.getTime())) return 'data inválida';
-        return d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+        const day = String(d.getDate()).padStart(2, '0');
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const year = d.getFullYear();
+        const hours = String(d.getHours()).padStart(2, '0');
+        const minutes = String(d.getMinutes()).padStart(2, '0');
+        return `${day}/${month}/${year}, ${hours}:${minutes}`;
       } catch (e) {
         return isoStr;
       }
@@ -2661,8 +2833,12 @@
       }
 
       const needsBackup = days === null || days > 7;
+      const menuDot = document.getElementById('menuBackupAlertDot');
       if (dot) {
         dot.classList.toggle('show', needsBackup);
+      }
+      if (menuDot) {
+        menuDot.classList.toggle('show', needsBackup);
       }
 
       if (lastLabel) {
@@ -3102,18 +3278,19 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
       return state.workouts[(idx + 1) % state.workouts.length];
     }
 
-    function getLastCompletedWorkoutForGym(gymName) {
+    function getLastCompletedWorkoutAnyGym() {
       const sessions = Array.isArray(state.sessions) ? state.sessions : [];
-      const validWorkoutIds = new Set((state.workouts || []).map((w) => w.id));
+      const workouts = Array.isArray(state.workouts) ? state.workouts : [];
+      const validWorkoutIds = new Set(workouts.map((w) => w.id));
       for (let i = sessions.length - 1; i >= 0; i--) {
         const sess = sessions[i];
         if (!sess || sess.imported) continue;
-        if (gymName && sess.gym && sess.gym !== gymName) continue;
         if (sess.workoutId && validWorkoutIds.has(sess.workoutId)) {
           return sess.workoutId;
         }
         if (sess.workoutName) {
-          const byName = (state.workouts || []).find((w) => w.name === sess.workoutName);
+          const sessNameNorm = normalizeSearchText(sess.workoutName);
+          const byName = workouts.find((w) => normalizeSearchText(w.name) === sessNameNorm);
           if (byName) return byName.id;
         }
       }
@@ -3123,7 +3300,7 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
     function getNextSuggestedWorkoutId() {
       if (!Array.isArray(state.workouts) || state.workouts.length === 0) return null;
       if (state.workouts.length === 1) return state.workouts[0].id;
-      const lastCompletedId = getLastCompletedWorkoutForGym(state.activeGym);
+      const lastCompletedId = getLastCompletedWorkoutAnyGym();
       if (lastCompletedId) {
         const nextAfterCompleted = getNextWorkoutByOrder(lastCompletedId);
         if (nextAfterCompleted) return nextAfterCompleted.id;
@@ -3133,15 +3310,16 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
     }
 
     function ensureExerciseLog(gym, workoutId, exerciseId, exDef) {
-      if (!state.logs[gym]) state.logs[gym] = {};
-      if (!state.logs[gym][workoutId]) state.logs[gym][workoutId] = {};
-      if (!state.logs[gym][workoutId][exerciseId]) {
-        state.logs[gym][workoutId][exerciseId] = {
+      const gymKey = gym || '__default__';
+      if (!state.logs[gymKey]) state.logs[gymKey] = {};
+      if (!state.logs[gymKey][workoutId]) state.logs[gymKey][workoutId] = {};
+      if (!state.logs[gymKey][workoutId][exerciseId]) {
+        state.logs[gymKey][workoutId][exerciseId] = {
           warmup: Array.from({ length: Number(exDef.warmup || 0) }, () => ({ kg: '', reps: '' })),
           working: Array.from({ length: Number(exDef.working || 3) }, () => ({ kg: '', reps: '' }))
         };
       }
-      const entry = state.logs[gym][workoutId][exerciseId];
+      const entry = state.logs[gymKey][workoutId][exerciseId];
       while (entry.warmup.length < Number(exDef.warmup || 0)) entry.warmup.push({ kg: '', reps: '' });
       while (entry.working.length < Number(exDef.working || 3)) entry.working.push({ kg: '', reps: '' });
       return entry;
@@ -3484,7 +3662,8 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
     }
 
     function openGymPickerModal() {
-      if (!state.activeGym && Array.isArray(state.gyms) && state.gyms.length > 0) {
+      if (!Array.isArray(state.gyms) || state.gyms.length === 0) return;
+      if (!state.activeGym || !state.gyms.includes(state.activeGym)) {
         state.activeGym = state.gyms[0];
         saveState();
       }
@@ -3493,12 +3672,30 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
     }
 
     function renderGyms() {
-      if (!Array.isArray(state.gyms) || state.gyms.length === 0) {
-        state.gyms = ['Alpha Fitness'];
+      const hasGyms = Array.isArray(state.gyms) && state.gyms.length > 0;
+      const welcomeCard = document.getElementById('welcomeStateCard');
+      const gymBar = document.querySelector('.gym-bar');
+      const tabsRow = document.querySelector('.tabs-row');
+      const timerDock = document.getElementById('timerDock');
+
+      if (!hasGyms) {
+        state.activeGym = null;
+        if (welcomeCard) welcomeCard.style.display = 'block';
+        if (gymBar) gymBar.style.display = 'none';
+        if (tabsRow) tabsRow.style.display = 'none';
+        if (timerDock) timerDock.style.display = 'none';
+        return;
       }
+
       if (!state.activeGym || !state.gyms.includes(state.activeGym)) {
         state.activeGym = state.gyms[0];
       }
+
+      if (welcomeCard) welcomeCard.style.display = 'none';
+      if (gymBar) gymBar.style.display = 'flex';
+      if (tabsRow) tabsRow.style.display = 'flex';
+      if (timerDock) timerDock.style.display = '';
+
       const label = document.getElementById('gymPickerLabel');
       if (label) {
         label.textContent = state.activeGym || '';
@@ -3529,6 +3726,10 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
     function renderTabs() {
       const wrap = document.getElementById('workoutTabs');
       wrap.innerHTML = '';
+      if (!Array.isArray(state.gyms) || state.gyms.length === 0 || !state.activeGym) {
+        updateTabsOverflowFade();
+        return;
+      }
       if (!Array.isArray(state.workouts) || state.workouts.length === 0) {
         updateTabsOverflowFade();
         return;
@@ -3564,6 +3765,13 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
     function renderWorkout() {
       const emptyCard = document.getElementById('emptyWorkoutsState');
       const activeContent = document.getElementById('activeWorkoutContent');
+
+      if (!Array.isArray(state.gyms) || state.gyms.length === 0 || !state.activeGym) {
+        if (emptyCard) emptyCard.style.display = 'none';
+        if (activeContent) activeContent.style.display = 'none';
+        return;
+      }
+
       const workout = getActiveWorkout();
 
       if (!workout) {
@@ -3685,8 +3893,11 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
         `;
 
         card.querySelector('.use-last-btn')?.addEventListener('click', () => {
+          if (!state.activeGym) return;
           const targetLog = ensureExerciseLog(state.activeGym, workout.id, ex.id, ex);
           const didApply = applyLastSessionToEmptySets(state.activeGym, workout, ex, targetLog, lastHere);
+          state.lastLogInputAt = new Date().toISOString();
+          saveState();
           if (didApply) {
             card.querySelectorAll('.num-input').forEach((inp) => {
               const t = inp.dataset.type;
@@ -3712,8 +3923,10 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
         card.querySelectorAll('.num-input').forEach((inp) => {
           inp.addEventListener('input', (e) => {
             const el = e.target;
+            if (!state.activeGym) return;
             const targetLog = ensureExerciseLog(state.activeGym, workout.id, el.dataset.ex, ex);
             targetLog[el.dataset.type][Number(el.dataset.idx)][el.dataset.field] = el.value;
+            state.lastLogInputAt = new Date().toISOString();
             saveState();
           });
           inp.addEventListener('focus', (e) => {
@@ -3816,6 +4029,7 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
 
     function requestFinishCurrentWorkout() {
       if (isFinishingWorkout) return;
+      if (!state.activeGym) return;
       const workout = getActiveWorkout();
       if (!workout) return;
       const gym = state.activeGym;
@@ -4261,15 +4475,19 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
       histList.innerHTML = keys.length
         ? keys.map((k) => {
             const visible = getVisibleEntriesForDate(k);
-            return `<div style="padding:6px 0;border-bottom:1px solid var(--border);"><strong>${k}</strong>: ${visible.map((it) => `${escapeHtml(it.workoutName)} (${escapeHtml(it.gym)}, ${it.time || ''})`).join(', ')}</div>`;
+            return `<div style="padding:6px 0;border-bottom:1px solid var(--border);"><strong>${escapeHtml(formatDateISOBR(k))}</strong>: ${visible.map((it) => `${escapeHtml(it.workoutName)} (${escapeHtml(it.gym)}, ${it.time || ''})`).join(', ')}</div>`;
           }).join('')
         : '<div style="color:var(--text-muted);">Nenhum treino concluído registrado ainda.</div>';
       openModal('calendarModal');
     }
 
-    function openBackupModal() {
+    function openSettingsModal() {
       document.getElementById('keepAwakeToggle').checked = Boolean(state.keepScreenAwake);
       document.getElementById('notifyEndToggle').checked = Boolean(state.notifyOnTimerEnd && (!('Notification' in window) || Notification.permission === 'granted'));
+      openModal('settingsModal');
+    }
+
+    function openBackupModal() {
       document.getElementById('backupJsonArea').value = JSON.stringify(state, null, 2);
       updateBackupMetaUI();
       updateInstallUI();
@@ -4400,6 +4618,7 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
     });
     document.getElementById('menuEditWorkoutsBtn').addEventListener('click', openEditWorkoutsModal);
     document.getElementById('menuRulesBtn').addEventListener('click', openDailyRulesModal);
+    document.getElementById('menuSettingsBtn').addEventListener('click', openSettingsModal);
     document.getElementById('menuBackupBtn').addEventListener('click', openBackupModal);
     document.getElementById('menuUpdateAppBtn').addEventListener('click', () => {
       closeMainMenu();
@@ -4718,10 +4937,113 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
       saveState(); closeModal('rulesModal'); showToast('Anotações salvas!');
     });
 
+    let unfinishedBannerDismissedForSession = false;
+    let pendingUnfinishedTarget = null;
+
+    function findUnfinishedWorkoutReminder() {
+      if (unfinishedBannerDismissedForSession) return null;
+      if (!state.lastLogInputAt) return null;
+      const lastMs = Date.parse(state.lastLogInputAt);
+      if (!Number.isFinite(lastMs)) return null;
+      const threeHoursMs = 3 * 60 * 60 * 1000;
+      if ((Date.now() - lastMs) <= threeHoursMs) return null;
+
+      const gyms = Array.isArray(state.gyms) ? state.gyms : [];
+      const workouts = Array.isArray(state.workouts) ? state.workouts : [];
+      if (!gyms.length || !workouts.length) return null;
+
+      let bestMatch = null;
+      for (const gym of gyms) {
+        for (const workout of workouts) {
+          const { setsWithLoadCount } = collectFilledWorkoutData(gym, workout);
+          if (setsWithLoadCount > 0) {
+            if (!bestMatch || setsWithLoadCount > bestMatch.setsWithLoadCount) {
+              bestMatch = {
+                gym,
+                workoutId: workout.id,
+                workoutName: workout.name,
+                setsWithLoadCount
+              };
+            }
+          }
+        }
+      }
+      return bestMatch;
+    }
+
+    function updateUnfinishedWorkoutBanner() {
+      const banner = document.getElementById('unfinishedWorkoutBanner');
+      const textEl = document.getElementById('unfinishedWorkoutBannerText');
+      if (!banner || !textEl) return;
+
+      const match = findUnfinishedWorkoutReminder();
+      if (!match) {
+        pendingUnfinishedTarget = null;
+        banner.classList.remove('show');
+        return;
+      }
+
+      pendingUnfinishedTarget = match;
+      textEl.textContent = `Treino em andamento: ${match.workoutName} em ${match.gym} (${match.setsWithLoadCount} séries preenchidas).`;
+      banner.classList.add('show');
+    }
+
+    document.getElementById('unfinishedFinishNowBtn').addEventListener('click', () => {
+      if (!pendingUnfinishedTarget) return;
+      const target = pendingUnfinishedTarget;
+      if (state.gyms.includes(target.gym)) {
+        state.activeGym = target.gym;
+      }
+      if ((state.workouts || []).some((w) => w.id === target.workoutId)) {
+        state.activeWorkoutId = target.workoutId;
+      }
+      saveState();
+      renderAll();
+      document.getElementById('unfinishedWorkoutBanner')?.classList.remove('show');
+      requestFinishCurrentWorkout();
+    });
+
+    document.getElementById('unfinishedDismissBtn').addEventListener('click', () => {
+      unfinishedBannerDismissedForSession = true;
+      pendingUnfinishedTarget = null;
+      document.getElementById('unfinishedWorkoutBanner')?.classList.remove('show');
+    });
+
+    function handleWelcomeStartSubmit() {
+      const inputEl = document.getElementById('welcomeGymNameInput');
+      const errEl = document.getElementById('welcomeGymNameError');
+      if (!inputEl || !errEl) return;
+      const res = addGym(inputEl.value);
+      if (!res.ok) {
+        errEl.textContent = res.error;
+        errEl.style.display = 'block';
+        inputEl.focus();
+        return;
+      }
+      errEl.style.display = 'none';
+      errEl.textContent = '';
+      inputEl.value = '';
+    }
+
+    document.getElementById('welcomeStartBtn').addEventListener('click', handleWelcomeStartSubmit);
+    document.getElementById('welcomeGymNameInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleWelcomeStartSubmit();
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        updateUnfinishedWorkoutBanner();
+      }
+    });
+
     checkVersionChangeOnBoot();
     registerServiceWorker();
     initPersistentStorage();
     renderAll();
+    updateUnfinishedWorkoutBanner();
     if (state.timer.running && state.keepScreenAwake) {
       requestWakeLock();
     }

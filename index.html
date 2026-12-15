@@ -754,7 +754,17 @@
     .last-here-line {
       font-size: 12px;
       color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .max-load-line {
+      font-size: 12px;
+      color: var(--text-muted);
       margin-bottom: 8px;
+    }
+
+    .use-last-row {
+      margin-bottom: 10px;
     }
 
     .best-badge {
@@ -1486,7 +1496,7 @@
             <span>Backup e restauração</span>
             <span id="backupAlertDot" class="alert-dot" title="Backup pendente"></span>
           </button>
-          <button type="button" id="menuUpdateAppBtn" class="main-menu-item" role="menuitem">Atualizar app · v2.9.7</button>
+          <button type="button" id="menuUpdateAppBtn" class="main-menu-item" role="menuitem">Atualizar app · v2.9.8</button>
         </div>
       </div>
     </header>
@@ -1766,7 +1776,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.9.7';
+    const APP_VERSION = '2.9.8';
     const CURRENT_SCHEMA_VERSION = 2;
     const STORAGE_KEY = 'treinopass_state_v2'; // mantida por compatibilidade, não renomear
     const AUTOBACKUPS_KEY = 'treinopass_autobackups'; // mantida por compatibilidade, não renomear
@@ -2396,6 +2406,29 @@
       const parts = dateStr.split('-');
       if (parts.length !== 3) return '';
       return `${parts[2]}/${parts[1]}`;
+    }
+
+    function parseNumVal(raw) {
+      if (raw === null || raw === undefined) return NaN;
+      const cleaned = String(raw).trim().replace(',', '.');
+      if (cleaned === '') return NaN;
+      const n = parseFloat(cleaned);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    function formatKgVal(n) {
+      if (!Number.isFinite(n)) return '';
+      return Number.isInteger(n) ? String(n) : String(n).replace('.', ',');
+    }
+
+    function matchesWorkoutSession(sess, workout) {
+      if (!sess || !workout) return false;
+      if (workout.id && sess.workoutId) {
+        return sess.workoutId === workout.id;
+      }
+      const sessName = normalizeSearchText(sess.workoutName);
+      const wName = normalizeSearchText(workout.name);
+      return Boolean(sessName && wName && sessName === wName);
     }
 
     let storageHealthy = true;
@@ -3029,60 +3062,102 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
       saveState();
     }
 
-    function getLastSessionExerciseHere(currentGym, exerciseKey) {
+    function getLastSessionExerciseHere(currentGym, exerciseKey, workout) {
       const sessions = Array.isArray(state.sessions) ? state.sessions : [];
       for (let i = sessions.length - 1; i >= 0; i--) {
         const sess = sessions[i];
         if (!sess || sess.gym !== currentGym || !Array.isArray(sess.exercises)) continue;
+        if (workout && !matchesWorkoutSession(sess, workout)) continue;
         const foundEx = sess.exercises.find((e) => e && e.exerciseKey === exerciseKey);
-        if (foundEx && ((Array.isArray(foundEx.working) && foundEx.working.length > 0) || (Array.isArray(foundEx.warmup) && foundEx.warmup.length > 0))) {
-          return {
-            date: sess.date || null,
-            warmup: Array.isArray(foundEx.warmup) ? foundEx.warmup : [],
-            working: Array.isArray(foundEx.working) ? foundEx.working : []
-          };
-        }
+        if (!foundEx) continue;
+        const workingList = Array.isArray(foundEx.working) ? foundEx.working : [];
+        const hasValidWorkingWithLoad = workingList.some((s) => {
+          const kgNum = parseNumVal(s?.kg);
+          return Number.isFinite(kgNum) && kgNum > 0;
+        });
+        if (!hasValidWorkingWithLoad) continue;
+        return {
+          date: sess.date || null,
+          warmup: Array.isArray(foundEx.warmup) ? foundEx.warmup : [],
+          working: workingList
+        };
       }
       return null;
     }
 
-    function getBestLoadInOtherGyms(currentGym, exerciseKey) {
+    function getBestLoadInWorkoutAllGyms(exerciseKey, workout) {
       let best = null;
-      const validGyms = new Set(Array.isArray(state.gyms) ? state.gyms : []);
-
       const sessions = Array.isArray(state.sessions) ? state.sessions : [];
       for (const sess of sessions) {
-        if (!sess || !sess.gym || sess.gym === currentGym || !validGyms.has(sess.gym)) continue;
-        if (!Array.isArray(sess.exercises)) continue;
+        if (!sess || !sess.gym || !Array.isArray(sess.exercises)) continue;
+        if (workout && !matchesWorkoutSession(sess, workout)) continue;
         for (const ex of sess.exercises) {
           if (!ex || ex.exerciseKey !== exerciseKey) continue;
-          const allSets = [...(Array.isArray(ex.warmup) ? ex.warmup : []), ...(Array.isArray(ex.working) ? ex.working : [])];
-          for (const s of allSets) {
-            const val = parseFloat(String(s?.kg || '').replace(',', '.'));
-            if (!isNaN(val) && (best === null || val > best.kg)) {
-              best = { gym: sess.gym, kg: val };
+          const workingList = Array.isArray(ex.working) ? ex.working : [];
+          for (const s of workingList) {
+            const kgVal = parseNumVal(s?.kg);
+            if (!Number.isFinite(kgVal) || kgVal <= 0) continue;
+            const repsRaw = parseNumVal(s?.reps);
+            const repsVal = Number.isFinite(repsRaw) ? repsRaw : 0;
+            if (
+              best === null ||
+              kgVal > best.kg ||
+              (kgVal === best.kg && repsVal > best.reps)
+            ) {
+              best = {
+                gym: sess.gym,
+                kg: kgVal,
+                reps: repsVal,
+                hasReps: Number.isFinite(repsRaw),
+                date: sess.date || null
+              };
             }
           }
         }
       }
-
-      for (const gymName of Object.keys(state.logs || {})) {
-        if (gymName === currentGym || !validGyms.has(gymName)) continue;
-        const gymWorkouts = state.logs[gymName] || {};
-        for (const wId of Object.keys(gymWorkouts)) {
-          const exLog = gymWorkouts[wId]?.[exerciseKey];
-          if (!exLog) continue;
-          const allSets = [...(exLog.warmup || []), ...(exLog.working || [])];
-          for (const s of allSets) {
-            const val = parseFloat(String(s?.kg || '').replace(',', '.'));
-            if (!isNaN(val) && (best === null || val > best.kg)) {
-              best = { gym: gymName, kg: val };
-            }
-          }
-        }
-      }
-
       return best;
+    }
+
+    function applyLastSessionToEmptySets(gym, workout, ex, log, lastHere) {
+      if (!lastHere) return false;
+      const warmCount = Math.max(0, Number(ex.warmup || 0));
+      const workCount = Math.max(0, Number(ex.working || 0));
+      let changed = false;
+
+      for (let i = 0; i < warmCount; i++) {
+        const srcSet = lastHere.warmup?.[i];
+        if (!srcSet) continue;
+        const dstSet = log.warmup[i];
+        if (!dstSet) continue;
+        if (String(dstSet.kg || '').trim() === '' && String(srcSet.kg || '').trim() !== '') {
+          dstSet.kg = String(srcSet.kg || '').trim();
+          changed = true;
+        }
+        if (String(dstSet.reps || '').trim() === '' && String(srcSet.reps || '').trim() !== '') {
+          dstSet.reps = String(srcSet.reps || '').trim();
+          changed = true;
+        }
+      }
+
+      for (let i = 0; i < workCount; i++) {
+        const srcSet = lastHere.working?.[i];
+        if (!srcSet) continue;
+        const dstSet = log.working[i];
+        if (!dstSet) continue;
+        if (String(dstSet.kg || '').trim() === '' && String(srcSet.kg || '').trim() !== '') {
+          dstSet.kg = String(srcSet.kg || '').trim();
+          changed = true;
+        }
+        if (String(dstSet.reps || '').trim() === '' && String(srcSet.reps || '').trim() !== '') {
+          dstSet.reps = String(srcSet.reps || '').trim();
+          changed = true;
+        }
+      }
+
+      if (changed) {
+        saveState();
+      }
+      return changed;
     }
 
     function inferMusclesFromWorkout(workout) {
@@ -3401,8 +3476,8 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
       workout.exercises.forEach((ex, idx) => {
         const log = ensureExerciseLog(state.activeGym, workout.id, ex.id, ex);
         const noteVal = getPersistentNote(state.activeGym, ex.id);
-        const bestOther = getBestLoadInOtherGyms(state.activeGym, ex.id);
-        const lastHere = getLastSessionExerciseHere(state.activeGym, ex.id);
+        const lastHere = getLastSessionExerciseHere(state.activeGym, ex.id, workout);
+        const maxAllGyms = getBestLoadInWorkoutAllGyms(ex.id, workout);
 
         const card = document.createElement('div');
         card.className = 'exercise-card';
@@ -3425,17 +3500,37 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
           lastHereHtml = `<div class="last-here-line">Última vez aqui${escapeHtml(dateBadge)}: ${escapeHtml(setsSummary)}</div>`;
         }
 
+        let maxLoadHtml = '';
+        if (maxAllGyms) {
+          const datePart = maxAllGyms.date ? ` (${formatShortDayMonth(maxAllGyms.date)})` : '';
+          const repsPart = maxAllGyms.hasReps ? ` × ${maxAllGyms.reps}` : '';
+          maxLoadHtml = `<div class="max-load-line">Maior carga: ${escapeHtml(formatKgVal(maxAllGyms.kg))} kg${escapeHtml(repsPart)} · ${escapeHtml(maxAllGyms.gym)}${escapeHtml(datePart)}</div>`;
+        }
+
+        const useLastBtnHtml = lastHere
+          ? `<div class="use-last-row"><button type="button" class="btn btn-sm use-last-btn">Usar última vez</button></div>`
+          : '';
+
+        const getShadowVal = (type, sIdx, field) => {
+          if (!lastHere) return '0';
+          const arr = type === 'warmup' ? lastHere.warmup : lastHere.working;
+          const raw = arr && arr[sIdx] ? String(arr[sIdx][field] ?? '').trim() : '';
+          return raw !== '' ? raw : '0';
+        };
+
         let setsHtml = '';
         log.warmup.slice(0, warmupCount).forEach((s, sIdx) => {
+          const kgPh = getShadowVal('warmup', sIdx, 'kg');
+          const repsPh = getShadowVal('warmup', sIdx, 'reps');
           setsHtml += `
             <div class="set-row">
               <div class="set-tag warmup-tag">Aquecimento ${sIdx + 1}</div>
               <div class="input-wrap">
-                <input type="text" inputmode="decimal" class="num-input" data-type="warmup" data-ex="${ex.id}" data-idx="${sIdx}" data-field="kg" value="${escapeAttr(s.kg)}" placeholder="0" />
+                <input type="text" inputmode="decimal" class="num-input" data-type="warmup" data-ex="${ex.id}" data-idx="${sIdx}" data-field="kg" value="${escapeAttr(s.kg)}" placeholder="${escapeAttr(kgPh)}" />
                 <span class="unit-suffix">kg</span>
               </div>
               <div class="input-wrap">
-                <input type="text" inputmode="numeric" class="num-input" data-type="warmup" data-ex="${ex.id}" data-idx="${sIdx}" data-field="reps" value="${escapeAttr(s.reps)}" placeholder="0" />
+                <input type="text" inputmode="numeric" class="num-input" data-type="warmup" data-ex="${ex.id}" data-idx="${sIdx}" data-field="reps" value="${escapeAttr(s.reps)}" placeholder="${escapeAttr(repsPh)}" />
                 <span class="unit-suffix">repetições</span>
               </div>
             </div>
@@ -3443,15 +3538,17 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
         });
 
         log.working.slice(0, workingCount).forEach((s, sIdx) => {
+          const kgPh = getShadowVal('working', sIdx, 'kg');
+          const repsPh = getShadowVal('working', sIdx, 'reps');
           setsHtml += `
             <div class="set-row">
               <div class="set-tag">Série ${sIdx + 1}</div>
               <div class="input-wrap">
-                <input type="text" inputmode="decimal" class="num-input" data-type="working" data-ex="${ex.id}" data-idx="${sIdx}" data-field="kg" value="${escapeAttr(s.kg)}" placeholder="0" />
+                <input type="text" inputmode="decimal" class="num-input" data-type="working" data-ex="${ex.id}" data-idx="${sIdx}" data-field="kg" value="${escapeAttr(s.kg)}" placeholder="${escapeAttr(kgPh)}" />
                 <span class="unit-suffix">kg</span>
               </div>
               <div class="input-wrap">
-                <input type="text" inputmode="numeric" class="num-input" data-type="working" data-ex="${ex.id}" data-idx="${sIdx}" data-field="reps" value="${escapeAttr(s.reps)}" placeholder="0" />
+                <input type="text" inputmode="numeric" class="num-input" data-type="working" data-ex="${ex.id}" data-idx="${sIdx}" data-field="reps" value="${escapeAttr(s.reps)}" placeholder="${escapeAttr(repsPh)}" />
                 <span class="unit-suffix">repetições</span>
               </div>
             </div>
@@ -3469,13 +3566,28 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
           </div>
           <div class="ex-meta">${escapeHtml(ex.reps || '8-12')} repetições • Descanso: ${restLabel}</div>
           ${lastHereHtml}
-          ${bestOther ? `<div class="best-badge">↑ Maior em: ${escapeHtml(bestOther.gym)} (${bestOther.kg} kg)</div>` : ''}
+          ${maxLoadHtml}
+          ${useLastBtnHtml}
           <div class="sets-block">${setsHtml}</div>
           <div class="obs-box">
             <div class="obs-label"><span>Observação / variação</span><span>Salvo p/ próxima</span></div>
             <input type="text" class="obs-input" data-ex="${ex.id}" value="${escapeAttr(noteVal)}" placeholder="Ex: Barra, halteres, máquina, unilateral..." />
           </div>
         `;
+
+        card.querySelector('.use-last-btn')?.addEventListener('click', () => {
+          const targetLog = ensureExerciseLog(state.activeGym, workout.id, ex.id, ex);
+          const didApply = applyLastSessionToEmptySets(state.activeGym, workout, ex, targetLog, lastHere);
+          if (didApply) {
+            card.querySelectorAll('.num-input').forEach((inp) => {
+              const t = inp.dataset.type;
+              const i = Number(inp.dataset.idx);
+              const f = inp.dataset.field;
+              const val = targetLog[t]?.[i]?.[f] ?? '';
+              inp.value = val;
+            });
+          }
+        });
 
         card.querySelector('.move-up-btn')?.addEventListener('click', () => moveExercise(workout.id, idx, -1));
         card.querySelector('.move-down-btn')?.addEventListener('click', () => moveExercise(workout.id, idx, 1));
@@ -3560,11 +3672,11 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
         const visibleWork = (log.working || []).slice(0, workLimit);
 
         const filledWarm = visibleWarm
-          .filter((s) => String(s.kg || '').trim() !== '' || String(s.reps || '').trim() !== '')
+          .filter((s) => s && (String(s.kg || '').trim() !== '' || String(s.reps || '').trim() !== ''))
           .map((s) => ({ kg: String(s.kg || '').trim(), reps: String(s.reps || '').trim() }));
 
         const filledWork = visibleWork
-          .filter((s) => String(s.kg || '').trim() !== '' || String(s.reps || '').trim() !== '')
+          .filter((s) => s && (String(s.kg || '').trim() !== '' || String(s.reps || '').trim() !== ''))
           .map((s) => ({ kg: String(s.kg || '').trim(), reps: String(s.reps || '').trim() }));
 
         for (const s of [...filledWarm, ...filledWork]) {

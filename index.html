@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#0b0f17" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -39,6 +39,8 @@
       --danger-bg: rgba(220, 38, 38, 0.18);
       --danger-border: rgba(220, 38, 38, 0.5);
       --radius: 16px;
+      --kb: 0px;
+      --dock-h: 72px;
     }
 
     * {
@@ -52,7 +54,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding-bottom: 112px;
+      padding-bottom: calc(var(--dock-h, 72px) + var(--kb, 0px) + 40px);
     }
 
     .container {
@@ -978,11 +980,54 @@
       position: fixed;
       left: 0;
       right: 0;
-      bottom: 0;
+      bottom: var(--kb, 0px);
       background: var(--dock-bg);
       border-top: 1px solid var(--border);
       padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
       z-index: 40;
+      transition: padding 0.12s ease;
+    }
+
+    .timer-dock.hidden-overlay {
+      display: none !important;
+    }
+
+    .timer-dock.keyboard-open {
+      padding: 5px 10px;
+    }
+
+    .timer-dock.keyboard-open .timer-inner {
+      gap: 6px;
+    }
+
+    .timer-dock.keyboard-open .timer-left,
+    .timer-dock.keyboard-open .timer-right {
+      gap: 4px;
+    }
+
+    .timer-dock.keyboard-open .adj-btn {
+      padding: 5px 7px;
+      font-size: 11px;
+      border-radius: 8px;
+    }
+
+    .timer-dock.keyboard-open .timer-display {
+      min-width: 66px;
+      font-size: 15px;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+
+    .timer-dock.keyboard-open .timer-start {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+
+    .timer-dock.keyboard-open .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
     }
 
     .timer-inner {
@@ -1496,7 +1541,7 @@
             <span>Backup e restauração</span>
             <span id="backupAlertDot" class="alert-dot" title="Backup pendente"></span>
           </button>
-          <button type="button" id="menuUpdateAppBtn" class="main-menu-item" role="menuitem">Atualizar app · v2.9.8</button>
+          <button type="button" id="menuUpdateAppBtn" class="main-menu-item" role="menuitem">Atualizar app · v2.9.9</button>
         </div>
       </div>
     </header>
@@ -1595,7 +1640,7 @@
   </div>
 
   <!-- Cronômetro inferior -->
-  <div class="timer-dock">
+  <div id="timerDock" class="timer-dock">
     <div class="timer-inner">
       <div class="timer-left">
         <button type="button" class="adj-btn" id="minus15Btn">-15s</button>
@@ -1776,7 +1821,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.9.8';
+    const APP_VERSION = '2.9.9';
     const CURRENT_SCHEMA_VERSION = 2;
     const STORAGE_KEY = 'treinopass_state_v2'; // mantida por compatibilidade, não renomear
     const AUTOBACKUPS_KEY = 'treinopass_autobackups'; // mantida por compatibilidade, não renomear
@@ -2457,6 +2502,62 @@
       pill.classList.toggle('show', isOffline);
     }
 
+    function updateTimerDockVisibility() {
+      const dock = document.getElementById('timerDock');
+      if (!dock) return;
+      const anyModalOpen = Boolean(document.querySelector('.modal-backdrop.open'));
+      const menuOpen = Boolean(document.getElementById('mainMenuPanel')?.classList.contains('open'));
+      const shouldHide = anyModalOpen || menuOpen;
+      dock.classList.toggle('hidden-overlay', shouldHide);
+      if (!shouldHide) {
+        requestAnimationFrame(() => {
+          const h = dock.offsetHeight;
+          if (h > 0) {
+            document.documentElement.style.setProperty('--dock-h', `${h}px`);
+          }
+        });
+      }
+    }
+
+    function updateKeyboardInset() {
+      const dock = document.getElementById('timerDock');
+      let kbHeight = 0;
+
+      if (window.visualViewport) {
+        const vv = window.visualViewport;
+        const rawKb = window.innerHeight - vv.height - vv.offsetTop;
+        kbHeight = Math.max(0, Math.round(rawKb));
+      }
+
+      const isKbOpen = kbHeight > 80;
+      document.documentElement.style.setProperty('--kb', `${isKbOpen ? kbHeight : 0}px`);
+
+      if (dock) {
+        dock.classList.toggle('keyboard-open', isKbOpen);
+        const h = dock.offsetHeight;
+        if (h > 0) {
+          document.documentElement.style.setProperty('--dock-h', `${h}px`);
+        }
+      }
+    }
+
+    let focusScrollTimer = null;
+
+    function scrollFocusedFieldIntoView(targetEl) {
+      if (!targetEl || typeof targetEl.scrollIntoView !== 'function') return;
+      clearTimeout(focusScrollTimer);
+      focusScrollTimer = setTimeout(() => {
+        updateKeyboardInset();
+        if (document.activeElement === targetEl) {
+          try {
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } catch (e) {
+            targetEl.scrollIntoView();
+          }
+        }
+      }, 300);
+    }
+
     let state = loadState();
     let editingWorkoutId = state.activeWorkoutId;
     let activePickerExIdx = null;
@@ -2591,6 +2692,7 @@
       } else {
         panel.classList.add('open');
         btn.setAttribute('aria-expanded', 'true');
+        updateTimerDockVisibility();
       }
     }
 
@@ -2599,6 +2701,7 @@
       const btn = document.getElementById('mainMenuBtn');
       if (panel) panel.classList.remove('open');
       if (btn) btn.setAttribute('aria-expanded', 'false');
+      updateTimerDockVisibility();
     }
 
     function isAppInstalled() {
@@ -3192,6 +3295,8 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
       updateBackupMetaUI();
       updateOnlineStatusUI();
       updateInstallUI();
+      updateTimerDockVisibility();
+      updateKeyboardInset();
     }
 
     function selectGym(gymName) {
@@ -3216,6 +3321,7 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
       gymNamePromptCallback = onSubmit;
 
       modal.classList.add('open');
+      updateTimerDockVisibility();
       setTimeout(() => {
         inputEl.focus();
         inputEl.select();
@@ -3230,6 +3336,7 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
         errEl.textContent = '';
       }
       document.getElementById('gymNamePromptModal').classList.remove('open');
+      updateTimerDockVisibility();
     }
 
     function submitGymNamePrompt() {
@@ -3278,11 +3385,13 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
         showToast(`Academia "${gymName}" removida.`);
       };
       modal.classList.add('open');
+      updateTimerDockVisibility();
     }
 
     function closeGymDeleteConfirmModal() {
       gymDeleteConfirmCallback = null;
       document.getElementById('gymDeleteConfirmModal').classList.remove('open');
+      updateTimerDockVisibility();
     }
 
     function renderGymPickerList() {
@@ -3607,10 +3716,17 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
             targetLog[el.dataset.type][Number(el.dataset.idx)][el.dataset.field] = el.value;
             saveState();
           });
+          inp.addEventListener('focus', (e) => {
+            scrollFocusedFieldIntoView(e.target);
+          });
         });
 
-        card.querySelector('.obs-input')?.addEventListener('input', (e) => {
+        const obsInp = card.querySelector('.obs-input');
+        obsInp?.addEventListener('input', (e) => {
           setPersistentNote(state.activeGym, e.target.dataset.ex, e.target.value);
+        });
+        obsInp?.addEventListener('focus', (e) => {
+          scrollFocusedFieldIntoView(e.target);
         });
 
         list.appendChild(card);
@@ -3844,15 +3960,18 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
       document.getElementById('confirmText').textContent = text;
       confirmCallback = onOk;
       document.getElementById('confirmModal').classList.add('open');
+      updateTimerDockVisibility();
     }
 
     function openModal(id) {
       closeMainMenu();
       document.getElementById(id).classList.add('open');
+      updateTimerDockVisibility();
     }
 
     function closeModal(id) {
       document.getElementById(id).classList.remove('open');
+      updateTimerDockVisibility();
       if (id === 'editModal') {
         activePickerExIdx = null;
         saveState();
@@ -4445,6 +4564,7 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
         updateOnlineStatusUI();
         updateInstallUI();
         updateTabsOverflowFade();
+        updateKeyboardInset();
         if (state.timer.running && state.keepScreenAwake) {
           requestWakeLock();
         }
@@ -4455,11 +4575,24 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
       updateOnlineStatusUI();
       updateInstallUI();
       updateTabsOverflowFade();
+      updateKeyboardInset();
       if (state.timer.running && state.keepScreenAwake) {
         requestWakeLock();
       }
     });
-    window.addEventListener('resize', updateTabsOverflowFade, { passive: true });
+    window.addEventListener('resize', () => {
+      updateTabsOverflowFade();
+      updateKeyboardInset();
+    }, { passive: true });
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', updateKeyboardInset, { passive: true });
+      window.visualViewport.addEventListener('scroll', updateKeyboardInset, { passive: true });
+    }
+
+    document.addEventListener('focusout', () => {
+      setTimeout(updateKeyboardInset, 60);
+    }, { passive: true });
 
     function mergeWorkoutLogs(targetGymObj, sourceGymObj) {
       if (!sourceGymObj || typeof sourceGymObj !== 'object') return targetGymObj;

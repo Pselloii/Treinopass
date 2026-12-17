@@ -5529,4 +5529,378 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
           time: sess.time || '',
           gym: sess.gym || '',
           best,
-          volume: sumWorkingVolume(ex.worki
+          volume: sumWorkingVolume(ex.working)
+        });
+      }
+      rows.sort((a, b) => (a.date + ' ' + a.time).localeCompare(b.date + ' ' + b.time));
+      return rows;
+    }
+
+    function formatBestSet(best) {
+      return `${formatKgVal(best.kg)} kg${best.hasReps ? ' × ' + best.reps : ''}`;
+    }
+
+    function buildEvolutionLineSvg(rows, recordRow) {
+      const pts = rows.slice(-12);
+      const W = 340, H = 200, pl = 40, pr = 16, pt = 26, pb = 30;
+      const kgs = pts.map((p) => p.best.kg);
+      const dataMin = Math.min(...kgs);
+      const dataMax = Math.max(...kgs);
+      let lo = dataMin;
+      let hi = dataMax;
+      if (lo === hi) {
+        lo -= 1;
+        hi += 1;
+      } else {
+        const pad = (hi - lo) * 0.18;
+        lo -= pad;
+        hi += pad;
+      }
+      lo = Math.max(0, lo);
+      const xAt = (i) => (pts.length === 1 ? W / 2 : pl + ((W - pl - pr) * i) / (pts.length - 1));
+      const yAt = (v) => pt + (H - pt - pb) * (1 - (v - lo) / (hi - lo));
+      const line = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)} ${yAt(p.best.kg).toFixed(1)}`).join(' ');
+      const step = pts.length > 8 ? 2 : 1;
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolução da melhor carga por treino">`;
+      [dataMin, dataMax].forEach((v) => {
+        const y = yAt(v).toFixed(1);
+        svg += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" style="stroke:var(--border);stroke-width:1;stroke-dasharray:3 3;"/>`;
+        svg += `<text x="${pl - 6}" y="${(Number(y) + 3).toFixed(1)}" text-anchor="end" style="fill:var(--text-muted);font-size:10px;">${escapeHtml(formatKgVal(v))}</text>`;
+      });
+      svg += `<path d="${line}" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;"/>`;
+      pts.forEach((p, i) => {
+        const cx = xAt(i).toFixed(1);
+        const cy = yAt(p.best.kg).toFixed(1);
+        const isRec = recordRow && p.id === recordRow.id;
+        svg += `<circle cx="${cx}" cy="${cy}" r="${isRec ? 5.5 : 3.8}" style="fill:${isRec ? 'var(--action)' : 'var(--accent)'};stroke:var(--card);stroke-width:1.5;"/>`;
+        svg += `<text x="${cx}" y="${(Number(cy) - 9).toFixed(1)}" text-anchor="middle" style="fill:var(--text);font-size:10px;font-weight:700;">${escapeHtml(formatKgVal(p.best.kg))}</text>`;
+        if ((pts.length - 1 - i) % step === 0) {
+          svg += `<text x="${cx}" y="${H - 9}" text-anchor="middle" style="fill:var(--text-muted);font-size:9.5px;">${escapeHtml(formatShortDayMonth(p.date))}</text>`;
+        }
+      });
+      svg += '</svg>';
+      return svg;
+    }
+
+    function renderHistoryEvolutionTab() {
+      const wSel = document.getElementById('evoWorkoutSelect');
+      const eSel = document.getElementById('evoExerciseSelect');
+      const gSel = document.getElementById('evoGymSelect');
+      const content = document.getElementById('evoContent');
+      const workouts = Array.isArray(state.workouts) ? state.workouts : [];
+
+      if (!workouts.length) {
+        wSel.innerHTML = '';
+        eSel.innerHTML = '';
+        gSel.innerHTML = '';
+        content.innerHTML = '<div style="color:var(--text-muted);margin-top:12px;">Crie um treino em Meus treinos para acompanhar a evolução.</div>';
+        return;
+      }
+
+      if (!evoSel.workoutId || !workouts.some((w) => w.id === evoSel.workoutId)) {
+        evoSel.workoutId = (workouts.find((w) => w.id === state.activeWorkoutId) || workouts[0]).id;
+        evoSel.exKey = null;
+      }
+      const workout = workouts.find((w) => w.id === evoSel.workoutId);
+      const exs = Array.isArray(workout.exercises) ? workout.exercises : [];
+      if (!evoSel.exKey || !exs.some((e) => e.id === evoSel.exKey)) {
+        evoSel.exKey = exs.length ? exs[0].id : null;
+      }
+      const gyms = Array.isArray(state.gyms) ? state.gyms : [];
+      if (evoSel.gym !== '__all__' && !gyms.includes(evoSel.gym)) evoSel.gym = '__all__';
+
+      wSel.innerHTML = workouts.map((w) => `<option value="${escapeAttr(w.id)}">${escapeHtml(w.name)}</option>`).join('');
+      wSel.value = evoSel.workoutId;
+      eSel.innerHTML = exs.length
+        ? exs.map((e) => `<option value="${escapeAttr(e.id)}">${escapeHtml(e.name || 'Exercício')}</option>`).join('')
+        : '<option value="">Sem exercícios</option>';
+      if (evoSel.exKey) eSel.value = evoSel.exKey;
+      gSel.innerHTML = '<option value="__all__">Todas</option>'
+        + gyms.map((g) => `<option value="${escapeAttr(g)}">${escapeHtml(g)}</option>`).join('');
+      gSel.value = evoSel.gym;
+
+      const emptyMsg = '<div style="color:var(--text-muted);margin-top:12px;">Sem registros ainda para este exercício.</div>';
+      if (!evoSel.exKey) {
+        content.innerHTML = emptyMsg;
+        return;
+      }
+
+      const rows = getEvolutionRows(workout, evoSel.exKey, evoSel.gym);
+      if (!rows.length) {
+        content.innerHTML = emptyMsg;
+        return;
+      }
+
+      let recordRow = null;
+      for (const r of rows) {
+        if (!recordRow || isBetterSet(r.best, recordRow.best)) recordRow = r;
+      }
+
+      let html = `
+        <div class="evo-card">
+          <div class="evo-card-title">Recorde</div>
+          <div class="evo-record">${escapeHtml(formatBestSet(recordRow.best))} · ${escapeHtml(recordRow.gym)} (${escapeHtml(formatDateISOBR(recordRow.date))})</div>
+        </div>
+      `;
+
+      html += `<div class="evo-card"><div class="evo-card-title">Melhor carga por treino</div>`;
+      html += rows.length >= 2
+        ? `<div class="evo-chart">${buildEvolutionLineSvg(rows, recordRow)}</div>`
+        : '<div style="color:var(--text-muted);font-size:13px;">Faça pelo menos 2 treinos para ver o gráfico.</div>';
+      html += '</div>';
+
+      const lastRows = rows.slice(-8);
+      const startIdx = rows.length - lastRows.length;
+      const listItems = lastRows.map((r, i) => {
+        const prev = rows[startIdx + i - 1] || null;
+        let variation = '<span class="var-eq">—</span>';
+        if (prev) {
+          const diff = Math.round((r.best.kg - prev.best.kg) * 100) / 100;
+          if (diff > 0) variation = `<span class="var-up">+${escapeHtml(formatKgVal(diff))} kg</span>`;
+          else if (diff < 0) variation = `<span class="var-down">${escapeHtml(formatKgVal(diff))} kg</span>`;
+          else variation = '<span class="var-eq">=</span>';
+        }
+        return `
+          <div class="evo-row">
+            <div><strong>${escapeHtml(formatDateISOBR(r.date))}</strong><div class="sess-line">${escapeHtml(r.gym)}</div></div>
+            <div class="evo-row-right"><div>${escapeHtml(formatBestSet(r.best))} ${variation}</div><div class="sess-line">Volume: ${escapeHtml(formatVolumeKg(r.volume))}</div></div>
+          </div>
+        `;
+      }).reverse().join('');
+      html += `<div class="evo-card"><div class="evo-card-title">Últimos treinos</div>${listItems}</div>`;
+
+      if (evoSel.gym === '__all__') {
+        const byGym = new Map();
+        for (const r of rows) {
+          const cur = byGym.get(r.gym);
+          if (!cur || isBetterSet(r.best, cur.best)) byGym.set(r.gym, r);
+        }
+        const gymRows = Array.from(byGym.values()).sort((a, b) => (isBetterSet(a.best, b.best) ? -1 : 1));
+        html += `<div class="evo-card"><div class="evo-card-title">Por academia</div>${gymRows.map((r) => `
+          <div class="evo-row">
+            <div><strong>${escapeHtml(r.gym)}</strong></div>
+            <div class="evo-row-right"><div>${escapeHtml(formatBestSet(r.best))}</div><div class="sess-line">${escapeHtml(formatDateISOBR(r.date))}</div></div>
+          </div>`).join('')}</div>`;
+      }
+
+      content.innerHTML = html;
+    }
+
+    // ---------- Histórico: abas, navegação e exclusão ----------
+    function setHistTab(tab) {
+      histView.tab = tab === 'evo' ? 'evo' : 'cal';
+      document.getElementById('histTabCal').classList.toggle('active', histView.tab === 'cal');
+      document.getElementById('histTabEvo').classList.toggle('active', histView.tab === 'evo');
+      document.getElementById('histCalendarPane').style.display = histView.tab === 'cal' ? 'block' : 'none';
+      document.getElementById('histEvolutionPane').style.display = histView.tab === 'evo' ? 'block' : 'none';
+      if (histView.tab === 'cal') renderHistoryCalendarTab();
+      else renderHistoryEvolutionTab();
+    }
+
+    function openCalendarModal() {
+      const now = new Date();
+      histView = { year: now.getFullYear(), month: now.getMonth(), tab: 'cal', selectedDate: null };
+      setHistTab('cal');
+      openModal('calendarModal');
+    }
+
+    function shiftHistoryMonth(delta) {
+      let m = histView.month + delta;
+      let y = histView.year;
+      if (m < 0) { m = 11; y -= 1; }
+      if (m > 11) { m = 0; y += 1; }
+      histView.month = m;
+      histView.year = y;
+      histView.selectedDate = null;
+      renderHistoryCalendarTab();
+    }
+
+    function deleteHistorySession(sessionId) {
+      createAutoBackup('Antes de excluir treino');
+      state.sessions = (Array.isArray(state.sessions) ? state.sessions : []).filter((s) => !(s && s.id === sessionId));
+      for (const k of Object.keys(state.historyDates || {})) {
+        const arr = state.historyDates[k];
+        if (!Array.isArray(arr)) continue;
+        const kept = arr.filter((it) => !(it && it.sessionId === sessionId));
+        if (kept.length) state.historyDates[k] = kept;
+        else delete state.historyDates[k];
+      }
+      if (lastUndoSnapshot && lastUndoSnapshot.sessionId === sessionId) lastUndoSnapshot = null;
+      saveState();
+      renderAll();
+      setHistTab(histView.tab);
+      showToast('Treino excluído.');
+    }
+
+    function requestDeleteHistorySession(sessionId) {
+      const sess = (state.sessions || []).find((s) => s && s.id === sessionId);
+      if (!sess) return;
+      openConfirm(
+        'Excluir este treino?',
+        `Excluir ${sess.workoutName || 'treino'} de ${sess.gym || 'academia'} em ${formatDateISOBR(sess.date)}? As cargas dele saem do histórico.`,
+        () => deleteHistorySession(sessionId)
+      );
+    }
+
+    document.getElementById('histTabCal').addEventListener('click', () => setHistTab('cal'));
+    document.getElementById('histTabEvo').addEventListener('click', () => setHistTab('evo'));
+    document.getElementById('calPrevBtn').addEventListener('click', () => shiftHistoryMonth(-1));
+    document.getElementById('calNextBtn').addEventListener('click', () => shiftHistoryMonth(1));
+    document.getElementById('calendarGrid').addEventListener('click', (e) => {
+      const cell = e.target.closest('[data-date]');
+      if (!cell) return;
+      const key = cell.dataset.date;
+      histView.selectedDate = histView.selectedDate === key ? null : key;
+      renderHistoryCalendarTab();
+    });
+    document.getElementById('histCalendarPane').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-session]');
+      if (btn) requestDeleteHistorySession(btn.dataset.delSession);
+    });
+    document.getElementById('evoWorkoutSelect').addEventListener('change', (e) => {
+      evoSel.workoutId = e.target.value;
+      evoSel.exKey = null;
+      renderHistoryEvolutionTab();
+    });
+    document.getElementById('evoExerciseSelect').addEventListener('change', (e) => {
+      evoSel.exKey = e.target.value || null;
+      renderHistoryEvolutionTab();
+    });
+    document.getElementById('evoGymSelect').addEventListener('change', (e) => {
+      evoSel.gym = e.target.value || '__all__';
+      renderHistoryEvolutionTab();
+    });
+
+    // ---------- Configurações novas ----------
+    document.getElementById('autoStartRestToggle').addEventListener('change', (e) => {
+      state.autoStartRest = Boolean(e.target.checked);
+      saveState();
+    });
+    document.getElementById('weeklyGoalInput').addEventListener('change', (e) => {
+      const raw = String(e.target.value || '').trim();
+      let goal = null;
+      if (raw !== '') {
+        const n = Math.floor(Number(raw));
+        if (Number.isFinite(n) && n >= 1) goal = Math.min(14, n);
+      }
+      state.weeklyGoal = goal;
+      e.target.value = goal === null ? '' : String(goal);
+      saveState();
+      updateWeekProgressLine();
+    });
+
+    let unfinishedBannerDismissedForSession = false;
+    let pendingUnfinishedTarget = null;
+
+    function findUnfinishedWorkoutReminder() {
+      if (unfinishedBannerDismissedForSession) return null;
+      if (!state.lastLogInputAt) return null;
+      const lastMs = Date.parse(state.lastLogInputAt);
+      if (!Number.isFinite(lastMs)) return null;
+      const threeHoursMs = 3 * 60 * 60 * 1000;
+      if ((Date.now() - lastMs) <= threeHoursMs) return null;
+
+      const gyms = Array.isArray(state.gyms) ? state.gyms : [];
+      const workouts = Array.isArray(state.workouts) ? state.workouts : [];
+      if (!gyms.length || !workouts.length) return null;
+
+      let bestMatch = null;
+      for (const gym of gyms) {
+        for (const workout of workouts) {
+          const { setsWithLoadCount } = collectFilledWorkoutData(gym, workout);
+          if (setsWithLoadCount > 0) {
+            if (!bestMatch || setsWithLoadCount > bestMatch.setsWithLoadCount) {
+              bestMatch = {
+                gym,
+                workoutId: workout.id,
+                workoutName: workout.name,
+                setsWithLoadCount
+              };
+            }
+          }
+        }
+      }
+      return bestMatch;
+    }
+
+    function updateUnfinishedWorkoutBanner() {
+      const banner = document.getElementById('unfinishedWorkoutBanner');
+      const textEl = document.getElementById('unfinishedWorkoutBannerText');
+      if (!banner || !textEl) return;
+
+      const match = findUnfinishedWorkoutReminder();
+      if (!match) {
+        pendingUnfinishedTarget = null;
+        banner.classList.remove('show');
+        return;
+      }
+
+      pendingUnfinishedTarget = match;
+      textEl.textContent = `Treino em andamento: ${match.workoutName} em ${match.gym} (${match.setsWithLoadCount} séries preenchidas).`;
+      banner.classList.add('show');
+    }
+
+    document.getElementById('unfinishedFinishNowBtn').addEventListener('click', () => {
+      if (!pendingUnfinishedTarget) return;
+      const target = pendingUnfinishedTarget;
+      if (state.gyms.includes(target.gym)) {
+        state.activeGym = target.gym;
+      }
+      if ((state.workouts || []).some((w) => w.id === target.workoutId)) {
+        state.activeWorkoutId = target.workoutId;
+      }
+      saveState();
+      renderAll();
+      document.getElementById('unfinishedWorkoutBanner')?.classList.remove('show');
+      requestFinishCurrentWorkout();
+    });
+
+    document.getElementById('unfinishedDismissBtn').addEventListener('click', () => {
+      unfinishedBannerDismissedForSession = true;
+      pendingUnfinishedTarget = null;
+      document.getElementById('unfinishedWorkoutBanner')?.classList.remove('show');
+    });
+
+    function handleWelcomeStartSubmit() {
+      const inputEl = document.getElementById('welcomeGymNameInput');
+      const errEl = document.getElementById('welcomeGymNameError');
+      if (!inputEl || !errEl) return;
+      const res = addGym(inputEl.value);
+      if (!res.ok) {
+        errEl.textContent = res.error;
+        errEl.style.display = 'block';
+        inputEl.focus();
+        return;
+      }
+      errEl.style.display = 'none';
+      errEl.textContent = '';
+      inputEl.value = '';
+    }
+
+    document.getElementById('welcomeStartBtn').addEventListener('click', handleWelcomeStartSubmit);
+    document.getElementById('welcomeGymNameInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleWelcomeStartSubmit();
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        updateUnfinishedWorkoutBanner();
+      }
+    });
+
+    checkVersionChangeOnBoot();
+    registerServiceWorker();
+    initPersistentStorage();
+    renderAll();
+    updateUnfinishedWorkoutBanner();
+    if (state.timer.running && state.keepScreenAwake) {
+      requestWakeLock();
+    }
+    timerInterval = setInterval(syncTimerUI, 250);
+  </script>
+</body>
+</html>

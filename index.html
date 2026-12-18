@@ -3016,4 +3016,32 @@
       const needsBackup = days === null || days > 7;
       const menuDot = document.getElementById('menuBackupAlertDot');
       if (dot) {
-        dot.
+        dot.classList.toggle('show', needsBackup);
+      }
+      if (menuDot) {
+        menuDot.classList.toggle('show', needsBackup);
+      }
+
+      if (lastLabel) {
+        if (days === null) {
+          lastLabel.textContent = 'Último backup: nunca realizado';
+        } else if (days === 0) {
+          lastLabel.textContent = 'Último backup: hoje';
+        } else if (days === 1) {
+          lastLabel.textContent = 'Último backup: há 1 dia';
+        } else {
+          lastLabel.textContent = `Último backup: há ${days} dias`;
+        }
+      }
+
+      if (persistLabel) {
+        persistLabel.textContent = `Armazenamento protegido: ${storagePersistedStatus}`;
+      }
+    }
+
+    function toggleMainMenu() {
+      const panel = document.getElementById('mainMenuPanel');
+      const btn = document.getElementById('mainMenuBtn');
+      if (!panel || !btn) return;
+      const isOpen = panel.classList.contains('open');
+      if (isOpen) {

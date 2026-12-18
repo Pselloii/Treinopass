@@ -5515,4 +5515,746 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
 
       return `
         <details class="sess-card"${o.open ? ' open' : ''}>
-       
+          <summary>${escapeHtml(title)}</summary>
+          <div class="sess-body">
+            ${bodyEx}
+            <button type="button" class="btn btn-danger-soft btn-sm sess-delete-btn" data-del-session="${escapeAttr(sess.id)}">Excluir este treino</button>
+          </div>
+        </details>
+      `;
+    }
+
+    function renderHistoryCalendarTab() {
+      const year = histView.year;
+      const month = histView.month;
+      document.getElementById('calendarMonthLabel').textContent = `${MONTH_NAMES_PT[month]} de ${year}`;
+
+      const stats = computeWeeklyStats();
+      const streakText = stats.streak > 0
+        ? `🔥 Sequência: ${stats.streak} semana${stats.streak === 1 ? '' : 's'} seguida${stats.streak === 1 ? '' : 's'} com a meta batida`
+        : 'Comece sua sequência esta semana';
+      const barsHtml = stats.bars.map((b) => {
+        const h = Math.max(12, Math.min(100, Math.round((b.count / stats.goal) * 100)));
+        return `<div class="week-bar${b.met ? ' met' : ''}${b.current ? ' current' : ''}" style="height:${h}%;" title="${b.count} treino(s)"></div>`;
+      }).join('');
+      document.getElementById('streakBox').innerHTML = `
+        <div class="streak-text">${escapeHtml(streakText)}</div>
+        <div class="week-bars" aria-hidden="true">${barsHtml}</div>
+        <div class="streak-sub">Esta semana: ${stats.currentCount} de ${stats.goal} treino${stats.goal === 1 ? '' : 's'} · últimas 8 semanas</div>
+      `;
+
+      const byDate = getHistoryEntriesByDate();
+      const todayKey = getLocalDateISO();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const firstDow = new Date(year, month, 1).getDay();
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+      for (let i = 0; i < firstDow; i++) {
+        const blank = document.createElement('div');
+        blank.className = 'cal-day empty';
+        grid.appendChild(blank);
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const entries = byDate[key] || [];
+        const cell = document.createElement(entries.length ? 'button' : 'div');
+        if (entries.length) {
+          cell.type = 'button';
+          cell.dataset.date = key;
+        }
+        cell.className = 'cal-day'
+          + (entries.length ? ' has-log' : '')
+          + (key === histView.selectedDate ? ' selected' : '')
+          + (key === todayKey ? ' today' : '');
+        cell.innerHTML = `<div>${d}</div><div style="font-size:10px;opacity:0.8;">${entries.length ? entries.length + 'x' : '·'}</div>`;
+        grid.appendChild(cell);
+      }
+
+      const detail = document.getElementById('calendarDayDetail');
+      const selEntries = histView.selectedDate ? (byDate[histView.selectedDate] || []) : [];
+      if (selEntries.length) {
+        const sorted = selEntries.slice().sort((a, b) => String(a.time).localeCompare(String(b.time)));
+        detail.innerHTML = `<div class="section-label">${escapeHtml(formatDateISOBR(histView.selectedDate))}</div>`
+          + sorted.map((it) => renderHistoryEntryCard(it, { open: sorted.length === 1 })).join('');
+      } else {
+        detail.innerHTML = '';
+      }
+
+      const flat = [];
+      for (const k of Object.keys(byDate)) flat.push(...byDate[k]);
+      flat.sort((a, b) => (b.date + ' ' + b.time).localeCompare(a.date + ' ' + a.time));
+      const recent = flat.slice(0, 10);
+      document.getElementById('calendarHistoryList').innerHTML = recent.length
+        ? recent.map((it) => renderHistoryEntryCard(it, { withDate: true })).join('')
+        : '<div style="color:var(--text-muted);">Nenhum treino concluído ainda. Toque em Concluir ao terminar um treino.</div>';
+    }
+
+    // ---------- Evolução ----------
+    function getEvolutionRows(workout, exKey, gymFilter) {
+      const rows = [];
+      for (const sess of (Array.isArray(state.sessions) ? state.sessions : [])) {
+        if (!sess || !sess.date || !Array.isArray(sess.exercises)) continue;
+        if (gymFilter !== '__all__' && sess.gym !== gymFilter) continue;
+        if (!matchesWorkoutSession(sess, workout)) continue;
+        const ex = sess.exercises.find((e) => e && e.exerciseKey === exKey);
+        if (!ex) continue;
+        const best = bestWorkingSet(ex.working);
+        if (!best) continue;
+        rows.push({
+          id: sess.id,
+          date: sess.date,
+          time: sess.time || '',
+          gym: sess.gym || '',
+          best,
+          volume: sumWorkingVolume(ex.working)
+        });
+      }
+      rows.sort((a, b) => (a.date + ' ' + a.time).localeCompare(b.date + ' ' + b.time));
+      return rows;
+    }
+
+    function formatBestSet(best) {
+      return `${formatKgVal(best.kg)} kg${best.hasReps ? ' × ' + best.reps : ''}`;
+    }
+
+    function buildEvolutionLineSvg(rows, recordRow) {
+      const pts = rows.slice(-12);
+      const W = 340, H = 200, pl = 40, pr = 16, pt = 26, pb = 30;
+      const kgs = pts.map((p) => p.best.kg);
+      const dataMin = Math.min(...kgs);
+      const dataMax = Math.max(...kgs);
+      let lo = dataMin;
+      let hi = dataMax;
+      if (lo === hi) {
+        lo -= 1;
+        hi += 1;
+      } else {
+        const pad = (hi - lo) * 0.18;
+        lo -= pad;
+        hi += pad;
+      }
+      lo = Math.max(0, lo);
+      const xAt = (i) => (pts.length === 1 ? W / 2 : pl + ((W - pl - pr) * i) / (pts.length - 1));
+      const yAt = (v) => pt + (H - pt - pb) * (1 - (v - lo) / (hi - lo));
+      const line = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)} ${yAt(p.best.kg).toFixed(1)}`).join(' ');
+      const step = pts.length > 8 ? 2 : 1;
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolução da melhor carga por treino">`;
+      [dataMin, dataMax].forEach((v) => {
+        const y = yAt(v).toFixed(1);
+        svg += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" style="stroke:var(--border);stroke-width:1;stroke-dasharray:3 3;"/>`;
+        svg += `<text x="${pl - 6}" y="${(Number(y) + 3).toFixed(1)}" text-anchor="end" style="fill:var(--text-muted);font-size:10px;">${escapeHtml(formatKgVal(v))}</text>`;
+      });
+      svg += `<path d="${line}" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;"/>`;
+      pts.forEach((p, i) => {
+        const cx = xAt(i).toFixed(1);
+        const cy = yAt(p.best.kg).toFixed(1);
+        const isRec = recordRow && p.id === recordRow.id;
+        svg += `<circle cx="${cx}" cy="${cy}" r="${isRec ? 5.5 : 3.8}" style="fill:${isRec ? 'var(--action)' : 'var(--accent)'};stroke:var(--card);stroke-width:1.5;"/>`;
+        svg += `<text x="${cx}" y="${(Number(cy) - 9).toFixed(1)}" text-anchor="middle" style="fill:var(--text);font-size:10px;font-weight:700;">${escapeHtml(formatKgVal(p.best.kg))}</text>`;
+        if ((pts.length - 1 - i) % step === 0) {
+          svg += `<text x="${cx}" y="${H - 9}" text-anchor="middle" style="fill:var(--text-muted);font-size:9.5px;">${escapeHtml(formatShortDayMonth(p.date))}</text>`;
+        }
+      });
+      svg += '</svg>';
+      return svg;
+    }
+
+    function renderHistoryEvolutionTab() {
+      const wSel = document.getElementById('evoWorkoutSelect');
+      const eSel = document.getElementById('evoExerciseSelect');
+      const gSel = document.getElementById('evoGymSelect');
+      const content = document.getElementById('evoContent');
+      const workouts = Array.isArray(state.workouts) ? state.workouts : [];
+
+      if (!workouts.length) {
+        wSel.innerHTML = '';
+        eSel.innerHTML = '';
+        gSel.innerHTML = '';
+        content.innerHTML = '<div style="color:var(--text-muted);margin-top:12px;">Crie um treino em Meus treinos para acompanhar a evolução.</div>';
+        return;
+      }
+
+      if (!evoSel.workoutId || !workouts.some((w) => w.id === evoSel.workoutId)) {
+        evoSel.workoutId = (workouts.find((w) => w.id === state.activeWorkoutId) || workouts[0]).id;
+        evoSel.exKey = null;
+      }
+      const workout = workouts.find((w) => w.id === evoSel.workoutId);
+      const exs = getAllExerciseDefsOfWorkout(workout);
+      if (!evoSel.exKey || !exs.some((e) => e.id === evoSel.exKey)) {
+        evoSel.exKey = exs.length ? exs[0].id : null;
+      }
+      const gyms = Array.isArray(state.gyms) ? state.gyms : [];
+      if (evoSel.gym !== '__all__' && !gyms.includes(evoSel.gym)) evoSel.gym = '__all__';
+
+      wSel.innerHTML = workouts.map((w) => `<option value="${escapeAttr(w.id)}">${escapeHtml(w.name)}</option>`).join('');
+      wSel.value = evoSel.workoutId;
+      eSel.innerHTML = exs.length
+        ? exs.map((e) => `<option value="${escapeAttr(e.id)}">${escapeHtml(e.name || 'Exercício')}</option>`).join('')
+        : '<option value="">Sem exercícios</option>';
+      if (evoSel.exKey) eSel.value = evoSel.exKey;
+      gSel.innerHTML = '<option value="__all__">Todas</option>'
+        + gyms.map((g) => `<option value="${escapeAttr(g)}">${escapeHtml(g)}</option>`).join('');
+      gSel.value = evoSel.gym;
+
+      const emptyMsg = '<div style="color:var(--text-muted);margin-top:12px;">Sem registros ainda para este exercício.</div>';
+      if (!evoSel.exKey) {
+        content.innerHTML = emptyMsg;
+        return;
+      }
+
+      const rows = getEvolutionRows(workout, evoSel.exKey, evoSel.gym);
+      if (!rows.length) {
+        content.innerHTML = emptyMsg;
+        return;
+      }
+
+      let recordRow = null;
+      for (const r of rows) {
+        if (!recordRow || isBetterSet(r.best, recordRow.best)) recordRow = r;
+      }
+
+      let html = `
+        <div class="evo-card">
+          <div class="evo-card-title">Recorde</div>
+          <div class="evo-record">${escapeHtml(formatBestSet(recordRow.best))} · ${escapeHtml(recordRow.gym)} (${escapeHtml(formatDateISOBR(recordRow.date))})</div>
+        </div>
+      `;
+
+      html += `<div class="evo-card"><div class="evo-card-title">Melhor carga por treino</div>`;
+      html += rows.length >= 2
+        ? `<div class="evo-chart">${buildEvolutionLineSvg(rows, recordRow)}</div>`
+        : '<div style="color:var(--text-muted);font-size:13px;">Faça pelo menos 2 treinos para ver o gráfico.</div>';
+      html += '</div>';
+
+      const lastRows = rows.slice(-8);
+      const startIdx = rows.length - lastRows.length;
+      const listItems = lastRows.map((r, i) => {
+        const prev = rows[startIdx + i - 1] || null;
+        let variation = '<span class="var-eq">—</span>';
+        if (prev) {
+          const diff = Math.round((r.best.kg - prev.best.kg) * 100) / 100;
+          if (diff > 0) variation = `<span class="var-up">+${escapeHtml(formatKgVal(diff))} kg</span>`;
+          else if (diff < 0) variation = `<span class="var-down">${escapeHtml(formatKgVal(diff))} kg</span>`;
+          else variation = '<span class="var-eq">=</span>';
+        }
+        return `
+          <div class="evo-row">
+            <div><strong>${escapeHtml(formatDateISOBR(r.date))}</strong><div class="sess-line">${escapeHtml(r.gym)}</div></div>
+            <div class="evo-row-right"><div>${escapeHtml(formatBestSet(r.best))} ${variation}</div><div class="sess-line">Volume: ${escapeHtml(formatVolumeKg(r.volume))}</div></div>
+          </div>
+        `;
+      }).reverse().join('');
+      html += `<div class="evo-card"><div class="evo-card-title">Últimos treinos</div>${listItems}</div>`;
+
+      if (evoSel.gym === '__all__') {
+        const byGym = new Map();
+        for (const r of rows) {
+          const cur = byGym.get(r.gym);
+          if (!cur || isBetterSet(r.best, cur.best)) byGym.set(r.gym, r);
+        }
+        const gymRows = Array.from(byGym.values()).sort((a, b) => (isBetterSet(a.best, b.best) ? -1 : 1));
+        html += `<div class="evo-card"><div class="evo-card-title">Por academia</div>${gymRows.map((r) => `
+          <div class="evo-row">
+            <div><strong>${escapeHtml(r.gym)}</strong></div>
+            <div class="evo-row-right"><div>${escapeHtml(formatBestSet(r.best))}</div><div class="sess-line">${escapeHtml(formatDateISOBR(r.date))}</div></div>
+          </div>`).join('')}</div>`;
+      }
+
+      content.innerHTML = html;
+    }
+
+    // ---------- Histórico: abas, navegação e exclusão ----------
+    function setHistTab(tab) {
+      histView.tab = tab === 'evo' ? 'evo' : 'cal';
+      document.getElementById('histTabCal').classList.toggle('active', histView.tab === 'cal');
+      document.getElementById('histTabEvo').classList.toggle('active', histView.tab === 'evo');
+      document.getElementById('histCalendarPane').style.display = histView.tab === 'cal' ? 'block' : 'none';
+      document.getElementById('histEvolutionPane').style.display = histView.tab === 'evo' ? 'block' : 'none';
+      if (histView.tab === 'cal') renderHistoryCalendarTab();
+      else renderHistoryEvolutionTab();
+    }
+
+    function openCalendarModal() {
+      const now = new Date();
+      histView = { year: now.getFullYear(), month: now.getMonth(), tab: 'cal', selectedDate: null };
+      setHistTab('cal');
+      openModal('calendarModal');
+    }
+
+    function shiftHistoryMonth(delta) {
+      let m = histView.month + delta;
+      let y = histView.year;
+      if (m < 0) { m = 11; y -= 1; }
+      if (m > 11) { m = 0; y += 1; }
+      histView.month = m;
+      histView.year = y;
+      histView.selectedDate = null;
+      renderHistoryCalendarTab();
+    }
+
+    function deleteHistorySession(sessionId) {
+      createAutoBackup('Antes de excluir treino');
+      state.sessions = (Array.isArray(state.sessions) ? state.sessions : []).filter((s) => !(s && s.id === sessionId));
+      for (const k of Object.keys(state.historyDates || {})) {
+        const arr = state.historyDates[k];
+        if (!Array.isArray(arr)) continue;
+        const kept = arr.filter((it) => !(it && it.sessionId === sessionId));
+        if (kept.length) state.historyDates[k] = kept;
+        else delete state.historyDates[k];
+      }
+      if (lastUndoSnapshot && lastUndoSnapshot.sessionId === sessionId) lastUndoSnapshot = null;
+      saveState();
+      renderAll();
+      setHistTab(histView.tab);
+      showToast('Treino excluído.');
+    }
+
+    function requestDeleteHistorySession(sessionId) {
+      const sess = (state.sessions || []).find((s) => s && s.id === sessionId);
+      if (!sess) return;
+      openConfirm(
+        'Excluir este treino?',
+        `Excluir ${sess.workoutName || 'treino'} de ${sess.gym || 'academia'} em ${formatDateISOBR(sess.date)}? As cargas dele saem do histórico.`,
+        () => deleteHistorySession(sessionId)
+      );
+    }
+
+    document.getElementById('histTabCal').addEventListener('click', () => setHistTab('cal'));
+    document.getElementById('histTabEvo').addEventListener('click', () => setHistTab('evo'));
+    document.getElementById('calPrevBtn').addEventListener('click', () => shiftHistoryMonth(-1));
+    document.getElementById('calNextBtn').addEventListener('click', () => shiftHistoryMonth(1));
+    document.getElementById('calendarGrid').addEventListener('click', (e) => {
+      const cell = e.target.closest('[data-date]');
+      if (!cell) return;
+      const key = cell.dataset.date;
+      histView.selectedDate = histView.selectedDate === key ? null : key;
+      renderHistoryCalendarTab();
+    });
+    document.getElementById('histCalendarPane').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-session]');
+      if (btn) requestDeleteHistorySession(btn.dataset.delSession);
+    });
+    document.getElementById('evoWorkoutSelect').addEventListener('change', (e) => {
+      evoSel.workoutId = e.target.value;
+      evoSel.exKey = null;
+      renderHistoryEvolutionTab();
+    });
+    document.getElementById('evoExerciseSelect').addEventListener('change', (e) => {
+      evoSel.exKey = e.target.value || null;
+      renderHistoryEvolutionTab();
+    });
+    document.getElementById('evoGymSelect').addEventListener('change', (e) => {
+      evoSel.gym = e.target.value || '__all__';
+      renderHistoryEvolutionTab();
+    });
+
+    // ---------- Configurações novas ----------
+    document.getElementById('autoStartRestToggle').addEventListener('change', (e) => {
+      state.autoStartRest = Boolean(e.target.checked);
+      saveState();
+    });
+    document.getElementById('weeklyGoalInput').addEventListener('change', (e) => {
+      const raw = String(e.target.value || '').trim();
+      let goal = null;
+      if (raw !== '') {
+        const n = Math.floor(Number(raw));
+        if (Number.isFinite(n) && n >= 1) goal = Math.min(14, n);
+      }
+      state.weeklyGoal = goal;
+      e.target.value = goal === null ? '' : String(goal);
+      saveState();
+      updateWeekProgressLine();
+    });
+
+    // =====================================================================
+    // v2.11.0: variações de exercício (cada variação tem histórico próprio)
+    // =====================================================================
+    const variationPending = {}; // seleção feita com 1 toque, ainda sem confirmar (só em memória)
+    const editVarOpen = new Set(); // ids de exercícios com a lista de variações aberta no editor
+
+    function newVariationId() {
+      return 'var-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+    }
+
+    function slotHasVariations(slot) {
+      return Boolean(slot) && Array.isArray(slot.variations) && slot.variations.length > 0;
+    }
+
+    function variationLabel(def, n) {
+      return def && typeof def.name === 'string' && def.name.trim() ? def.name.trim() : `Variação ${n}`;
+    }
+
+    // Principal + variações, cada um com sua chave de histórico (principal usa o id original do exercício).
+    function getExerciseVariants(slot) {
+      const list = [{ key: slot.id, def: slot, label: variationLabel(slot, 1), isPrincipal: true }];
+      (slot.variations || []).forEach((v, i) => list.push({ key: v.id, def: v, label: variationLabel(v, i + 2), isPrincipal: false }));
+      return list;
+    }
+
+    function getAllExerciseDefsOfWorkout(workout) {
+      const out = [];
+      for (const slot of (workout && workout.exercises) || []) {
+        out.push(slot);
+        for (const v of (slot.variations || [])) out.push(v);
+      }
+      return out;
+    }
+
+    function getVariationChoiceKey(gym, workoutId, slotId) {
+      return state.variationChoice?.[gym || '__default__']?.[workoutId]?.[slotId] || null;
+    }
+
+    function setVariationChoiceKey(gym, workoutId, slotId, key) {
+      const g = gym || '__default__';
+      if (!state.variationChoice || typeof state.variationChoice !== 'object') state.variationChoice = {};
+      if (key) {
+        if (!state.variationChoice[g]) state.variationChoice[g] = {};
+        if (!state.variationChoice[g][workoutId]) state.variationChoice[g][workoutId] = {};
+        state.variationChoice[g][workoutId][slotId] = key;
+      } else if (state.variationChoice[g] && state.variationChoice[g][workoutId]) {
+        delete state.variationChoice[g][workoutId][slotId];
+      }
+    }
+
+    function clearVariationChoicesForWorkout(gym, workoutId) {
+      const g = gym || '__default__';
+      if (state.variationChoice && state.variationChoice[g]) delete state.variationChoice[g][workoutId];
+    }
+
+    // Exercício que vale hoje para esse "slot": o próprio (sem variações) ou a variação escolhida; null se ainda não escolheu.
+    function getChosenExercise(workout, slot) {
+      if (!slotHasVariations(slot)) return slot;
+      const key = getVariationChoiceKey(state.activeGym, workout.id, slot.id);
+      if (!key) return null;
+      if (key === slot.id) return slot;
+      return (slot.variations || []).find((v) => v.id === key) || null;
+    }
+
+    function getEffectiveExercises(workout, gym) {
+      const out = [];
+      for (const slot of (workout && workout.exercises) || []) {
+        if (!slotHasVariations(slot)) { out.push(slot); continue; }
+        const key = getVariationChoiceKey(gym || state.activeGym, workout.id, slot.id);
+        if (!key) continue;
+        if (key === slot.id) out.push(slot);
+        else {
+          const v = (slot.variations || []).find((x) => x.id === key);
+          if (v) out.push(v);
+        }
+      }
+      return out;
+    }
+
+    function exerciseLogHasData(gym, workout, def) {
+      const log = state.logs?.[gym || '__default__']?.[workout.id]?.[def.id];
+      if (!log) return false;
+      return [...(log.warmup || []), ...(log.working || [])].some((s) => s && (String(s.kg || '').trim() !== '' || String(s.reps || '').trim() !== ''));
+    }
+
+    function daysSinceLastDone(workout, key) {
+      let latest = null;
+      for (const sess of (Array.isArray(state.sessions) ? state.sessions : [])) {
+        if (!sess || !sess.date || sess.imported || !Array.isArray(sess.exercises)) continue;
+        if (!matchesWorkoutSession(sess, workout)) continue;
+        if (!sess.exercises.some((e) => e && e.exerciseKey === key)) continue;
+        if (!latest || sess.date > latest) latest = sess.date;
+      }
+      if (!latest) return null;
+      const p = latest.slice(0, 10).split('-').map(Number);
+      if (p.length !== 3 || p.some((n) => !Number.isFinite(n))) return null;
+      const then = new Date(p[0], p[1] - 1, p[2]);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return { days: Math.max(0, Math.round((today - then) / 86400000)), date: latest };
+    }
+
+    function lastDoneText(workout, key) {
+      const info = daysSinceLastDone(workout, key);
+      if (!info) return 'ainda não feito';
+      if (info.days === 0) return 'feito hoje';
+      if (info.days === 1) return 'feito ontem';
+      return `feito há ${info.days} dias`;
+    }
+
+    function buildVariationChooserCard(workout, slot, idx) {
+      const pKey = [state.activeGym, workout.id, slot.id].join('|');
+      const pending = variationPending[pKey] || null;
+      const variants = getExerciseVariants(slot);
+      const pendingVariant = variants.find((v) => v.key === pending) || null;
+
+      const card = document.createElement('div');
+      card.className = 'exercise-card variation-chooser';
+      card.innerHTML = `
+        <div class="ex-top">
+          <div class="vc-title">
+            <span>${idx + 1}.</span>
+            ${variants.map((v) => `<span class="vc-title-opt${v.key === pending ? ' pending' : ''}">${escapeHtml(v.label)}</span>`).join('')}
+          </div>
+          <div class="ex-controls">
+            <button type="button" class="icon-btn move-up-btn" ${idx === 0 ? 'disabled' : ''} title="Mover para cima">▲</button>
+            <button type="button" class="icon-btn move-down-btn" ${idx === workout.exercises.length - 1 ? 'disabled' : ''} title="Mover para baixo">▼</button>
+          </div>
+        </div>
+        <div class="vc-tabs" role="tablist" aria-label="Variações do exercício">
+          ${variants.map((v) => `
+            <button type="button" role="tab" aria-selected="${v.key === pending ? 'true' : 'false'}" class="vc-tab${v.key === pending ? ' pending' : ''}" data-key="${escapeAttr(v.key)}">
+              ${escapeHtml(v.label)}
+              <span class="vc-last">${escapeHtml(lastDoneText(workout, v.key))}</span>
+            </button>`).join('')}
+        </div>
+        <div class="vc-body${pending ? ' pending' : ''}">
+          ${pendingVariant
+            ? `<div>Toque de novo em <strong>${escapeHtml(pendingVariant.label)}</strong> para confirmar.</div>
+               <button type="button" class="btn btn-primary btn-sm vc-confirm-btn" style="margin-top:10px;">Fazer este exercício</button>`
+            : '<div>Qual variação você vai fazer hoje? Toque em uma para selecionar e toque de novo para confirmar.</div>'}
+        </div>
+      `;
+
+      const confirmChoice = (key) => {
+        delete variationPending[pKey];
+        setVariationChoiceKey(state.activeGym, workout.id, slot.id, key);
+        saveState();
+        renderWorkout();
+      };
+
+      card.querySelectorAll('.vc-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const key = tab.dataset.key;
+          if (variationPending[pKey] === key) {
+            confirmChoice(key);
+          } else {
+            variationPending[pKey] = key;
+            renderWorkout();
+          }
+        });
+      });
+      card.querySelector('.vc-confirm-btn')?.addEventListener('click', () => {
+        if (variationPending[pKey]) confirmChoice(variationPending[pKey]);
+      });
+      card.querySelector('.move-up-btn')?.addEventListener('click', () => moveExercise(workout.id, idx, -1));
+      card.querySelector('.move-down-btn')?.addEventListener('click', () => moveExercise(workout.id, idx, 1));
+      return card;
+    }
+
+    function requestSwapVariation(workout, slot, current) {
+      const doSwap = () => {
+        setVariationChoiceKey(state.activeGym, workout.id, slot.id, null);
+        saveState();
+        renderWorkout();
+      };
+      if (!exerciseLogHasData(state.activeGym, workout, current)) {
+        doSwap();
+        return;
+      }
+      openConfirm(
+        'Trocar variação?',
+        `Você já preencheu séries em "${variationLabel(current, 1)}". Se trocar, esses valores não entram no registro do treino, mas ficam guardados até você concluir. Trocar mesmo assim?`,
+        doSwap
+      );
+    }
+
+    // ---------- Editor: Cadastrar variações ----------
+    function renderVariationsEditor(card, ex) {
+      const toggle = card.querySelector('.ex-var-toggle');
+      const list = card.querySelector('.var-list');
+      if (!toggle || !list) return;
+      const count = Array.isArray(ex.variations) ? ex.variations.length : 0;
+      const open = editVarOpen.has(ex.id);
+      toggle.textContent = count ? `Variações (${count}) ${open ? '▲' : '▼'}` : 'Cadastrar variações';
+      list.style.display = open ? 'block' : 'none';
+      toggle.onclick = () => {
+        if (!count && !open) {
+          // primeira vez: já abre com uma variação em branco
+          if (!Array.isArray(ex.variations)) ex.variations = [];
+          ex.variations.push({ id: newVariationId(), name: '', muscle: ex.muscle || '', warmup: ex.warmup || 0, working: ex.working || 3, reps: ex.reps || '8-12', restSec: ex.restSec || 120, failSets: [] });
+          editVarOpen.add(ex.id);
+          saveState();
+          renderEditModal();
+          return;
+        }
+        if (open) editVarOpen.delete(ex.id); else editVarOpen.add(ex.id);
+        renderEditModal();
+      };
+      if (!open) { list.innerHTML = ''; return; }
+
+      const catalog = getFullExerciseCatalog();
+      const sameMuscle = catalog.filter((c) => ex.muscle && c.muscle === ex.muscle);
+      const others = catalog.filter((c) => !(ex.muscle && c.muscle === ex.muscle));
+      const dlId = 'dl-' + String(ex.id).replace(/[^a-zA-Z0-9_-]/g, '');
+      list.innerHTML = `
+        <datalist id="${dlId}">${[...sameMuscle, ...others].map((c) => `<option value="${escapeAttr(c.name)}"></option>`).join('')}</datalist>
+        <div style="font-size:11.5px;color:var(--text-muted);margin-top:8px;">Cada variação tem histórico próprio. Digite o nome que quiser, as sugestões da lista são opcionais.</div>
+      `;
+      (ex.variations || []).forEach((v, vi) => {
+        const item = document.createElement('div');
+        item.className = 'var-item';
+        item.innerHTML = `
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="text" class="text-input var-name" list="${dlId}" value="${escapeAttr(v.name || '')}" placeholder="Nome da variação (ex: com halteres)" autocomplete="off" />
+            <button type="button" class="icon-btn var-del" title="Remover variação" aria-label="Remover variação">✕</button>
+          </div>
+          <div class="mini-grid">
+            <div><label>Aquecimento</label><input type="number" min="0" max="10" class="text-input var-warm" value="${Number(v.warmup || 0)}" /></div>
+            <div><label>Válidas</label><input type="number" min="1" max="15" class="text-input var-work" value="${Number(v.working || 3)}" /></div>
+            <div><label>Repetições</label><input type="text" class="text-input var-reps" placeholder="Ex: 8-12" value="${escapeAttr(v.reps || '8-12')}" /></div>
+            <div><label>Descanso (s)</label><input type="number" min="15" max="600" step="15" class="text-input var-rest" value="${Number(v.restSec || 120)}" /></div>
+          </div>
+        `;
+        item.querySelector('.var-name').addEventListener('input', (e) => { v.name = e.target.value; saveState(); });
+        item.querySelector('.var-name').addEventListener('change', (e) => {
+          const found = catalog.find((c) => c.name.toLowerCase() === String(e.target.value || '').trim().toLowerCase());
+          if (found && found.muscle) { v.muscle = found.muscle; saveState(); }
+        });
+        item.querySelector('.var-warm').addEventListener('input', (e) => { v.warmup = Math.max(0, Number(e.target.value || 0)); saveState(); });
+        item.querySelector('.var-work').addEventListener('input', (e) => { v.working = Math.max(1, Number(e.target.value || 1)); saveState(); });
+        item.querySelector('.var-reps').addEventListener('input', (e) => { v.reps = e.target.value; saveState(); });
+        item.querySelector('.var-rest').addEventListener('input', (e) => { v.restSec = Math.max(15, Number(e.target.value || 120)); saveState(); });
+        item.querySelector('.var-del').addEventListener('click', () => {
+          openConfirm(
+            'Remover variação?',
+            `Remover "${variationLabel(v, vi + 2)}" deste exercício? O histórico dela continua guardado nos treinos já concluídos.`,
+            () => {
+              ex.variations = (ex.variations || []).filter((x) => x.id !== v.id);
+              for (const g of Object.keys(state.variationChoice || {})) {
+                for (const wid of Object.keys(state.variationChoice[g] || {})) {
+                  if (state.variationChoice[g][wid][ex.id] === v.id) delete state.variationChoice[g][wid][ex.id];
+                }
+              }
+              saveState();
+              renderEditModal();
+              renderWorkout();
+            }
+          );
+        });
+        list.appendChild(item);
+      });
+
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'btn btn-sm';
+      addBtn.style.marginTop = '8px';
+      addBtn.textContent = '+ Adicionar variação';
+      addBtn.addEventListener('click', () => {
+        if (!Array.isArray(ex.variations)) ex.variations = [];
+        ex.variations.push({ id: newVariationId(), name: '', muscle: ex.muscle || '', warmup: ex.warmup || 0, working: ex.working || 3, reps: ex.reps || '8-12', restSec: ex.restSec || 120, failSets: [] });
+        saveState();
+        renderEditModal();
+      });
+      list.appendChild(addBtn);
+    }
+
+    let unfinishedBannerDismissedForSession = false;
+    let pendingUnfinishedTarget = null;
+
+    function findUnfinishedWorkoutReminder() {
+      if (unfinishedBannerDismissedForSession) return null;
+      if (!state.lastLogInputAt) return null;
+      const lastMs = Date.parse(state.lastLogInputAt);
+      if (!Number.isFinite(lastMs)) return null;
+      const threeHoursMs = 3 * 60 * 60 * 1000;
+      if ((Date.now() - lastMs) <= threeHoursMs) return null;
+
+      const gyms = Array.isArray(state.gyms) ? state.gyms : [];
+      const workouts = Array.isArray(state.workouts) ? state.workouts : [];
+      if (!gyms.length || !workouts.length) return null;
+
+      let bestMatch = null;
+      for (const gym of gyms) {
+        for (const workout of workouts) {
+          const { setsWithLoadCount } = collectFilledWorkoutData(gym, workout);
+          if (setsWithLoadCount > 0) {
+            if (!bestMatch || setsWithLoadCount > bestMatch.setsWithLoadCount) {
+              bestMatch = {
+                gym,
+                workoutId: workout.id,
+                workoutName: workout.name,
+                setsWithLoadCount
+              };
+            }
+          }
+        }
+      }
+      return bestMatch;
+    }
+
+    function updateUnfinishedWorkoutBanner() {
+      const banner = document.getElementById('unfinishedWorkoutBanner');
+      const textEl = document.getElementById('unfinishedWorkoutBannerText');
+      if (!banner || !textEl) return;
+
+      const match = findUnfinishedWorkoutReminder();
+      if (!match) {
+        pendingUnfinishedTarget = null;
+        banner.classList.remove('show');
+        return;
+      }
+
+      pendingUnfinishedTarget = match;
+      textEl.textContent = `Treino em andamento: ${match.workoutName} em ${match.gym} (${match.setsWithLoadCount} séries preenchidas).`;
+      banner.classList.add('show');
+    }
+
+    document.getElementById('unfinishedFinishNowBtn').addEventListener('click', () => {
+      if (!pendingUnfinishedTarget) return;
+      const target = pendingUnfinishedTarget;
+      if (state.gyms.includes(target.gym)) {
+        state.activeGym = target.gym;
+      }
+      if ((state.workouts || []).some((w) => w.id === target.workoutId)) {
+        state.activeWorkoutId = target.workoutId;
+      }
+      saveState();
+      renderAll();
+      document.getElementById('unfinishedWorkoutBanner')?.classList.remove('show');
+      requestFinishCurrentWorkout();
+    });
+
+    document.getElementById('unfinishedDismissBtn').addEventListener('click', () => {
+      unfinishedBannerDismissedForSession = true;
+      pendingUnfinishedTarget = null;
+      document.getElementById('unfinishedWorkoutBanner')?.classList.remove('show');
+    });
+
+    function handleWelcomeStartSubmit() {
+      const inputEl = document.getElementById('welcomeGymNameInput');
+      const errEl = document.getElementById('welcomeGymNameError');
+      if (!inputEl || !errEl) return;
+      const res = addGym(inputEl.value);
+      if (!res.ok) {
+        errEl.textContent = res.error;
+        errEl.style.display = 'block';
+        inputEl.focus();
+        return;
+      }
+      errEl.style.display = 'none';
+      errEl.textContent = '';
+      inputEl.value = '';
+    }
+
+    document.getElementById('welcomeStartBtn').addEventListener('click', handleWelcomeStartSubmit);
+    document.getElementById('welcomeGymNameInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleWelcomeStartSubmit();
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        updateUnfinishedWorkoutBanner();
+      }
+    });
+
+    checkVersionChangeOnBoot();
+    registerServiceWorker();
+    initPersistentStorage();
+    renderAll();
+    updateUnfinishedWorkoutBanner();
+    if (state.timer.running && state.keepScreenAwake) {
+      requestWakeLock();
+    }
+    timerInterval = setInterval(syncTimerUI, 250);
+  </script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'haltera-cache-v2.9.2';
+const CACHE_NAME = 'haltera-cache-v2.11.1';
 const PRECACHE_URLS = [
   './',
   './index.html',

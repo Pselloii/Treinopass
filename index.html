@@ -2326,7 +2326,6 @@
         linear-gradient(175deg, #050d1d 0%, #030712 58%, #051126 100%);
     }
     .timer-dock { transform: translateZ(0); }
-    .timer-dock.kb-fallback-top { bottom: auto; top: 0; border-top: 0; border-bottom: 1px solid rgba(72,173,255,.55); padding: 5px 10px; }
     /* ===== Página Meus treinos (v2.12.0) ===== */
     .modal-backdrop.page-mode { padding: 0; align-items: stretch; justify-content: stretch; z-index: 80;
       background:
@@ -2369,6 +2368,17 @@
     body:has(#editModal.open) .toast.show { transform: translateX(-50%) translateY(0); }
     .load-hint { font-size: 12px; color: var(--warmup-text); margin: -2px 0 8px; font-weight: 600; }
 
+    /* ===== v2.12.1 ===== */
+    #addExSheet { z-index: 90; }
+    .sheet-name { font-size: 17px; font-weight: 900; font-style: italic; line-height: 1.25; }
+    .mchip-sm { padding: 6px 13px; min-height: 36px; font-size: 12.5px; }
+    .week-gym-part { color: var(--text-muted); font-weight: 600; }
+    .week-progress-line strong { color: var(--text); }
+    .page-mode .icon-btn { width: 42px; height: 42px; font-size: 15px; }
+    .ex-controls .icon-btn { width: 40px; height: 40px; }
+    .tabs-scroll-wrap.has-overflow-right::after { content: "›"; display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; width: 40px; color: var(--glow); font-size: 24px; font-weight: 800; text-shadow: 0 0 10px rgba(88, 184, 255, 0.8); background: linear-gradient(to right, rgba(4, 8, 18, 0), var(--bg) 70%); }
+    .tab-btn { padding: 7px 13px; }
+
   </style>
 </head>
 <body>
@@ -2409,7 +2419,7 @@
             <span>Backup e restauração</span>
             <span id="backupAlertDot" class="alert-dot" title="Backup pendente"></span>
           </button>
-          <button type="button" id="menuUpdateAppBtn" class="main-menu-item" role="menuitem">Atualizar app · v2.12.0</button>
+          <button type="button" id="menuUpdateAppBtn" class="main-menu-item" role="menuitem">Atualizar app · v2.12.1</button>
         </div>
       </div>
     </header>
@@ -2589,6 +2599,8 @@
           <input type="search" id="pickerSearch" class="text-input picker-search" placeholder="Buscar pelo nome (ex: serrote, supino inclinado, leg press)" autocomplete="off" />
           <div class="section-label">Músculo</div>
           <div id="pickerChips" class="mchip-grid"></div>
+          <div class="section-label">Equipamento</div>
+          <div id="pickerEquipChips" class="mchip-grid"></div>
           <div id="pickerHeading" class="picker-heading"></div>
           <div id="pickerResults"></div>
         </div>
@@ -2772,6 +2784,31 @@
   </div>
 
   <!-- Modal Confirmação Genérico -->
+  <!-- Folha: adicionar / trocar exercício -->
+  <div id="addExSheet" class="modal-backdrop">
+    <div class="modal-card" style="max-width:480px;">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="sheetTitle">Adicionar ao treino</h2>
+          <div class="modal-sub" id="sheetSub"></div>
+        </div>
+        <button type="button" class="close-x" id="sheetCloseX" aria-label="Fechar">✕</button>
+      </div>
+      <div id="sheetInfo"></div>
+      <div class="mini-grid" style="margin-top:12px;">
+        <div><label>Aquecimento</label><input type="number" min="0" max="10" class="text-input" id="sheetWarm" inputmode="numeric" /></div>
+        <div><label>Válidas</label><input type="number" min="1" max="15" class="text-input" id="sheetWork" inputmode="numeric" /></div>
+        <div><label>Repetições</label><input type="text" class="text-input" id="sheetReps" placeholder="Ex: 8-12" /></div>
+        <div><label>Descanso (s)</label><input type="number" min="15" max="600" step="15" class="text-input" id="sheetRest" inputmode="numeric" /></div>
+      </div>
+      <div id="sheetNote" class="field-hint" style="margin-top:10px;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+        <button type="button" class="btn" id="sheetCancelBtn">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="sheetOkBtn">Adicionar ao treino</button>
+      </div>
+    </div>
+  </div>
+
   <div id="confirmModal" class="modal-backdrop">
     <div class="modal-card" style="max-width:420px;">
       <div class="modal-head">
@@ -2789,7 +2826,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.12.0';
+    const APP_VERSION = '2.12.1';
     const CURRENT_SCHEMA_VERSION = 2;
     const STORAGE_KEY = 'treinopass_state_v2'; // mantida por compatibilidade, não renomear
     const AUTOBACKUPS_KEY = 'treinopass_autobackups'; // mantida por compatibilidade, não renomear
@@ -3224,6 +3261,16 @@
       return hit || LEGACY_MUSCLE_GROUP[k] || '';
     }
 
+    function derivedLoadHint(r) {
+      const n = String(r.n || '').toLowerCase();
+      if (r.e === 'Halteres') return /halteres/.test(n) ? 'Carga por halter (não a soma dos dois)' : 'Carga do halter usado';
+      if (r.e === 'Kettlebell') return 'Carga por kettlebell';
+      if (r.e === 'Graviton') return 'Carga = assistência (quanto maior, mais fácil)';
+      if (r.e === 'Peso corporal' && /com carga|carga adicional|lastro/.test(n)) return 'Carga adicional, além do peso do corpo';
+      if (r.e === 'Máquina' && /articulad/.test(n)) return 'Carga por lado se a máquina for iso-lateral';
+      return '';
+    }
+
     let staticCatalogCache = null;
     function getStaticCatalogItems() {
       if (!staticCatalogCache) {
@@ -3233,7 +3280,8 @@
           group: r.g,
           equip: r.e || '',
           lat: r.l || '',
-          obs: r.o || '',
+          obs: r.o || derivedLoadHint(r),
+          alias: r.a || '',
           custom: false,
           _s: normalizeSearchText([r.n, r.i, r.a, r.e, r.g].filter(Boolean).join(' '))
         }));
@@ -3268,6 +3316,7 @@
           equip: '',
           lat: '',
           obs: '',
+          alias: '',
           custom: true,
           _s: normalizeSearchText(cleanName + ' ' + (item.muscle || ''))
         });
@@ -3484,16 +3533,6 @@
 
       const isKbOpen = kbHeight > 80;
       document.documentElement.style.setProperty('--kb', `${isKbOpen ? kbHeight : 0}px`);
-
-      // Plano B: teclado aberto mas o navegador não informou a altura nem encolheu a tela
-      // (alguns visualizadores). Nesse caso o cronômetro vai para o topo, para continuar visível.
-      const ae = document.activeElement;
-      const typing = Boolean(ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && ae.type !== 'checkbox' && ae.type !== 'radio');
-      const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-      if (!typing) updateKeyboardInset.baseH = Math.max(updateKeyboardInset.baseH || 0, window.innerHeight);
-      const resized = (updateKeyboardInset.baseH || 0) - window.innerHeight > 80;
-      const undetected = typing && coarse && !isKbOpen && !resized;
-      if (dock) dock.classList.toggle('kb-fallback-top', undetected);
 
       if (dock) {
         dock.classList.toggle('keyboard-open', isKbOpen);
@@ -4702,8 +4741,8 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
           <div class="sets-block">${setsHtml}</div>
           ${failLegendHtml}
           <div class="obs-box">
-            <div class="obs-label"><span>Observação / variação</span><span>Salvo p/ próxima</span></div>
-            <input type="text" class="obs-input" data-ex="${ex.id}" value="${escapeAttr(noteVal)}" placeholder="Ex: Barra, halteres, máquina, unilateral..." />
+            <div class="obs-label"><span>Observação do exercício</span><span>Salva para a próxima</span></div>
+            <input type="text" class="obs-input" data-ex="${ex.id}" value="${escapeAttr(noteVal)}" placeholder="Ex: banco no 2, pegada fechada, altura do cabo..." />
           </div>
         `;
 
@@ -4761,6 +4800,7 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
             state.lastLogInputAt = new Date().toISOString();
             saveState();
             refreshCardLiveState(card, ex, workout);
+            renderWorkoutSummary(workout);
             handleAutoRestInput(el, ex, workout);
           });
           inp.addEventListener('focus', (e) => {
@@ -4791,22 +4831,48 @@ Antes de restaurar, uma cópia do seu estado atual será salva nos backups autom
         : '';
     }
 
+    function computeWorkoutLiveStats(workout) {
+      const gym = state.activeGym;
+      let exWithData = 0, validFilled = 0, warmFilled = 0, volume = 0;
+      (workout.exercises || []).forEach((slot) => {
+        const ex = slotHasVariations(slot) ? (getChosenExercise(workout, slot) || slot) : slot;
+        const exKey = ex.id;
+        const log = ensureExerciseLog(gym, workout.id, exKey, ex);
+        let any = false;
+        (log.warmup || []).slice(0, Math.max(0, Number(ex.warmup || 0))).forEach((s) => {
+          if (String(s.kg || '').trim() !== '' || String(s.reps || '').trim() !== '') { warmFilled += 1; any = true; }
+        });
+        (log.working || []).slice(0, Math.max(0, Number(ex.working || 0))).forEach((s) => {
+          if (String(s.kg || '').trim() !== '' || String(s.reps || '').trim() !== '') { validFilled += 1; any = true; }
+          const kg = parseNumVal(s.kg), r = parseNumVal(s.reps);
+          if (Number.isFinite(kg) && kg > 0 && Number.isFinite(r) && r > 0) volume += kg * r;
+        });
+        if (any) exWithData += 1;
+      });
+      return { exWithData, validFilled, warmFilled, volume };
+    }
+
     function renderWorkoutSummary(workout) {
       const totals = computeWorkoutTotals(workout);
+      const live = computeWorkoutLiveStats(workout);
 
       document.getElementById('workoutSummaryCard').innerHTML = `
         <div class="summary-header">
           <h2 class="summary-title">Resumo do Treino — ${escapeHtml(workout.name)}</h2>
-          <span style="font-size:12px;color:var(--text-muted);">${workout.exercises.length} exercício(s)</span>
+          <span style="font-size:12px;color:var(--text-muted);">${live.exWithData} de ${workout.exercises.length} exercício(s) com registro</span>
         </div>
         <div class="summary-grid">
           <div class="summary-box">
-            <div class="num">${totals.validSets}</div>
-            <div class="lbl">Total de séries válidas</div>
+            <div class="num">${live.validFilled} / ${totals.validSets}</div>
+            <div class="lbl">Séries válidas (feitas / total)</div>
           </div>
           <div class="summary-box">
-            <div class="num">${totals.warmupSets}</div>
-            <div class="lbl">Total de séries de aquecimento</div>
+            <div class="num">${live.warmFilled} / ${totals.warmupSets}</div>
+            <div class="lbl">Séries de aquecimento (feitas / total)</div>
+          </div>
+          <div class="summary-box" style="grid-column: 1 / -1;">
+            <div class="num">${escapeHtml(formatKgVal(Math.round(live.volume)))} kg</div>
+            <div class="lbl">Volume (kg × repetições) só das séries válidas; aquecimento não entra</div>
           </div>
         </div>
       `;
@@ -4894,9 +4960,29 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
 Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
       }
 
-      openConfirm(`Concluir ${workout.name}?`, msg, () => {
+      const todayISO = getLocalDateISO();
+      const sessionsAll = Array.isArray(state.sessions) ? state.sessions : [];
+      const doneToday = sessionsAll.filter((s) => s && s.date === todayISO && matchesWorkoutSession(s, workout));
+      const lastOfWorkout = [...sessionsAll].reverse().find((s) => s && !s.imported && matchesWorkoutSession(s, workout));
+      const gymChanged = Boolean(lastOfWorkout && lastOfWorkout.gym && lastOfWorkout.gym !== gym);
+
+      let title = `Concluir ${workout.name}?`;
+      if (doneToday.length) {
+        title = `Registrar outro ${workout.name} hoje?`;
+        const t = doneToday[doneToday.length - 1];
+        msg = `Você já concluiu ${workout.name} hoje${t.time ? ' às ' + t.time : ''} (${t.gym || 'academia'}). Este será um segundo registro no mesmo dia.\n\n` + msg;
+      }
+      if (gymChanged) {
+        msg = `Registrar na academia ${gym}? Na última vez, este treino foi em ${lastOfWorkout.gym}.\n\n` + msg;
+      }
+
+      openConfirm(title, msg, () => {
         executeFinishWorkout(gym, workout.id);
-      });
+      }, gymChanged ? {
+        okText: 'Registrar aqui',
+        cancelText: 'Trocar academia',
+        onCancel: () => openGymPickerModal()
+      } : undefined);
     }
 
     function executeFinishWorkout(gym, workoutId) {
@@ -5018,9 +5104,13 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
       showToast('Conclusão desfeita! Campos restaurados.');
     }
 
-    function openConfirm(title, text, onOk) {
+    let confirmCancelCallback = null;
+    function openConfirm(title, text, onOk, opts) {
       document.getElementById('confirmTitle').textContent = title;
       document.getElementById('confirmText').textContent = text;
+      document.getElementById('confirmOkBtn').textContent = (opts && opts.okText) || 'Confirmar';
+      document.getElementById('confirmCancelBtn').textContent = (opts && opts.cancelText) || 'Cancelar';
+      confirmCancelCallback = (opts && typeof opts.onCancel === 'function') ? opts.onCancel : null;
       confirmCallback = onOk;
       document.getElementById('confirmModal').classList.add('open');
       updateTimerDockVisibility();
@@ -5046,6 +5136,8 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
     let pickerGroup = '';
     let pickerQuery = '';
     let pickerReplaceIdx = null;
+    let pickerEquip = '';
+    const EQUIP_CHIPS = ['Barra', 'Halteres', 'Máquina', 'Smith', 'Cabo', 'Peso corporal', 'Graviton', 'Kettlebell', 'Faixa', 'TRX', 'Outros'];
 
     function setEditView(view) {
       editView = view;
@@ -5165,8 +5257,20 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
               }
               saveState();
               renderEditModal();
-              showToast('Treino excluído.');
-            }
+              showToast(`Treino "${w.name}" excluído.`, {
+                undoText: 'Desfazer',
+                duration: 6000,
+                onUndo: () => {
+                  if (state.workouts.some((x) => x.id === w.id)) return;
+                  state.workouts.splice(Math.min(at, state.workouts.length), 0, w);
+                  if (!state.activeWorkoutId) state.activeWorkoutId = w.id;
+                  saveState();
+                  if (document.getElementById('editModal').classList.contains('open')) renderEditModal();
+                  renderAll();
+                }
+              });
+            },
+            { okText: 'Excluir' }
           );
         });
         seqList.appendChild(row);
@@ -5218,6 +5322,7 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
 
         card.querySelector('.ex-name-btn').addEventListener('click', () => {
           pickerReplaceIdx = idx;
+          pickerEquip = '';
           pickerGroup = mapMuscleToGroup(ex.muscle) || '';
           pickerQuery = '';
           document.getElementById('pickerSearch').value = '';
@@ -5240,32 +5345,74 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
           saveState(); renderEditModal();
         });
         card.querySelector('.ex-del').addEventListener('click', () => {
-          currentEdit.exercises.splice(idx, 1);
-          saveState(); renderEditModal();
+          const label = ex.name || 'este exercício';
+          openConfirm(
+            `Remover "${label}" do treino?`,
+            `O exercício sai de ${currentEdit.name}. As cargas já concluídas dele continuam no histórico.`,
+            () => {
+              const at = currentEdit.exercises.findIndex((e) => e.id === ex.id);
+              if (at === -1) return;
+              const removed = currentEdit.exercises.splice(at, 1)[0];
+              saveState(); renderEditModal(); renderWorkout();
+              showToast(`Removido: ${label}`, {
+                undoText: 'Desfazer',
+                duration: 6000,
+                onUndo: () => {
+                  currentEdit.exercises.splice(Math.min(at, currentEdit.exercises.length), 0, removed);
+                  saveState();
+                  if (document.getElementById('editModal').classList.contains('open')) renderEditModal();
+                  renderWorkout();
+                }
+              });
+            },
+            { okText: 'Remover' }
+          );
         });
         exWrap.appendChild(card);
       });
     }
 
+    function itemEquipKey(c) {
+      if (c.custom) return 'Personalizado';
+      return EQUIP_CHIPS.includes(c.equip) ? c.equip : 'Outros';
+    }
+
     function renderPickerChips() {
       const wrap = document.getElementById('pickerChips');
       wrap.innerHTML = '';
+      const hasCustom = getFullExerciseCatalog().some((c) => c.custom);
       const groups = CATALOG_GROUPS.slice();
       if (getFullExerciseCatalog().some((c) => c.custom && c.group === 'Personalizado')) groups.push('Personalizado');
       groups.forEach((g) => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = 'mchip' + (!pickerQuery && pickerGroup === g ? ' active' : '');
+        b.className = 'mchip' + (pickerGroup === g ? ' active' : '');
         b.textContent = g;
-        b.setAttribute('aria-pressed', String(!pickerQuery && pickerGroup === g));
+        b.setAttribute('aria-pressed', String(pickerGroup === g));
         b.addEventListener('click', () => {
-          pickerGroup = pickerGroup === g && !pickerQuery ? '' : g;
-          pickerQuery = '';
-          document.getElementById('pickerSearch').value = '';
+          pickerGroup = pickerGroup === g ? '' : g;
           renderPickerChips();
           renderPickerResults();
         });
         wrap.appendChild(b);
+      });
+
+      const eWrap = document.getElementById('pickerEquipChips');
+      eWrap.innerHTML = '';
+      const equips = EQUIP_CHIPS.slice();
+      if (hasCustom) equips.push('Personalizado');
+      equips.forEach((eq) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'mchip mchip-sm' + (pickerEquip === eq ? ' active' : '');
+        b.textContent = eq;
+        b.setAttribute('aria-pressed', String(pickerEquip === eq));
+        b.addEventListener('click', () => {
+          pickerEquip = pickerEquip === eq ? '' : eq;
+          renderPickerChips();
+          renderPickerResults();
+        });
+        eWrap.appendChild(b);
       });
     }
 
@@ -5279,24 +5426,28 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
       const typed = String(pickerQuery || '').trim().replace(/\s+/g, ' ');
       const q = normalizeSearchText(typed);
       const catalog = getFullExerciseCatalog();
-      let items = [];
-      let searchMode = false;
+      const anyFilter = Boolean(q || pickerGroup || pickerEquip);
 
-      if (q) {
-        searchMode = true;
-        const terms = q.split(' ').filter(Boolean);
-        items = catalog.filter((c) => terms.every((t) => c._s.includes(t)));
-        heading.textContent = `Resultados (${items.length})`;
-      } else if (pickerGroup) {
-        items = catalog.filter((c) => c.group === pickerGroup);
-        heading.textContent = `${pickerGroup} · ${items.length} exercício(s)`;
-      } else {
+      if (!anyFilter) {
         heading.textContent = '';
-        out.innerHTML = '<div class="picker-empty">Escolha um músculo acima ou busque pelo nome do exercício.</div>';
+        out.innerHTML = '<div class="picker-empty">Escolha um músculo ou um equipamento acima, ou busque pelo nome do exercício.</div>';
         return;
       }
 
+      const terms = q ? q.split(' ').filter(Boolean) : [];
+      const items = catalog.filter((c) =>
+        (!terms.length || terms.every((t) => c._s.includes(t))) &&
+        (!pickerGroup || c.group === pickerGroup) &&
+        (!pickerEquip || itemEquipKey(c) === pickerEquip)
+      );
+      const parts = [];
+      if (pickerGroup) parts.push(pickerGroup);
+      if (pickerEquip) parts.push(pickerEquip);
+      if (q) parts.push(`"${typed}"`);
+      heading.textContent = `${items.length} exercício(s) · ${parts.join(' + ')}`;
+
       const inWorkoutKeys = new Set((wk.exercises || []).map((e) => normalizeSearchText(e.name)));
+      const showGroupTag = !pickerGroup;
 
       let createBtnNode = null;
       if (typed && !catalog.some((c) => normalizeSearchText(c.name) === q)) {
@@ -5307,7 +5458,7 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
         createBtn.addEventListener('click', () => {
           const grp = pickerGroup || '';
           registerCustomExerciseInCatalog(typed, grp || 'Personalizado');
-          pickExercise({ name: typed, muscle: grp, group: grp || 'Personalizado', custom: true });
+          openAddSheet({ name: typed, muscle: grp, group: grp || 'Personalizado', equip: '', lat: '', obs: '', alias: '', custom: true });
         });
         createBtnNode = createBtn;
       }
@@ -5316,7 +5467,17 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
       if (!items.length) {
         const empty = document.createElement('div');
         empty.className = 'picker-empty';
-        empty.textContent = searchMode ? 'Nenhum exercício encontrado. Tente o apelido (serrote, pulley) ou crie um novo acima.' : 'Nenhum exercício neste grupo.';
+        empty.innerHTML = 'Nenhum exercício com esses filtros. ';
+        if (pickerGroup || pickerEquip) {
+          const clr = document.createElement('button');
+          clr.type = 'button';
+          clr.className = 'btn btn-sm';
+          clr.style.marginTop = '8px';
+          clr.textContent = 'Limpar músculo e equipamento';
+          clr.addEventListener('click', () => { pickerGroup = ''; pickerEquip = ''; renderPickerChips(); renderPickerResults(); });
+          empty.appendChild(document.createElement('br'));
+          empty.appendChild(clr);
+        }
         out.appendChild(empty);
         return;
       }
@@ -5327,56 +5488,121 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
         const already = inWorkoutKeys.has(normalizeSearchText(item.name));
         btn.className = 'pick-item' + (already ? ' in-workout' : '');
         const tags = [];
-        if (searchMode) tags.push(`<span class="pick-tag grp">${escapeHtml(item.group)}</span>`);
+        if (showGroupTag) tags.push(`<span class="pick-tag grp">${escapeHtml(item.group)}</span>`);
         if (item.equip) tags.push(`<span class="pick-tag">${escapeHtml(item.equip)}</span>`);
         if (item.lat) tags.push(`<span class="pick-tag">${escapeHtml(item.lat)}</span>`);
         if (item.custom) tags.push('<span class="pick-tag">Seu</span>');
         if (already) tags.push('<span class="pick-tag in">✓ no treino</span>');
         btn.innerHTML = `<div class="pick-name">${escapeHtml(item.name)}</div>${tags.length ? `<div class="pick-tags">${tags.join('')}</div>` : ''}${item.obs ? `<div class="pick-obs">💡 ${escapeHtml(item.obs)}</div>` : ''}`;
-        btn.addEventListener('click', () => pickExercise(item));
+        btn.addEventListener('click', () => openAddSheet(item));
         out.appendChild(btn);
       });
+      if (items.length > 120) {
+        const more = document.createElement('div');
+        more.className = 'picker-empty';
+        more.textContent = `Mostrando 120 de ${items.length}. Use a busca ou os filtros para refinar.`;
+        out.appendChild(more);
+      }
       if (createBtnNode) out.appendChild(createBtnNode);
     }
 
-    function pickExercise(item) {
+    // ---- Folha de confirmação ao adicionar/trocar exercício
+    let sheetItem = null;
+
+    function openAddSheet(item) {
       const wk = state.workouts.find((w) => w.id === editingWorkoutId);
       if (!wk) return;
+      sheetItem = item;
+      const replacing = pickerReplaceIdx !== null;
+      const old = replacing ? wk.exercises[pickerReplaceIdx] : null;
+      const key = normalizeSearchText(item.name);
+      const already = (wk.exercises || []).some((e, i) => normalizeSearchText(e.name) === key && !(replacing && i === pickerReplaceIdx));
+
+      document.getElementById('sheetTitle').textContent = replacing ? 'Trocar exercício' : 'Adicionar ao treino';
+      document.getElementById('sheetSub').textContent = `Treino: ${wk.name}`;
+      const tags = [];
+      if (item.group) tags.push(`<span class="pick-tag grp">${escapeHtml(item.group)}</span>`);
+      if (item.equip) tags.push(`<span class="pick-tag">${escapeHtml(item.equip)}</span>`);
+      if (item.lat) tags.push(`<span class="pick-tag">${escapeHtml(item.lat)}</span>`);
+      if (item.custom) tags.push('<span class="pick-tag">Seu</span>');
+      document.getElementById('sheetInfo').innerHTML = `
+        <div class="sheet-name">${escapeHtml(item.name)}</div>
+        <div class="pick-tags">${tags.join('')}</div>
+        ${item.alias ? `<div class="pick-obs">Também chamado de: ${escapeHtml(item.alias)}</div>` : ''}
+        ${item.obs ? `<div class="pick-obs">💡 ${escapeHtml(item.obs)}</div>` : ''}
+      `;
+      document.getElementById('sheetWarm').value = old ? Number(old.warmup || 0) : 0;
+      document.getElementById('sheetWork').value = old ? Math.max(1, Number(old.working || 3)) : 3;
+      document.getElementById('sheetReps').value = old ? (old.reps || '8-12') : '8-12';
+      document.getElementById('sheetRest').value = old ? Number(old.restSec || 120) : 120;
+
+      const note = document.getElementById('sheetNote');
+      const okBtn = document.getElementById('sheetOkBtn');
+      okBtn.disabled = false;
+      okBtn.textContent = replacing ? 'Trocar exercício' : 'Adicionar ao treino';
+      if (already) {
+        note.textContent = 'Este exercício já está neste treino.';
+        okBtn.disabled = true;
+      } else if (replacing && old && String(old.name || '').trim() && normalizeSearchText(old.name) !== key) {
+        note.textContent = `"${old.name}" será trocado por este. O histórico já concluído de "${old.name}" continua salvo, mas o novo exercício começa sem "última vez".`;
+      } else {
+        note.textContent = 'Você pode editar esses valores depois, em Meus treinos.';
+      }
+      openModal('addExSheet');
+    }
+
+    function closeAddSheet() {
+      sheetItem = null;
+      closeModal('addExSheet');
+    }
+
+    function confirmAddSheet() {
+      const wk = state.workouts.find((w) => w.id === editingWorkoutId);
+      const item = sheetItem;
+      if (!wk || !item) { closeAddSheet(); return; }
+      const warm = Math.max(0, Math.floor(Number(document.getElementById('sheetWarm').value || 0)));
+      const work = Math.max(1, Math.floor(Number(document.getElementById('sheetWork').value || 3)));
+      const reps = String(document.getElementById('sheetReps').value || '').trim() || '8-12';
+      const rest = Math.max(15, Math.floor(Number(document.getElementById('sheetRest').value || 120)));
       const muscle = item.muscle && item.muscle !== 'Personalizado' ? item.muscle : '';
       const key = normalizeSearchText(item.name);
 
       if (pickerReplaceIdx !== null) {
         const idx = pickerReplaceIdx;
         const old = wk.exercises[idx];
-        const finish = () => {
-          pickerReplaceIdx = null;
-          saveState();
-          setEditView('workout');
-          renderWorkout();
+        if (!old) { closeAddSheet(); pickerReplaceIdx = null; setEditView('workout'); return; }
+        const keepId = !String(old.name || '').trim();
+        const sameName = normalizeSearchText(old.name) === key;
+        const prev = JSON.parse(JSON.stringify(old));
+        wk.exercises[idx] = {
+          ...(sameName || keepId ? { ...old } : {}),
+          id: (sameName || keepId) ? old.id : newExerciseId(),
+          name: item.name,
+          muscle,
+          warmup: warm,
+          working: work,
+          reps,
+          restSec: rest,
+          failSets: sameName ? (old.failSets || []) : [],
+          variations: sameName ? (old.variations || []) : []
         };
-        if (!old) { pickerReplaceIdx = null; setEditView('workout'); return; }
-        if (normalizeSearchText(old.name) === key) { pickerReplaceIdx = null; setEditView('workout'); return; }
-        const applyReplace = (keepId) => {
-          wk.exercises[idx] = {
-            id: keepId ? old.id : newExerciseId(),
-            name: item.name,
-            muscle,
-            warmup: Number(old.warmup || 0),
-            working: Math.max(1, Number(old.working || 3)),
-            reps: old.reps || '8-12',
-            restSec: Number(old.restSec || 120),
-            failSets: [],
-            variations: []
-          };
-          showToast(`Exercício trocado: ${item.name}`);
-          finish();
-        };
-        if (!String(old.name || '').trim()) { applyReplace(true); return; }
-        openConfirm(
-          'Trocar exercício?',
-          `"${old.name}" será trocado por "${item.name}". O histórico já concluído de "${old.name}" continua salvo, mas o novo exercício começa sem "último treino".`,
-          () => applyReplace(false)
-        );
+        const newId = wk.exercises[idx].id;
+        pickerReplaceIdx = null;
+        saveState();
+        closeAddSheet();
+        setEditView('workout');
+        renderWorkout();
+        showToast(`Exercício trocado: ${item.name}`, {
+          undoText: 'Desfazer',
+          duration: 6000,
+          onUndo: () => {
+            const at = wk.exercises.findIndex((e) => e.id === newId);
+            if (at !== -1) wk.exercises[at] = prev;
+            saveState();
+            if (document.getElementById('editModal').classList.contains('open')) renderEditModal();
+            renderWorkout();
+          }
+        });
         return;
       }
 
@@ -5384,22 +5610,37 @@ Deseja concluir ${workout.name} em ${gym} mesmo assim?`;
         showToast('Esse exercício já está no treino.');
         return;
       }
-      wk.exercises.push({
+      const newEx = {
         id: newExerciseId(),
         name: item.name,
         muscle,
-        warmup: 0,
-        working: 3,
-        reps: '8-12',
-        restSec: 120,
+        warmup: warm,
+        working: work,
+        reps,
+        restSec: rest,
         failSets: [],
         variations: []
-      });
+      };
+      wk.exercises.push(newEx);
       saveState();
-      showToast(`Adicionado: ${item.name}`);
+      closeAddSheet();
       document.getElementById('editPageSub').textContent = `${wk.name} · ${wk.exercises.length} no treino`;
       renderPickerChips();
       renderPickerResults();
+      renderWorkout();
+      showToast(`Adicionado: ${item.name}`, {
+        undoText: 'Desfazer',
+        duration: 6000,
+        onUndo: () => {
+          const at = wk.exercises.findIndex((e) => e.id === newEx.id);
+          if (at !== -1) wk.exercises.splice(at, 1);
+          saveState();
+          if (document.getElementById('editModal').classList.contains('open')) {
+            renderEditModal();
+          }
+          renderWorkout();
+        }
+      });
     }
 
     function renderEditPickerView() {
@@ -5524,7 +5765,7 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
       if (bd.id === 'gymNamePromptModal' || bd.id === 'gymDeleteConfirmModal') return;
       bd.addEventListener('click', (e) => { if (e.target === bd) closeModal(bd.id); });
     });
-    document.getElementById('confirmCancelBtn').addEventListener('click', () => { confirmCallback = null; closeModal('confirmModal'); });
+    document.getElementById('confirmCancelBtn').addEventListener('click', () => { confirmCallback = null; const cc = confirmCancelCallback; confirmCancelCallback = null; closeModal('confirmModal'); if (typeof cc === 'function') cc(); });
     document.getElementById('confirmOkBtn').addEventListener('click', () => { const fn = confirmCallback; confirmCallback = null; closeModal('confirmModal'); if (typeof fn === 'function') fn(); });
 
     document.getElementById('gymNamePromptCloseX').addEventListener('click', closeGymNamePromptModal);
@@ -5598,6 +5839,7 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
     document.getElementById('addExerciseBtn').addEventListener('click', () => {
       if (!state.workouts.find((w) => w.id === editingWorkoutId)) return;
       pickerReplaceIdx = null;
+      pickerEquip = '';
       pickerGroup = '';
       pickerQuery = '';
       document.getElementById('pickerSearch').value = '';
@@ -5612,6 +5854,10 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
     document.getElementById('pickerSearch').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
     });
+
+    document.getElementById('sheetOkBtn').addEventListener('click', confirmAddSheet);
+    document.getElementById('sheetCancelBtn').addEventListener('click', closeAddSheet);
+    document.getElementById('sheetCloseX').addEventListener('click', closeAddSheet);
 
     document.getElementById('editBackBtn').addEventListener('click', () => {
       if (editView === 'picker') {
@@ -6023,11 +6269,25 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
       return { goal, currentCount, metNow, streak, bars };
     }
 
+    function getWeekCountForGym(gymName) {
+      const ws = getLocalDateISO(getWeekStartDate(new Date()));
+      let n = 0;
+      for (const sess of (Array.isArray(state.sessions) ? state.sessions : [])) {
+        if (!sess || sess.imported || !sess.date || sess.gym !== gymName) continue;
+        const parts = String(sess.date).slice(0, 10).split('-').map(Number);
+        if (parts.length !== 3 || parts.some((x) => !Number.isFinite(x))) continue;
+        if (getLocalDateISO(getWeekStartDate(new Date(parts[0], parts[1] - 1, parts[2]))) === ws) n += 1;
+      }
+      return n;
+    }
+
     function updateWeekProgressLine() {
       const el = document.getElementById('weekProgressLine');
       if (!el) return;
       const s = computeWeeklyStats();
-      el.textContent = `Esta semana: ${s.currentCount} de ${s.goal} treino${s.goal === 1 ? '' : 's'}${s.metNow ? ' 🎯' : ''}`;
+      const multi = Array.isArray(state.gyms) && state.gyms.length > 1 && state.activeGym;
+      const gymPart = multi ? ` <span class="week-gym-part">· Nesta academia: ${getWeekCountForGym(state.activeGym)}</span>` : '';
+      el.innerHTML = `Meta da semana (todas as academias): <strong>${s.currentCount} de ${s.goal}</strong> treino${s.goal === 1 ? '' : 's'}${s.metNow ? ' 🎯' : ''}${gymPart}`;
     }
 
     // ---------- Progressão e recorde (tela principal) ----------
@@ -6089,8 +6349,8 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
       return Number.isFinite(kg) && kg > 0 && Number.isFinite(r) && r > 0;
     }
 
-    function autoRestKey(workoutId, exId, idx) {
-      return [state.activeGym, workoutId, exId, idx].join('|');
+    function autoRestKey(workoutId, exId, idx, type = 'working') {
+      return [state.activeGym, workoutId, exId, type, idx].join('|');
     }
 
     // Séries que já estavam completas (ao abrir, recarregar, "Usar última vez" ou desfazer) não disparam o descanso.
@@ -6099,20 +6359,25 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
       const log = ensureExerciseLog(state.activeGym, workout.id, ex.id, ex);
       const workingCount = Math.max(0, Number(ex.working || 0));
       (log.working || []).slice(0, workingCount).forEach((s, idx) => {
-        if (isSetComplete(s)) autoRestFired.add(autoRestKey(workout.id, ex.id, idx));
+        if (isSetComplete(s)) autoRestFired.add(autoRestKey(workout.id, ex.id, idx, 'working'));
+      });
+      const warmCount = Math.max(0, Number(ex.warmup || 0));
+      (log.warmup || []).slice(0, warmCount).forEach((s, idx) => {
+        if (isSetComplete(s)) autoRestFired.add(autoRestKey(workout.id, ex.id, idx, 'warmup'));
       });
     }
 
     function handleAutoRestInput(el, ex, workout) {
       if (!state.autoStartRest) return;
-      if (!el || el.dataset.type !== 'working') return;
+      if (!el || (el.dataset.type !== 'working' && el.dataset.type !== 'warmup')) return;
+      const setType = el.dataset.type;
       const idx = Number(el.dataset.idx);
-      const key = autoRestKey(workout.id, ex.id, idx);
+      const key = autoRestKey(workout.id, ex.id, idx, setType);
       const prevTimer = autoRestTimers.get(key);
       if (prevTimer) clearTimeout(prevTimer);
       autoRestTimers.delete(key);
 
-      const getSet = () => state.logs?.[state.activeGym]?.[workout.id]?.[ex.id]?.working?.[idx];
+      const getSet = () => state.logs?.[state.activeGym]?.[workout.id]?.[ex.id]?.[setType]?.[idx];
 
       if (!isSetComplete(getSet())) {
         autoRestFired.delete(key); // série esvaziada: pode disparar de novo quando for preenchida
@@ -6578,6 +6843,13 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
 
     function deleteHistorySession(sessionId) {
       createAutoBackup('Antes de excluir treino');
+      const removedSess = (state.sessions || []).find((s) => s && s.id === sessionId) || null;
+      const removedSessIdx = (state.sessions || []).findIndex((s) => s && s.id === sessionId);
+      const removedHist = {};
+      for (const k of Object.keys(state.historyDates || {})) {
+        const m = (state.historyDates[k] || []).filter((it) => it && it.sessionId === sessionId);
+        if (m.length) removedHist[k] = m;
+      }
       state.sessions = (Array.isArray(state.sessions) ? state.sessions : []).filter((s) => !(s && s.id === sessionId));
       for (const k of Object.keys(state.historyDates || {})) {
         const arr = state.historyDates[k];
@@ -6590,7 +6862,23 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
       saveState();
       renderAll();
       setHistTab(histView.tab);
-      showToast('Treino excluído.');
+      showToast('Treino excluído do histórico.', {
+        undoText: 'Desfazer',
+        duration: 6000,
+        onUndo: () => {
+          if (!removedSess) return;
+          if (!Array.isArray(state.sessions)) state.sessions = [];
+          if (state.sessions.some((s) => s && s.id === sessionId)) return;
+          state.sessions.splice(Math.min(Math.max(removedSessIdx, 0), state.sessions.length), 0, removedSess);
+          if (!state.historyDates) state.historyDates = {};
+          for (const k of Object.keys(removedHist)) {
+            state.historyDates[k] = (state.historyDates[k] || []).concat(removedHist[k]);
+          }
+          saveState();
+          renderAll();
+          if (document.getElementById('calendarModal').classList.contains('open')) setHistTab(histView.tab);
+        }
+      });
     }
 
     function requestDeleteHistorySession(sessionId) {
@@ -6933,6 +7221,9 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
     function findUnfinishedWorkoutReminder() {
       if (unfinishedBannerDismissedForSession) return null;
       if (!state.lastLogInputAt) return null;
+      try {
+        if (localStorage.getItem('haltera_banner_dismissed') === state.lastLogInputAt) return null;
+      } catch (_) {}
       const lastMs = Date.parse(state.lastLogInputAt);
       if (!Number.isFinite(lastMs)) return null;
       const threeHoursMs = 3 * 60 * 60 * 1000;
@@ -6995,6 +7286,7 @@ Um backup automático dos seus dados atuais será salvo antes da substituição.
 
     document.getElementById('unfinishedDismissBtn').addEventListener('click', () => {
       unfinishedBannerDismissedForSession = true;
+      try { localStorage.setItem('haltera_banner_dismissed', String(state.lastLogInputAt || '')); } catch (_) {}
       pendingUnfinishedTarget = null;
       document.getElementById('unfinishedWorkoutBanner')?.classList.remove('show');
     });
